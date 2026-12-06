@@ -2754,3 +2754,144 @@ Per-question changes (answer support/citation/statement rates): **EXP001-Q07** i
 **Validation:** not re-run (no code changes). Last required result: 86 passed, 0 failed, 0 skipped, 31 warnings.
 
 **Repo state:** branch `main`, HEAD `e478a1b`, 207 tracked changes, 28 untracked, 0 staged. Protected/local artifacts preserved (`.env`, `.agents/`, `tests/fixtures/`, `chroma_db_production/`, `todo.txt` deletion).
+
+### Active backend alignment: Weaviate (2026-12-01)
+
+- Corrected the application default backend from Chroma to Weaviate in `AppConfig` and the resolved runtime snapshot/benchmark fallback.
+- Updated `.env.example`, local-run instructions, deployment notes, and default-backend tests to reflect Weaviate as the active production target.
+- Added `scripts/export_weaviate_manifest.py`, a read-only exporter for the configured Weaviate collection. It writes a reproducible manifest without modifying collection data or exposing credentials.
+- Current retrieval baseline and optimization work must target the configured Weaviate collection. Previous Chroma metrics remain historical comparison data and must not be rerun as the current baseline.
+- Chroma source modules and historical evaluation artifacts remain for backward compatibility/auditability; the local `chroma_db_production/` database is excluded from the updated delivery and is not used by the active backend.
+- Validation in this environment: Python compilation passed; benchmark/normalization/ingestion-artifact tests: 97 passed, 3 failed because `chromadb` is not installed; Weaviate retriever tests: 42 passed, 5 failed because `weaviate-client` and `sentence-transformers` are not installed, plus the previously observed NumPy import-isolation failure. No live Weaviate connection or credential-backed test was run.
+
+## 2026-12-01 — Weaviate benchmark provenance and cleanup integrity
+
+**Problem:** The first live Weaviate Suite A report showed a mismatch between the
+current runtime chunking configuration (`fixed_character`, 800/160) and the
+strategy recorded on retrieved Weaviate objects (structure-aware hierarchical
+clause-reference metadata). Runtime snapshots were reading current `AppConfig`
+values, which could incorrectly imply those were the settings used to ingest the
+existing collection. The live run also emitted an SDK resource warning about an
+unclosed Weaviate connection/socket.
+
+**Changes:**
+- Made the preflight corpus manifest authoritative for Weaviate chunking fields
+  in both pre- and post-service runtime snapshots.
+- Added explicit `chunking_provenance` to snapshots, including observed strategy
+  and version counts and size/overlap values.
+- When a Weaviate manifest is unavailable, chunking values are unknown rather
+  than inferred from current `.env` settings.
+- Expanded the benchmark service `try/finally` boundary so cleanup also runs when
+  service identity or post-construction runtime validation fails.
+- Documented the provenance rule, cleanup ownership, verification commands, and
+  the remaining live SDK warning check in `BENCHMARK_TRACK_A_EXECUTION.md`.
+
+**Verification:** 4 targeted benchmark/provenance/lifecycle tests passed, 1
+Weaviate retriever close test passed, and `compileall` passed. A broad test run
+could not proceed past a legacy Chroma test because `chromadb` is absent in the
+isolated environment. No live Weaviate rerun was possible here.
+
+**Status / limitation:** Code-level cleanup is covered by tests, but the previous
+live `ResourceWarning` remains unverified until the user reruns the benchmark.
+The Suite A baseline remains provisional pending confirmation of live snapshot
+identity and warning-free connection teardown.
+
+## 2026-12-01 — Parent-to-child expansion for hierarchical Weaviate retrieval
+
+**Finding:** The Suite A failure cases expose a structural retrieval gap, not just
+a vector ranking issue. Q08 retrieves parent clause 3.4 but misses its three
+answer-bearing children 3.4.1–3.4.3. Q13 retrieves parent 4.3 but not the full
+set of child service categories 4.3.1–4.3.4. The relationship graph stores
+`parent_child` edges as child-to-parent, while the existing context expansion
+ignored this edge type.
+
+**Change:** Added incoming-edge traversal: when a parent chunk is retrieved,
+its child chunks are fetched as context candidates. Parent-to-child candidates
+are prioritized before sibling and previous/next candidates, limited by the
+existing `RAG_EXPANSION_MAX_EXTRA_CHUNKS`, and tagged with expansion provenance.
+The feature remains opt-in. `.env.example` now documents the graph path and
+opt-in flag and points at the active `SatcomNgpClauseRefExpV1` collection.
+
+**Evidence:** Added a unit test proving a retrieved `3.4` parent expands to
+`3.4.1`, `3.4.2`, and `3.4.3` with `parent_to_child` provenance. This test passes.
+The live Weaviate experiment has not yet been run; no retrieval metric improvement
+is claimed.
+
+**Baseline case diagnosis:** Cross-checked the uploaded Weaviate baseline report
+against the frozen Suite A evidence file. Q07's required clause 3.2 was retrieved
+at rank 3 but not selected/cited. Q08 retrieved parent 3.4 but not required child
+clauses 3.4.1–3.4.3 and selected unrelated 3.6.1/3.6.2. Q10 retrieved required
+3.6.8 at rank 4 but did not cite it. Q13 retrieved parent 4.3 and only two of four
+required child clauses. Therefore parent-child expansion is a plausible controlled
+experiment for Q08/Q13, while Q07/Q10 require separate selector/citation work.
+These findings and the optimization order are recorded in
+`BENCHMARK_TRACK_A_EXECUTION.md`.
+
+## 2026-12-01 — EXP-009: expansion candidates and Weaviate provenance correction
+
+**Root cause found:** The service correctly appended relationship-expanded
+Weaviate chunks to the context list, but `GroundedPipeline._extractive_answer`
+then truncated all candidates to `max_answer_chunks`. With top-K=5 and the
+usual cap=5, every expansion chunk appended after the initial five was excluded
+from answer selection. This explains why EXP-006 could show fetched children
+without any possibility for those children to contribute to the answer.
+
+**Fix:** The selector now retains the configured cap for primary retrieval
+candidates and additionally admits only explicitly tagged relationship-expanded
+chunks (`metadata.expansion_reason`). Unmarked later chunks remain excluded.
+Selected citations still come only from chunks that contribute selected
+statements. Existing selection feature flags and defaults were not changed.
+
+**Evaluation instrumentation:** Added per-question expanded-context diagnostics
+for initial, expanded-only, and assembled-context evidence coverage, plus
+additional evidence IDs covered by expansion. Canonical Recall@K remains based
+on initial top-K retrieval and is not redefined.
+
+**Provenance correction:** The live exporter previously still copied the
+configured chunking settings into the Weaviate manifest despite tests expecting
+object-level provenance. It now aggregates stored `chunking_strategy` and
+`chunking_version` values, reports mixed/missing metadata explicitly, and only
+records chunk size/overlap if those properties exist on the objects. The
+Weaviate ingestion schema currently stores strategy/version but not size/overlap,
+so those fields remain unknown for the current collection. Runtime consistency
+checks compare the observed Weaviate strategy but do not block on size/overlap
+values the collection schema never stored; a missing strategy still blocks.
+
+**Verification:** `tests/test_pipeline.py`: 31 passed. Targeted exporter,
+expanded-context metric and runtime provenance tests: 7 passed. Focused selector
+and citation tests: 8 passed. Python compileall passed. No live Weaviate query or
+collection export was possible in this environment.
+
+**Decision:** Code-level fix accepted; quality impact unproven. Run a fresh
+read-only manifest export and controlled Suite A benchmark against
+`SatcomNgpClauseRefExpV1`. Q07/Q10 remain separate selection issues. Do not
+promote definition-intent, cross-reference or associated-heading flags based on
+this change.
+
+## 2026-12-01 — EXP-010: intent-aware evidence selection and completeness
+
+**Problem:** EXP-009 diagnostics showed evidence availability was no longer the
+only bottleneck. Q07 selected unnecessary introductory context alongside the
+explicit definition; Q08 confused authorisations with applicant eligibility and
+credentials; Q10 omitted the same-orbit-spectrum conflict procedure; and Q13
+omitted one member of a four-category sibling list.
+
+**Change:** Added conservative, source-structure-aware extractive selection:
+explicit definition requests prefer a subject-aligned definition statement;
+explicit enumerations select a coherent numbered sibling group, including a
+zero-overlap sibling only when another member of that group is relevant; and
+same-resource applicant-conflict procedure questions boost the clause that
+actually describes multiple applicants requesting the same orbit spectrum.
+No question IDs, benchmark labels, retrieval settings, embeddings, top-K, alpha,
+Weaviate schema, or ground-truth artifacts are used/changed by these rules.
+Citations remain attached only to selected verbatim source statements.
+
+**Verification:** `tests/test_pipeline.py`: 35 passed. Pipeline plus benchmark
+phase-1 tests: 114 passed, 3 deselected because three legacy Chroma manifest
+tests require the unavailable `chromadb` package. `compileall` passed. No live
+Weaviate query was possible in this environment.
+
+**Decision:** EXP-010 is implemented as an isolated selector experiment, not
+promoted as a quality improvement. Run the unchanged Suite A benchmark against
+`SatcomNgpClauseRefExpV1`; compare the same metrics and inspect Q07/Q08/Q10/Q13
+before deciding whether to retain the behavior as default.

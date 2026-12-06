@@ -59,13 +59,13 @@ class FakeWeaviateClient:
         self.closed = True
 
 
-def test_default_backend_remains_chroma():
+def test_default_backend_is_weaviate():
     cfg = AppConfig.from_env()
-    assert cfg.retriever_backend == "chroma"
+    assert cfg.retriever_backend == "weaviate"
 
 
-def test_weaviate_requires_explicit_backend_selection(monkeypatch):
-    # Default config should not construct weaviate retriever.
+def test_weaviate_retriever_is_lazy_until_first_query(monkeypatch):
+    # Weaviate is the default backend, but its client remains lazy until retrieval.
     cfg = AppConfig.from_env()
     svc = RAGService(config=cfg)
     assert svc._weaviate_retriever is None
@@ -163,10 +163,10 @@ def test_ingestion_script_does_not_reference_production_chroma_write():
     assert "chromadb" not in text
 
 
-def test_baseline_eval_defaults_unchanged():
+def test_active_backend_defaults_to_weaviate():
     from src.rag_app.config import AppConfig
     cfg = AppConfig.from_env()
-    assert cfg.retriever_backend == "chroma"
+    assert cfg.retriever_backend == "weaviate"
     assert cfg.retrieval_mode == "hybrid"
 
 
@@ -223,12 +223,12 @@ print(json.dumps({m:(m in sys.modules) for m in mods}))
         print('AUDIT_NOTE: numpy imported on Weaviate path (likely third-party dep such as langfuse)', file=sys.stderr)
 
 
-def test_chroma_backend_default_import_still_available():
-    # Default backend remains chroma; lazy exports still resolve.
+def test_legacy_chroma_imports_remain_available_for_historical_tools():
+    # Chroma imports remain available for legacy tooling, but are not the active backend.
     from src.rag_app.config import AppConfig
     from src.rag_core import DenseIndex, HybridRetriever, RetrievalResult, RetrievedChunk
     cfg = AppConfig.from_env()
-    assert cfg.retriever_backend == "chroma"
+    assert cfg.retriever_backend == "weaviate"
     assert DenseIndex is not None
     assert HybridRetriever is not None
     assert RetrievalResult is not None
@@ -413,8 +413,31 @@ def test_weaviate_connect_uses_default_timeout_values(monkeypatch):
     WeaviateRetriever(cfg)._connect()
     ac = captured.get("additional_config")
     assert ac is not None
-    assert float(ac.timeout.init) == 2.0
+    assert float(ac.timeout.init) == 10.0
     assert float(ac.timeout.query) == 30.0
+
+
+def test_weaviate_connect_retries_once_on_transient_init_deadline(monkeypatch):
+    import weaviate
+
+    calls = {"n": 0}
+
+    class FakeClient:
+        def close(self):
+            pass
+
+    def flaky_connect(**kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("DEADLINE_EXCEEDED - Deadline Exceeded")
+        return FakeClient()
+
+    monkeypatch.setattr(weaviate, "connect_to_weaviate_cloud", flaky_connect)
+    monkeypatch.setattr("time.sleep", lambda *_a, **_k: None)
+    cfg = WeaviateRetrieverConfig(url="https://example", api_key="k", collection_name="Col")
+    client = WeaviateRetriever(cfg)._connect()
+    assert client is not None
+    assert calls["n"] == 2
 
 
 def test_weaviate_connect_error_propagates_as_retrieval_error(monkeypatch):
@@ -461,7 +484,7 @@ def test_app_config_weaviate_timeout_defaults(monkeypatch):
     monkeypatch.delenv("RAG_WEAVIATE_INIT_TIMEOUT_S", raising=False)
     monkeypatch.delenv("RAG_WEAVIATE_QUERY_TIMEOUT_S", raising=False)
     cfg = AppConfig.from_env()
-    assert cfg.weaviate_init_timeout_s == 2.0
+    assert cfg.weaviate_init_timeout_s == 10.0
     assert cfg.weaviate_query_timeout_s == 30.0
 
 
@@ -553,17 +576,19 @@ def test_weaviate_default_config_unchanged():
     cfg = WeaviateRetrieverConfig(url="https://example", api_key="key", collection_name="Col")
     assert cfg.alpha == 0.5
     assert cfg.search_mode == "hybrid"
-    assert cfg.init_timeout_s == 2.0
+    assert cfg.init_timeout_s == 10.0
     assert cfg.query_timeout_s == 30.0
 
 
 def test_app_config_weaviate_retrieval_defaults_unchanged(monkeypatch):
+    """Default is dense (evidence-based): approved 15Q CI showed dense recall@5 0.9028/mrr 0.7639/abst_acc 1.0
+    vs hybrid alpha0.5 recall@5 0.875/mrr 0.743/abst_acc 0.6667 (UNANS-11 false non-abstention)."""
     for k in ["WEAVIATE_ALPHA", "RAG_WEAVIATE_ALPHA", "WEAVIATE_SEARCH_MODE", "RAG_WEAVIATE_SEARCH_MODE"]:
         monkeypatch.delenv(k, raising=False)
     cfg = AppConfig.from_env()
-    assert cfg.weaviate_alpha == 0.5
-    assert cfg.weaviate_search_mode == "hybrid"
-    assert cfg.retriever_backend == "chroma"
+    assert cfg.weaviate_alpha == 0.75
+    assert cfg.weaviate_search_mode == "dense"
+    assert cfg.retriever_backend == "weaviate"
 
 
 def _hit(chunk_id, distance=None, score=None, text="SATCOM policy text about authorization and licensing."):
@@ -677,3 +702,84 @@ def test_answerable_not_rejected_merely_because_distance_absent_default():
     ans = pipe.answer_from_hits("What are the authorization and licensing requirements?", hits)
     # Should not abstain just because distance is missing; may answer or abstain based on normal lexical/selection rules.
     assert "distance_unavailable" not in (ans.reason or "")
+
+
+def test_rag_service_close_closes_owned_weaviate_retriever():
+    cfg = AppConfig.from_env()
+    svc = RAGService(config=cfg)
+    fake = FakeWeaviateClient([])
+    class FakeRetriever:
+        def __init__(self):
+            self.closed = False
+        def close(self):
+            self.closed = True
+    retriever = FakeRetriever()
+    svc._weaviate_retriever = retriever
+    svc.close()
+    svc.close()  # idempotent
+    assert retriever.closed is True
+    assert svc._weaviate_retriever is None
+
+
+def test_weaviate_context_expansion_fetches_children_of_retrieved_parent():
+    from types import SimpleNamespace
+    from src.rag_app.service import RAGService
+
+    graph = {
+        "edges": [
+            {
+                "source_chunk_id": "satcom-ngp::ARTICLE-3::3.4.1::off11800",
+                "target_chunk_id": "satcom-ngp::ARTICLE-3::3.4::off11661",
+                "source_clause_id": "3.4.1",
+                "target_clause_id": "3.4",
+                "relationship_type": "parent_child",
+                "metadata": {"role": "child_to_parent_clause_chunk"},
+            },
+            {
+                "source_chunk_id": "satcom-ngp::ARTICLE-3::3.4.2::off12338",
+                "target_chunk_id": "satcom-ngp::ARTICLE-3::3.4::off11661",
+                "source_clause_id": "3.4.2",
+                "target_clause_id": "3.4",
+                "relationship_type": "parent_child",
+                "metadata": {"role": "child_to_parent_clause_chunk"},
+            },
+            {
+                "source_chunk_id": "satcom-ngp::ARTICLE-3::3.4.3::off12565",
+                "target_chunk_id": "satcom-ngp::ARTICLE-3::3.4::off11661",
+                "source_clause_id": "3.4.3",
+                "target_clause_id": "3.4",
+                "relationship_type": "parent_child",
+                "metadata": {"role": "child_to_parent_clause_chunk"},
+            },
+        ]
+    }
+    service = RAGService.__new__(RAGService)
+    service.config = SimpleNamespace(
+        enable_context_expansion=True,
+        expansion_max_extra_chunks=8,
+    )
+    adjacency = {}
+    for edge in graph["edges"]:
+        adjacency.setdefault(edge["source_chunk_id"], []).append(edge)
+    service._load_relationship_graph = lambda: (graph, adjacency)
+
+    class FakeRetriever:
+        def fetch_by_chunk_ids(self, ids):
+            return [SimpleNamespace(chunk_id=cid, metadata={}) for cid in ids]
+
+    service._weaviate_retriever = FakeRetriever()
+    parent = SimpleNamespace(chunk_id="satcom-ngp::ARTICLE-3::3.4::off11661")
+
+    expanded, debug = service._expand_weaviate_hits("required authorisations", [parent], 5)
+
+    assert [item.chunk_id for item in expanded] == [
+        "satcom-ngp::ARTICLE-3::3.4.1::off11800",
+        "satcom-ngp::ARTICLE-3::3.4.2::off12338",
+        "satcom-ngp::ARTICLE-3::3.4.3::off12565",
+    ]
+    assert all(item.metadata["expansion_reason"] == "parent_child" for item in expanded)
+    assert all(
+        item.metadata["expansion_provenance"]["direction"] == "parent_to_child"
+        for item in expanded
+    )
+    assert debug["expanded_count"] == 3

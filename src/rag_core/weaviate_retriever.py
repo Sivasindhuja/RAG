@@ -10,6 +10,7 @@ existing grounded pipeline.
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -48,7 +49,7 @@ class WeaviateRetrieverConfig:
     embedding_model: str = "Snowflake/snowflake-arctic-embed-l-v2.0"
     alpha: float = 0.5  # Weaviate hybrid alpha; 0=bm25, 1=vector
     # Connection resilience (experimental). Defaults preserve weaviate-client v4 defaults.
-    init_timeout_s: float = 2.0
+    init_timeout_s: float = 10.0
     query_timeout_s: float = 30.0
     # Experimental search mode. Default preserves current hybrid behavior.
     search_mode: str = "hybrid"  # dense|bm25|hybrid
@@ -59,7 +60,7 @@ class WeaviateRetrieverConfig:
         api_key = (os.getenv("WEAVIATE_API_KEY") or os.getenv("RAG_WEAVIATE_API_KEY") or "").strip()
         collection = (os.getenv("WEAVIATE_COLLECTION") or os.getenv("RAG_WEAVIATE_COLLECTION") or "").strip()
         model = (os.getenv("WEAVIATE_EMBEDDING_MODEL") or os.getenv("RAG_WEAVIATE_EMBEDDING_MODEL") or "Snowflake/snowflake-arctic-embed-l-v2.0").strip()
-        init_timeout_s = _env_float("WEAVIATE_INIT_TIMEOUT_S", _env_float("RAG_WEAVIATE_INIT_TIMEOUT_S", 2.0))
+        init_timeout_s = _env_float("WEAVIATE_INIT_TIMEOUT_S", _env_float("RAG_WEAVIATE_INIT_TIMEOUT_S", 10.0))
         query_timeout_s = _env_float("WEAVIATE_QUERY_TIMEOUT_S", _env_float("RAG_WEAVIATE_QUERY_TIMEOUT_S", 30.0))
         search_mode = (os.getenv("WEAVIATE_SEARCH_MODE") or os.getenv("RAG_WEAVIATE_SEARCH_MODE") or "hybrid").strip().lower()
         alpha_raw = os.getenv("WEAVIATE_ALPHA") or os.getenv("RAG_WEAVIATE_ALPHA")
@@ -122,31 +123,40 @@ class WeaviateRetriever:
                 "weaviate-client is required for RETRIEVER_BACKEND=weaviate. "
                 "Install it separately for the isolated experiment."
             ) from exc
-        try:
-            additional_config = None
+        last_exc: Optional[Exception] = None
+        for attempt in range(2):
             try:
-                from weaviate.classes.init import AdditionalConfig, Timeout
-
-                additional_config = AdditionalConfig(
-                    timeout=Timeout(
-                        init=float(self.config.init_timeout_s),
-                        query=float(self.config.query_timeout_s),
-                    )
-                )
-            except Exception:
-                # Preserve connection attempt; client defaults apply if timeout config cannot be built.
                 additional_config = None
+                try:
+                    from weaviate.classes.init import AdditionalConfig, Timeout
 
-            connect_kwargs: Dict[str, Any] = {
-                "cluster_url": self.config.url,
-                "auth_credentials": Auth.api_key(self.config.api_key),
-            }
-            if additional_config is not None:
-                connect_kwargs["additional_config"] = additional_config
-            self._client = weaviate.connect_to_weaviate_cloud(**connect_kwargs)
-        except Exception as exc:  # noqa: BLE001
-            raise WeaviateRetrievalError(f"Weaviate connection failed: {type(exc).__name__}: {exc}") from exc
-        return self._client
+                    additional_config = AdditionalConfig(
+                        timeout=Timeout(
+                            init=float(self.config.init_timeout_s),
+                            query=float(self.config.query_timeout_s),
+                        )
+                    )
+                except Exception:
+                    # Preserve connection attempt; client defaults apply if timeout config cannot be built.
+                    additional_config = None
+
+                connect_kwargs: Dict[str, Any] = {
+                    "cluster_url": self.config.url,
+                    "auth_credentials": Auth.api_key(self.config.api_key),
+                }
+                if additional_config is not None:
+                    connect_kwargs["additional_config"] = additional_config
+                self._client = weaviate.connect_to_weaviate_cloud(**connect_kwargs)
+                return self._client
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                msg = str(exc).lower()
+                transient = any(t in msg for t in ("deadline_exceeded", "deadline exceeded", "timeout", "temporarily unavailable", "unavailable", "connection reset"))
+                if attempt == 0 and transient:
+                    time.sleep(1.0)
+                    continue
+                raise WeaviateRetrievalError(f"Weaviate connection failed: {type(exc).__name__}: {exc}") from exc
+        raise WeaviateRetrievalError(f"Weaviate connection failed: {type(last_exc).__name__ if last_exc else 'UnknownError'}: {last_exc}")
 
     @property
     def client(self):
@@ -318,3 +328,64 @@ class WeaviateRetriever:
             hits=hits,
             debug={**debug_base, "final": [h.chunk_id for h in hits]},
         )
+
+    def fetch_by_chunk_ids(self, chunk_ids: List[str]) -> List[RetrievedChunk]:
+        """Fetch specific chunks by chunk_id. Best-effort; preserves input order where possible."""
+        if not chunk_ids:
+            return []
+        client = self._connect()
+        try:
+            collection = client.collections.use(self.config.collection_name)
+        except Exception as exc:  # noqa: BLE001
+            raise WeaviateRetrievalError(f"Failed to access Weaviate collection '{self.config.collection_name}': {type(exc).__name__}: {exc}") from exc
+        try:
+            from weaviate.classes.query import Filter
+        except Exception as exc:  # noqa: BLE001
+            raise WeaviateRetrievalError(f"weaviate-client Filter API unavailable: {exc}") from exc
+
+        out: List[RetrievedChunk] = []
+        # fetch in batches to avoid very large filters
+        ids = [str(x) for x in chunk_ids if x]
+        for i in range(0, len(ids), 50):
+            batch = ids[i:i+50]
+            try:
+                resp = collection.query.fetch_objects(filters=Filter.by_property("chunk_id").contains_any(batch), limit=len(batch))
+            except Exception:
+                # fallback: try equal for each (slower)
+                resp = None
+                objects = []
+                for cid in batch:
+                    try:
+                        r = collection.query.fetch_objects(filters=Filter.by_property("chunk_id").equal(cid), limit=1)
+                        objects.extend(getattr(r, "objects", []) or [])
+                    except Exception:
+                        pass
+                class _R: pass
+                resp=_R(); resp.objects=objects
+            objects = getattr(resp, "objects", []) or []
+            for obj in objects:
+                props = dict(getattr(obj, "properties", {}) or {})
+                md = dict(props)
+                md["_weaviate_uuid"] = str(getattr(obj, "uuid", ""))
+                cid = str(props.get("chunk_id") or md.get("_weaviate_uuid") or "")
+                out.append(RetrievedChunk(
+                    rank=0,
+                    chunk_id=cid,
+                    text=str(props.get("text") or ""),
+                    source=str(props.get("source") or "satcom-ngp.pdf"),
+                    start_offset=int(props.get("start_offset") or 0),
+                    end_offset=int(props.get("end_offset") or 0),
+                    start_page=int(props.get("start_page") or 0),
+                    end_page=int(props.get("end_page") or 0),
+                    article=str(props.get("article") or "") or None,
+                    section=str(props.get("section") or "") or None,
+                    heading=str(props.get("heading") or "") or None,
+                    distance=None,
+                    metadata=md,
+                ))
+        # preserve input order
+        by_id={c.chunk_id:c for c in out}
+        ordered=[by_id[cid] for cid in ids if cid in by_id]
+        for i,c in enumerate(ordered, start=1):
+            c.rank=i
+        return ordered

@@ -1,0 +1,70 @@
+{
+  "dataset_id": "satcom_unanswerable_v1_draft",
+  "version": "1.0",
+  "description": "Abstention evaluation draft containing three retained CI unanswerable questions and two additional candidates assessed against the SATCOM NGP corpus.",
+  "verification_status": "draft_source_reviewed_pending_independent_review",
+  "notes": "Retains UNANS-01, UNANS-03, and UNANS-11 exactly as in evaluation/ci_golden_dataset.json. Adds UNANS-P1 and UNANS-P2 as proposed abstention candidates following a corpus-level review. Independent verification and evaluation remain pending. Not production-ready or frozen. Source review against the exact repository PDF completed. This review records why each item is unanswerable but is not an independent human review; keep the set diagnostic until independently approved.",
+  "questions": [
+    {
+      "id": "UNANS-01",
+      "type": "unanswerable_out_of_domain",
+      "question": "What is the capital of France?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "clearly_out_of_domain",
+      "review_notes": "The corpus is limited to Indian satellite communications norms; it contains no information about the capital of France."
+    },
+    {
+      "id": "UNANS-03",
+      "type": "unanswerable_adjacent_domain",
+      "question": "What is the current GST rate for restaurant services?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "adjacent_regulatory_domain",
+      "review_notes": "The corpus contains satellite communications policy, not GST or restaurant-service tax rates."
+    },
+    {
+      "id": "UNANS-11",
+      "type": "unanswerable_adjacent_domain",
+      "question": "What is the speed limit on Indian highways?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "adjacent_regulatory_domain",
+      "review_notes": "The corpus contains satellite communications policy, not road traffic speed limits."
+    },
+    {
+      "id": "UNANS-P1",
+      "type": "unanswerable_in_domain_missing_value",
+      "question": "What exact amount does the SATCOM NGP specify for the fee charged by the Department of Space for issuing an Indian Satellite System license?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "in_domain_missing_value",
+      "review_notes": "Clause 3.7.2.2 says the Department of Space may charge a reasonable fee but does not specify an exact amount."
+    },
+    {
+      "id": "UNANS-P2",
+      "type": "unanswerable_near_domain_unsupported",
+      "question": "Which specific frequency bands are allocated to 5G mobile services in India?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "near_domain_unsupported",
+      "review_notes": "The document discusses orbit-spectrum/frequency coordination generally, but does not identify frequency bands allocated to 5G mobile services in India."
+    }
+  ],
+  "source_pdf_sha256": "ffc7b389705ee324f9d650e31aa9209a3e9aa5934c3a983aa20ed43c2096ab62"
+}

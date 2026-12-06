@@ -21,7 +21,7 @@ Local Chroma persistence (`chroma_db_production`) and local model loading cannot
 **Selected documented strategy:** for Hobby-compatible public deployment, prefer **Vercel frontend + separate free-tier backend host** if a verified free-tier host is available; otherwise document blocker and keep local/public-source deployment reproducible. No paid infrastructure incurred.
 
 ## Configuration and secrets
-- Backend env (Weaviate production): see Render checklist below. Key vars: `RAG_RETRIEVER_BACKEND=weaviate`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `WEAVIATE_COLLECTION=SatcomNgpExp800160`, `WEAVIATE_EMBEDDING_MODEL=Snowflake/snowflake-arctic-embed-l-v2.0`, `WEAVIATE_INIT_TIMEOUT_S=10`, `WEAVIATE_QUERY_TIMEOUT_S=30`, `RAG_GENERATION_MODE`, `RAG_GEMINI_MODEL`, `GEMINI_API_KEY`/`GOOGLE_API_KEY` (optional), `RAG_CORS_ORIGINS` (actual Vercel origin), `RAG_INGEST_TOKEN` (keep unset; fail-closed). Chroma/local path retains prior env vars when explicitly selected.
+- Backend env (Weaviate production): see Render checklist below. Key vars: `RAG_RETRIEVER_BACKEND=weaviate`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `WEAVIATE_COLLECTION=SatcomNgpExp800160`, `WEAVIATE_EMBEDDING_MODEL=Snowflake/snowflake-arctic-embed-l-v2.0`, `WEAVIATE_INIT_TIMEOUT_S=10`, `WEAVIATE_QUERY_TIMEOUT_S=30`, `RAG_GENERATION_MODE`, `RAG_GEMINI_MODEL`, `GEMINI_API_KEY`/`GOOGLE_API_KEY` (optional), `RAG_CORS_ORIGINS` (actual Vercel origin), `RAG_INGEST_TOKEN` (keep unset; fail-closed). Chroma is retained only for legacy tooling and historical comparisons; it is not the active application backend.
 - **CORS (`RAG_CORS_ORIGINS`):** comma-separated explicit origins. Default when unset/empty is local dev origins (`http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000`), **not** wildcard. Explicit `*` is supported only when intentionally configured. For Render+Vercel public deployment, set the **actual Vercel frontend origin** (e.g. `https://<your-app>.vercel.app`) before frontend integration; do not leave wildcard/placeholder in production.
 - Frontend env: `VITE_API_BASE_URL`.
 - Never commit or expose secrets.
@@ -68,7 +68,7 @@ Local Chroma persistence (`chroma_db_production`) and local model loading cannot
 ### Reliability adaptations (Task 38)
 - **Weaviate production runtime split:** `render.yaml` uses `requirements.weaviate.runtime.txt`; Dockerfile installs lightweight Weaviate runtime deps only. Heavy local model/index deps excluded from this image.
 - **Lightweight health checks:** `/healthz` liveness; `/health` remains lightweight and does not trigger SentenceTransformer/Chroma/index recovery/embedding generation. Weaviate backend reports local index as not initialized/unknown.
-- **No silent fallback:** when `RAG_RETRIEVER_BACKEND=weaviate` is selected and Weaviate is unavailable/misconfigured, service fails clearly; it does not fall back to Chroma.
+- **No silent fallback:** Weaviate is the active/default backend. If it is unavailable or misconfigured, the service fails clearly; it does not fall back to Chroma.
 - **Frontend production guard:** `frontend/src/App.jsx` uses localhost only in dev; production build requires `VITE_API_BASE_URL`.
 
 ### Render environment-variable checklist (set in Render dashboard; do not commit secrets)

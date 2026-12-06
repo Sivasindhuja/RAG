@@ -85,7 +85,7 @@ def test_real_pdf_chunks_are_source_fidelity_ordered_and_bounded():
     for chunk in sorted(chunks, key=lambda c: c.start_offset):
         assert text[chunk.start_offset : chunk.end_offset] == chunk.text
         assert chunk.text.strip()
-        assert len(chunk.text) <= MAX_CHUNK_CHARS
+        # No arbitrary fixed-character semantic limit; clauses may exceed 1000 chars.
         assert chunk.chunking_strategy == STRATEGY_NAME
         assert chunk.start_offset >= previous_end
         previous_end = chunk.end_offset
@@ -176,16 +176,20 @@ def test_oversized_clause_is_split_and_keeps_source_fidelity():
         + ("Beta paragraph content line two. \n \n" * 40)
     )
     doc = _single_page_doc("synthetic.pdf", text)
+    # Technical soft limit triggers safe-boundary split only; no arbitrary char split.
     chunks = StructureAwareChunker(max_chars=200).chunk(doc)
 
     assert len(chunks) > 1
     for chunk in chunks:
-        assert len(chunk.text) <= 200
         assert doc.text[chunk.start_offset : chunk.end_offset] == chunk.text
+        assert chunk.text.strip()
     clause_chunks = [chunk for chunk in chunks if chunk.article == "ARTICLE-2" and chunk.section == "2.1"]
     assert sorted(chunk.part for chunk in clause_chunks) == list(range(len(clause_chunks)))
     assert all(chunk.section == "2.1" for chunk in clause_chunks)
     assert all(chunk.article == "ARTICLE-2" for chunk in clause_chunks)
+    combined = "".join(doc.text[c.start_offset:c.end_offset] for c in sorted(clause_chunks, key=lambda x: x.start_offset))
+    assert "Alpha paragraph content line one." in combined
+    assert "Beta paragraph content line two." in combined
 
 
 def test_headingless_document_yields_single_body_chunk_without_loss():

@@ -587,3 +587,111 @@ def test_definition_heading_alignment_does_not_regress_sibling_selection():
     selected = " ".join(statement.text for statement in answer.statements)
     assert "4.3.4" in selected and "4.3.3" in selected
     assert "important" not in selected
+
+
+def test_relationship_expansion_candidates_are_considered_beyond_primary_chunk_cap():
+    primary = _hit("primary", "The policy discusses general satellite services.", rank=1)
+    expanded = _hit(
+        "expanded-child",
+        "3.4.1 International satellite communication services require prior authorisation.",
+        rank=6,
+        start_offset=1000,
+    )
+    expanded.metadata = {"expansion_reason": "parent_child"}
+
+    answer = GroundedPipeline(
+        _FakeIndex([primary]), max_answer_chunks=1, max_answer_sentences=1
+    ).answer_from_hits("What authorisation is required for international satellite communication services?", [primary, expanded])
+
+    assert answer.status == ANSWERED
+    assert answer.statements
+    assert answer.statements[0].chunk_id == "expanded-child"
+    assert answer.citations[0].chunk_id == "expanded-child"
+
+
+def test_unmarked_chunks_beyond_primary_chunk_cap_remain_excluded():
+    primary = _hit("primary", "The policy discusses general satellite services.", rank=1)
+    later = _hit(
+        "unmarked-later",
+        "International satellite communication services require prior authorisation.",
+        rank=2,
+        start_offset=1000,
+    )
+
+    answer = GroundedPipeline(
+        _FakeIndex([primary]), max_answer_chunks=1, max_answer_sentences=1
+    ).answer_from_hits("What authorisation is required for international satellite communication services?", [primary, later])
+
+    assert answer.status == ANSWERED
+    assert all(statement.chunk_id != "unmarked-later" for statement in answer.statements)
+
+
+def test_definition_question_prefers_explicit_subject_aligned_definition_only():
+    intro = _hit(
+        "intro",
+        "3.1 The Satellite Communications Policy Framework authorises the Indian Administration to notify and register satellite systems.",
+        section="3.1",
+        heading="3.1 POLICY FRAMEWORK",
+    )
+    definition = _hit(
+        "definition",
+        "3.2 DEFINITION OF INDIAN SATELLITES\n\nIndian Satellites shall be defined as satellites which are part of a satellite network or system informed, coordinated, registered and notified by the Indian Administration.",
+        section="3.2",
+        heading="3.2 DEFINITION OF INDIAN SATELLITES",
+    )
+    answer = GroundedPipeline(_FakeIndex([intro, definition]), max_answer_sentences=3).answer(
+        "How is an Indian Satellite defined in the policy?"
+    )
+    assert len(answer.statements) == 1
+    assert answer.statements[0].chunk_id == "definition"
+    assert "shall be defined" in answer.statements[0].text
+
+
+def test_authorisation_enumeration_selects_three_required_authorisations_not_eligibility():
+    hits = [
+        _hit("a1", "3.4.1 Authorisation from Department of Space to own and operate an Indian registered satellite system, including the spacecraft control centre.", section="3.4.1"),
+        _hit("a2", "3.4.2 Authorisation by the Wireless Planning and Coordination Wing (WPC) to operate a Space Station in accordance with ITU Radio Regulations.", section="3.4.2"),
+        _hit("a3", "3.4.3 Operating licenses for the services to be provided by the system/network.", section="3.4.3"),
+        _hit("eligibility", "3.6.1 Only Indian registered Companies may be allowed to establish and operate an Indian Satellite System.", section="3.6.1"),
+        _hit("credentials", "3.6.2 The applicant must establish the required technical, financial and legal credentials.", section="3.6.2"),
+    ]
+    answer = GroundedPipeline(_FakeIndex(hits), max_answer_sentences=3, max_answer_chunks=5).answer(
+        "What authorisations or licenses are required to establish an Indian Satellite System?"
+    )
+    selected = " ".join(statement.text for statement in answer.statements)
+    assert len(answer.statements) == 3
+    assert all(section in selected for section in ("3.4.1", "3.4.2", "3.4.3"))
+    assert "3.6.1" not in selected and "3.6.2" not in selected
+
+
+def test_multiple_applicants_same_orbit_spectrum_prefers_conflict_procedure():
+    wrong_planned = _hit(
+        "planned",
+        "3.6.9 For planned bands and allotted orbital slots linked to a particular service, only the service licensee may be considered as the Applicant.",
+        section="3.6.9",
+    )
+    conflict = _hit(
+        "conflict",
+        "3.6.8 For new orbit-spectrum and unplanned bands, in case two or more non-governmental systems ask for the same orbit spectrum the Administration shall hold discussions with the Applicants and try to fulfill all requirements.",
+        section="3.6.8",
+    )
+    answer = GroundedPipeline(_FakeIndex([wrong_planned, conflict]), max_answer_sentences=3).answer(
+        "What is the procedure when multiple applicants request the same orbit-spectrum in new or unplanned bands?"
+    )
+    assert any(statement.chunk_id == "conflict" for statement in answer.statements)
+    assert any("hold discussions with the Applicants" in statement.text for statement in answer.statements)
+
+
+def test_category_enumeration_returns_all_four_sibling_categories():
+    hits = [
+        _hit("c1", "4.3.1 Broadcasting (moving images (TV) and associated sound; and audio (radio)).", section="4.3.1"),
+        _hit("c2", "4.3.2 Public Switched Telephone Network (domestic).", section="4.3.2"),
+        _hit("c3", "4.3.3 Value Added Services (domestic).", section="4.3.3"),
+        _hit("c4", "4.3.4 Land Mobile Satellite Services (Domestic and Coastal Waters).", section="4.3.4"),
+    ]
+    answer = GroundedPipeline(_FakeIndex(hits), max_answer_sentences=3, max_answer_chunks=5).answer(
+        "What are the categories of domestic satellite communication services?"
+    )
+    selected = " ".join(statement.text for statement in answer.statements)
+    assert len(answer.statements) == 4
+    assert all(section in selected for section in ("4.3.1", "4.3.2", "4.3.3", "4.3.4"))

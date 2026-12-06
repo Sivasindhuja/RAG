@@ -1,0 +1,28 @@
+# PROPOSAL ONLY - Task 25 audit. Not wired into default deployment.
+# Do NOT replace requirements.runtime.txt without import-chain refactor and Render measurement.
+#
+# Goal: minimal runtime for RAG_RETRIEVER_BACKEND=weaviate query API path.
+# Task 26 refactor: backend.main/service import + mocked Weaviate query path no longer imports
+# torch/sentence_transformers/transformers/chromadb/rank_bm25/scipy (subprocess-verified).
+# numpy may still be imported by third-party deps in some environments (e.g. langfuse serializer);
+# verify with import audit before claiming numpy-free runtime.
+
+# API/runtime
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.7
+python-dotenv>=1.0
+httpx>=0.27
+
+# Weaviate client (pin after live compatibility test)
+weaviate-client>=4.6.0,<5.0.0
+
+# Generation/observability used by existing app path
+google-generativeai>=0.8.0
+langfuse>=3.0.0,<5.0.0
+
+# PDF/chunking deps needed only if /ingest or local PDF rebuild remains in same image:
+# pypdf==6.10.2
+
+# Explicitly excluded from Weaviate-only query runtime IF import chain is refactored:
+# torch, sentence-transformers, transformers, chromadb, rank_bm25, cohere (unless rerank used)

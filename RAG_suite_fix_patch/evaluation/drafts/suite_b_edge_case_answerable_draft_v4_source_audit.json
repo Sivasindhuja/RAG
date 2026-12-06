@@ -1,0 +1,128 @@
+{
+  "audit_id": "suite_b_edge_case_answerable_v4_source_audit",
+  "source_pdf": "data/satcom-ngp.pdf",
+  "source_pdf_sha256": "ffc7b389705ee324f9d650e31aa9209a3e9aa5934c3a983aa20ed43c2096ab62",
+  "source_extraction": "pypdf via src.rag_core.document.extract_source_document",
+  "source_pages": 15,
+  "source_text_characters": 35406,
+  "question_count": 15,
+  "evidence_unit_count": 23,
+  "evidence_excerpt_exact_matches": 23,
+  "global_offsets_recomputed": 13,
+  "offset_corrections": [
+    {
+      "question_id": "SB-03",
+      "evidence_id": "SB-03-E01",
+      "old_start_offset": 23791,
+      "old_end_offset": 24031,
+      "new_start_offset": 23790,
+      "new_end_offset": 24030
+    },
+    {
+      "question_id": "SB-04",
+      "evidence_id": "SB-04-E01",
+      "old_start_offset": 23791,
+      "old_end_offset": 24031,
+      "new_start_offset": 23790,
+      "new_end_offset": 24030
+    },
+    {
+      "question_id": "SB-04",
+      "evidence_id": "SB-04-E02",
+      "old_start_offset": 24035,
+      "old_end_offset": 24454,
+      "new_start_offset": 24034,
+      "new_end_offset": 24453
+    },
+    {
+      "question_id": "SB-06",
+      "evidence_id": "SB-06-E01",
+      "old_start_offset": 27452,
+      "old_end_offset": 27841,
+      "new_start_offset": 27451,
+      "new_end_offset": 27840
+    },
+    {
+      "question_id": "SB-08",
+      "evidence_id": "SB-08-E01",
+      "old_start_offset": 28523,
+      "old_end_offset": 29128,
+      "new_start_offset": 28522,
+      "new_end_offset": 29127
+    },
+    {
+      "question_id": "SB-09",
+      "evidence_id": "SB-09-E01",
+      "old_start_offset": 31777,
+      "old_end_offset": 32164,
+      "new_start_offset": 31776,
+      "new_end_offset": 32163
+    },
+    {
+      "question_id": "SB-09",
+      "evidence_id": "SB-09-E02",
+      "old_start_offset": 32452,
+      "old_end_offset": 32490,
+      "new_start_offset": 32451,
+      "new_end_offset": 32489
+    },
+    {
+      "question_id": "SB-09",
+      "evidence_id": "SB-09-E03",
+      "old_start_offset": 32496,
+      "old_end_offset": 32780,
+      "new_start_offset": 32495,
+      "new_end_offset": 32779
+    },
+    {
+      "question_id": "SB-10",
+      "evidence_id": "SB-10-E01",
+      "old_start_offset": 30381,
+      "old_end_offset": 31506,
+      "new_start_offset": 30380,
+      "new_end_offset": 31505
+    },
+    {
+      "question_id": "SB-11",
+      "evidence_id": "SB-11-E01",
+      "old_start_offset": 23487,
+      "old_end_offset": 23787,
+      "new_start_offset": 23486,
+      "new_end_offset": 23786
+    },
+    {
+      "question_id": "SB-12",
+      "evidence_id": "SB-12-E01",
+      "old_start_offset": 26077,
+      "old_end_offset": 26542,
+      "new_start_offset": 26076,
+      "new_end_offset": 26541
+    },
+    {
+      "question_id": "SB-13",
+      "evidence_id": "SB-13-E01",
+      "old_start_offset": 24458,
+      "old_end_offset": 24696,
+      "new_start_offset": 24457,
+      "new_end_offset": 24695
+    },
+    {
+      "question_id": "SB-14",
+      "evidence_id": "SB-14-E01",
+      "old_start_offset": 28001,
+      "old_end_offset": 28339,
+      "new_start_offset": 28000,
+      "new_end_offset": 28338
+    }
+  ],
+  "semantic_review": {
+    "status": "source_checked_pending_independent_human_review",
+    "sb_05": "Expected answer expanded to include the indirect-investment proviso, 49% condition, Indian management condition, 100% FDI CAISS discretion, five-year reduction, and Government approval/no automatic RBI approval.",
+    "other_questions": "Question intents, expected answers, and cited clause IDs checked against the supplied PDF text. No other answer text was changed."
+  },
+  "result": "pass",
+  "limitations": [
+    "This is a source-grounding audit, not an independent human annotation review.",
+    "Retrieval quality has not been evaluated by this audit."
+  ]
+}

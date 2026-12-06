@@ -16,7 +16,7 @@ services:
       - key: WEAVIATE_API_KEY
         sync: false
       - key: WEAVIATE_COLLECTION
-        value: SatcomNgpExp800160
+        value: SatcomNgpClauseRefExpV1
       - key: WEAVIATE_EMBEDDING_MODEL
         value: Snowflake/snowflake-arctic-embed-l-v2.0
       - key: WEAVIATE_INIT_TIMEOUT_S
@@ -25,6 +25,8 @@ services:
         value: "30"
       - key: RAG_RETRIEVAL_MODE
         value: hybrid
+      - key: WEAVIATE_SEARCH_MODE
+        value: dense
       - key: RAG_GENERATION_MODE
         value: gemini
       - key: RAG_ALLOW_GEMINI

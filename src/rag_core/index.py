@@ -37,7 +37,7 @@ class DenseIndexConfig:
 
 def chunk_to_metadata(chunk: Chunk) -> dict[str, Any]:
     """Flatten a chunk into Chroma-compatible scalar metadata."""
-    return {
+    md = {
         "chunk_id": chunk.chunk_id,
         "source": chunk.source,
         "article": chunk.article or "",
@@ -54,6 +54,26 @@ def chunk_to_metadata(chunk: Chunk) -> dict[str, Any]:
         "start_page_char": int(chunk.start_page_char),
         "end_page_char": int(chunk.end_page_char),
     }
+    # additive hierarchical/reference metadata
+    for k in ["article_id","article_title","section_id","section_title","subsection_id","subsection_title","clause_id","parent_clause_id","subclause_id","chunk_type","previous_chunk_id","next_chunk_id","parent_id","heading_ancestry","text_hash","chunking_version","embedding_text"]:
+        v = getattr(chunk, k, None)
+        if v is not None:
+            md[k] = v
+    for k in ["paragraph_index","continuation_index","continuation_count","source_page_start","source_page_end","start_char","end_char"]:
+        v = getattr(chunk, k, None)
+        if v is not None:
+            try:
+                md[k] = int(v)
+            except Exception:
+                pass
+    refs = getattr(chunk, "references", None)
+    if refs:
+        try:
+            import json as _json
+            md["references_json"] = _json.dumps(refs, ensure_ascii=False)
+        except Exception:
+            pass
+    return md
 
 
 def _encode(model: Any, texts: List[str]) -> List[List[float]]:

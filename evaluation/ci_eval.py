@@ -229,7 +229,11 @@ def aggregate_mode(results: List[Dict[str, Any]], k: int) -> Dict[str, Any]:
             "abstained": sum(1 for r in ans if r.get("abstained")),
             "supported_answers": answered_supported,
             "supported_answer_rate": round(answered_supported / len(ans), 4) if ans else None,
+            "supported_statements": stmt_supported,
+            "statement_count": stmt_total,
             "statement_support_rate": round(stmt_supported / stmt_total, 4) if stmt_total else None,
+            "supported_citations": cit_supported,
+            "citation_count": cit_total,
             "citation_support_rate": round(cit_supported / cit_total, 4) if cit_total else None,
             "invalid_citation_count": sum(r["answer"].get("invalid_citation_count", 0) or 0 for r in ans),
         },
@@ -344,21 +348,130 @@ def run_ragas(results: List[Dict[str, Any]], enabled: bool) -> Dict[str, Any]:
         return {"enabled": True, "error": f"{type(exc).__name__}: {exc}", "metrics": {}}
 
 
+def _retrieved_diagnostic(r) -> Dict[str, Any]:
+    if isinstance(r, dict):
+        d = r
+    elif hasattr(r, "model_dump"):
+        d = r.model_dump()
+    else:
+        d = {}
+        for k in ("rank", "chunk_id", "section", "start_page", "end_page", "start_offset", "end_offset", "distance", "score", "retrieval_scores", "metadata"):
+            if hasattr(r, k):
+                d[k] = getattr(r, k)
+        # include any instance dict too
+        if hasattr(r, "__dict__"):
+            for k, v in vars(r).items():
+                d.setdefault(k, v)
+    meta = dict(d.get("metadata") or {})
+    # Avoid bulky text leakage in diagnostics.
+    for k in ("text", "chunk_text", "content"):
+        meta.pop(k, None)
+    return {
+        "rank": d.get("rank"),
+        "chunk_id": d.get("chunk_id"),
+        "section": d.get("section"),
+        "start_page": d.get("start_page"),
+        "end_page": d.get("end_page"),
+        "start_offset": d.get("start_offset"),
+        "end_offset": d.get("end_offset"),
+        "distance": d.get("distance"),
+        "score": d.get("score"),
+        "retrieval_scores": dict(d.get("retrieval_scores") or {}),
+        "metadata": meta,
+    }
+
+
+def _abstention_diagnostics(resp) -> Dict[str, Any]:
+    debug = resp.debug if isinstance(getattr(resp, "debug", None), dict) else {}
+    retrieval_debug = debug.get("retrieval_debug") if isinstance(debug.get("retrieval_debug"), dict) else {}
+    retrieved = getattr(resp, "retrieved", []) or []
+    top = retrieved[0] if retrieved else None
+    top_meta = {}
+    top_scores = {}
+    top_distance = None
+    if top is not None:
+        td = top.model_dump() if hasattr(top, "model_dump") else dict(top)
+        top_meta = dict(td.get("metadata") or {})
+        top_scores = dict(td.get("retrieval_scores") or {})
+        top_distance = td.get("distance")
+    # Weaviate hybrid score may appear as metadata weaviate_score/_weaviate_score or retrieval_scores.
+    raw_weaviate_score = top_scores.get("weaviate_score")
+    if raw_weaviate_score is None:
+        raw_weaviate_score = top_meta.get("_weaviate_score") if "_weaviate_score" in top_meta else top_meta.get("weaviate_score")
+    raw_weaviate_distance = top_scores.get("weaviate_distance")
+    if raw_weaviate_distance is None:
+        raw_weaviate_distance = top_meta.get("_weaviate_distance") if "_weaviate_distance" in top_meta else top_meta.get("weaviate_distance")
+    return {
+        "abstained": bool(getattr(resp, "abstained", False)),
+        "abstention_reason": getattr(resp, "abstention_reason", None),
+        "status": getattr(resp, "status", None),
+        "pipeline_status": debug.get("pipeline_status"),
+        "answerability_guard_applied": debug.get("answerability_guard_applied"),
+        "answerability_guard_reason": debug.get("answerability_guard_reason"),
+        "best_distance": debug.get("best_distance"),
+        "token_support": debug.get("token_support"),
+        "selected_lexical_support": debug.get("selected_lexical_support"),
+        "retrieval_mode": getattr(resp, "retrieval_mode", None),
+        "retrieval_debug": retrieval_debug,
+        "top_hit_distance": top_distance,
+        "top_hit_scores": top_scores,
+        "raw_weaviate_score": raw_weaviate_score,
+        "raw_weaviate_distance": raw_weaviate_distance,
+    }
+
+
 def run_mode(service: RAGService, dataset: Dict[str, Any], doc, retrieval_mode: str, k: int, generation_mode: str = "extractive") -> Dict[str, Any]:
     results = []
     for q in dataset["questions"]:
         resp = service.query(q["question"], mode=generation_mode, top_k=k, retrieval_mode=retrieval_mode)
+        eval_started = time.perf_counter()
         if q["type"] == "answerable":
             ev = evidence_units_for_question(q, doc)
             row = evaluate_answerable(q, resp, ev, k)
         else:
             ev = []
             row = evaluate_unanswerable(q, resp)
+        eval_ms = (time.perf_counter() - eval_started) * 1000.0
         row["_question"] = q["question"]
         row["_answer"] = resp.answer
         row["_ground_truth"] = q.get("expected_answer") or ""
         row["_contexts"] = [s.text for s in (resp.statements or [])] or [c.quote for c in (resp.citations or [])]
         row["_retrieval_mode"] = retrieval_mode
+        # Additive diagnostics for isolated experiment analysis.
+        retrieved_diag = [_retrieved_diagnostic(r) for r in (getattr(resp, "retrieved", []) or [])]
+        cited_ids = [c.chunk_id for c in (getattr(resp, "citations", []) or []) if getattr(c, "chunk_id", None)]
+        cited_set = set(cited_ids)
+        required_evidence_ids = row.get("retrieval", {}).get("required_evidence_ids", []) if isinstance(row.get("retrieval"), dict) else []
+        overlap_by_chunk = {}
+        for ov in (row.get("retrieval", {}).get("evidence_overlaps", []) if isinstance(row.get("retrieval"), dict) else []):
+            overlap_by_chunk[ov.get("chunk_id")] = ov
+        row["diagnostics"] = {
+            "retrieved_chunks": retrieved_diag,
+            "retrieved_chunk_ids_ordered": [d.get("chunk_id") for d in retrieved_diag],
+            "selected_citation_chunk_ids": cited_ids,
+            "selected_citation_chunks": [
+                {
+                    "chunk_id": cid,
+                    "cited": True,
+                    "satisfies_expected_evidence_ids": (overlap_by_chunk.get(cid, {}) or {}).get("evidence_ids", []),
+                    "overlap_chars": (overlap_by_chunk.get(cid, {}) or {}).get("overlap_chars", 0),
+                }
+                for cid in cited_ids
+            ],
+            "required_evidence_ids": required_evidence_ids,
+            "abstention": _abstention_diagnostics(resp),
+            "latency": {
+                "total_ms": row.get("total_ms"),
+                "timings_ms": dict(getattr(resp, "timings_ms", {}) or {}),
+                "components": {
+                    "retrieval_ms": (getattr(resp, "timings_ms", {}) or {}).get("retrieval"),
+                    "selection_and_extractive_ms": (getattr(resp, "timings_ms", {}) or {}).get("selection_and_extractive"),
+                    "gemini_generation_ms": (getattr(resp, "timings_ms", {}) or {}).get("gemini_generation"),
+                    "evaluation_ms": round(eval_ms, 3),
+                },
+                "latency_note": "total_ms includes query execution; evaluation_ms added by harness is local scoring time. Remote Weaviate embedding/query time is inside retrieval_ms when Weaviate backend is used, but not separately instrumented.",
+            },
+        }
         results.append(row)
     summary = aggregate_mode(results, k)
     return {"retrieval_mode": retrieval_mode, "summary": summary, "results": results}
@@ -422,6 +535,20 @@ def check_regression(summary: Dict[str, Any], baseline: Dict[str, Any], k: int) 
     return (len(failures) == 0, failures)
 
 
+def _frac(num, den):
+    if num is None or den is None:
+        return None
+    return f"{num}/{den}"
+
+
+def _fmt_count_metric(num, den, label):
+    frac = _frac(num, den)
+    if frac is None:
+        return f"- {label}: n/a"
+    pct = (num / den * 100) if den else 0.0
+    return f"- {label}: **{frac}** ({pct:.1f}%)"
+
+
 def write_reports(out_dir: Path, payload: Dict[str, Any], comparison: List[Dict[str, Any]]) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "report.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -434,10 +561,32 @@ def write_reports(out_dir: Path, payload: Dict[str, Any], comparison: List[Dict[
             md.append("| " + " | ".join(str(row.get(h, "")) for h in headers) + " |")
     md.append("")
     for mode_run in payload.get("mode_runs", []):
+        s = mode_run["summary"]
+        ans = s.get("answerable", {})
+        unans = s.get("unanswerable", {})
+        qual = s.get("quality", {})
+        ret = s.get("retrieval", {})
+        lat = s.get("latency_ms", {})
         md.append(f"## Mode: {mode_run['retrieval_mode']}")
+        md.append("")
+        md.append("### Human-readable summary (counts first)")
+        md.append(_fmt_count_metric(ans.get("answered"), ans.get("count"), "Answered questions (answerable)"))
+        md.append(_fmt_count_metric(unans.get("correct_abstentions"), unans.get("count"), "Correct abstentions (unanswerable)"))
+        md.append(_fmt_count_metric(ans.get("supported_answers"), ans.get("count"), "Supported answers (of answerable)"))
+        md.append(_fmt_count_metric(ans.get("supported_citations"), ans.get("citation_count"), "Supported citations (of citations)"))
+        md.append(_fmt_count_metric(ans.get("supported_statements"), ans.get("statement_count"), "Supported statements (of statements)"))
+        md.append(_fmt_count_metric(qual.get("failure_count"), s.get("total_questions"), "Failures (of total questions)"))
+        md.append(f"- Invalid citations: **{qual.get('invalid_citation_count_total', 0)}** (count)")
+        for kname in [k for k in ret.keys() if k.startswith('recall@') or k.startswith('precision@') or k.startswith('mrr@') or k == 'evidence_coverage']:
+            md.append(f"- {kname}: {ret.get(kname)} (score)")
+        md.append(f"- Latency p50/p95/mean (ms): {lat.get('p50')} / {lat.get('p95')} / {lat.get('mean')} (n={lat.get('count')})")
+        md.append("")
+        md.append("<details><summary>Raw summary JSON (machine-readable)</summary>")
+        md.append("")
         md.append("```json")
-        md.append(json.dumps(mode_run["summary"], indent=2))
+        md.append(json.dumps(s, indent=2))
         md.append("```")
+        md.append("</details>")
         md.append("### Failed/problematic questions")
         for r in mode_run["results"]:
             problems = []

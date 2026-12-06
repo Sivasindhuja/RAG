@@ -1,0 +1,627 @@
+{
+  "dataset_id": "suite_b_edge_case_answerable_draft",
+  "version": "draft_v4",
+  "status": "draft_source_verified_pending_independent_review",
+  "source_pdf": "data/satcom-ngp.pdf",
+  "notes": "Corrected Suite B draft. EXP-001 Suite A frozen; Suite C unanswerable/abstention separate. Not independently verified. start_char/end_char are page-relative stripped pypdf offsets; start_offset/end_offset are derived global offsets into concatenated raw pypdf page text. Global mapping: page.start_char + leading_whitespace + page_relative. v3: SB-09 normalization note added; SB-12 expected answer restored full DOS/Administration liability qualification; SB-05/SB-09 evidence_clause_ids deduplicated. v4: SB-02 expected answer explicitly preserves 3.6.8 qualification \"Subject to the other conditions being fulfilled...\" Source audit against the exact repository PDF completed: all 23 evidence excerpts match their page-relative spans; global offsets corrected to the canonical concatenated pypdf text. Expected answer SB-05 expanded to include the indirect-investment proviso and Government-approval qualification. Dataset remains draft pending independent human review.",
+  "questions": [
+    {
+      "question_id": "SB-01",
+      "legacy_id": "EDGE-01R",
+      "question": "For satellite services linked to planned ITU bands or allotted orbital slots as per ITU established Plans (3.6.7(c)(d)), who may apply, and what additional licenses must be obtained beyond a service operating license?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "cross_reference",
+        "licensing",
+        "multi_evidence"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Only the Licensee for the service may be considered the Applicant. A service operating license is not adequate; the Licensee shall apply for the satellite operating license and appropriate orbit spectrum license, following the procedure for establishment and operation of Indian Satellite System.",
+      "evidence_clause_ids": [
+        "3.6.7",
+        "3.6.9"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-01",
+          "evidence_id": "SB-01-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.7",
+          "start_char": 2385,
+          "end_char": 2860,
+          "start_offset": 17315,
+          "end_offset": 17790,
+          "exact_supporting_excerpt": "3.6.7 The authorisation to operate and the or bit-spectrum notification/registration may \nbe done for all satellite communications services: \n \n(a) for new orbit-spectrum as per requirements \n(b) in the unplanned bands \n(c) in the planned bands as per the ITU established Plans \n(d) for the allotted orbital slot s as per ITU established Plans \n(e) at frequency bands and orbita l slots for which India has set up \ncoordination process already in anticipation of requirements",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-01",
+          "evidence_id": "SB-01-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.9",
+          "start_char": 729,
+          "end_char": 1194,
+          "start_offset": 18525,
+          "end_offset": 18990,
+          "exact_supporting_excerpt": "3.6.9 For 3.6.7(c) and 3.6.7(d) above, where these are linked to particular service (e.g., \nDirect Broadcast Satellite Service (DBS)), only the Licensee for the service could be \nconsidered as the Applicant. In this case a service operating license is not adequate and \nthe Licensee shall apply for th e satellite operating license a nd appropriate orbit spectrum \nlicense as well following the procedure for establishment and operation of Indian Satellite \nSystem.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Must resolve 3.6.9's reference to 3.6.7(c)/(d) and combine applicant eligibility with additional license requirements.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "E01 provides full 3.6.7 context; question/answer scope is limited to 3.6.7(c)-(d) as qualified by 3.6.9. Legacy ID: EDGE-01R."
+    },
+    {
+      "question_id": "SB-02",
+      "legacy_id": "EDGE-02",
+      "question": "How are applications handled when an orbit-spectrum slot has already been identified by India in anticipation of future requirements under 3.6.7(e)?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "cross_reference",
+        "multi_hop",
+        "procedure"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "For 3.6.7(e), INSAT Coordination Committee (ICC), through its Secretariat resident in DOS, shall announce its intention to make the orbit spectrum available for non-governmental applicants and invite applications giving a fixed closing date. Following this, the procedure described for 3.6.7(a) and 3.6.7(b) shall be adopted: Subject to the other conditions being fulfilled, authorisation and notification/coordination/registration shall be done on a first-come-first-served basis; in case of a conflict, a Government owned system shall have priority. If two or more non-governmental systems ask for the same orbit spectrum, the Administration shall hold discussions with the Applicants and try to fulfill all the requirements. If such a solution is not possible, the Administration may file a common Advanced Publication of Information (API) and take a decision on the choice of the Applicant at the stage of AP S4 filing (Appendix 3) of ITU Radio Regulations or later depending upon the progress of coordination.",
+      "evidence_clause_ids": [
+        "3.6.7",
+        "3.6.10",
+        "3.6.8"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-02",
+          "evidence_id": "SB-02-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.7",
+          "start_char": 2385,
+          "end_char": 2860,
+          "start_offset": 17315,
+          "end_offset": 17790,
+          "exact_supporting_excerpt": "3.6.7 The authorisation to operate and the or bit-spectrum notification/registration may \nbe done for all satellite communications services: \n \n(a) for new orbit-spectrum as per requirements \n(b) in the unplanned bands \n(c) in the planned bands as per the ITU established Plans \n(d) for the allotted orbital slot s as per ITU established Plans \n(e) at frequency bands and orbita l slots for which India has set up \ncoordination process already in anticipation of requirements",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-02",
+          "evidence_id": "SB-02-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.10",
+          "start_char": 1198,
+          "end_char": 1546,
+          "start_offset": 18994,
+          "end_offset": 19342,
+          "exact_supporting_excerpt": "3.6.10 For 3.6.7(e) above, INSAT Coordination Committee (ICC), through its Secretariat \nresident in DOS, shall announce its intention to make the orbit spectrum available for \nnon-governmental applicants and invite ap plications giving a fixed closing date. \nFollowing this, the procedure described for 3.6.7(a) and 3.6.7(b) above shall be adopted.",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-02",
+          "evidence_id": "SB-02-E03",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.8",
+          "start_char": 0,
+          "end_char": 725,
+          "start_offset": 17796,
+          "end_offset": 18521,
+          "exact_supporting_excerpt": "3.6.8 For 3.6.7(a) and 3.6.7(b) other conditions  being fulfilled, authorisation and \nnotification/co-ordination/registration shall be done on a first come first served basis. In \ncase of a conflict, Government owned system shall have prio rity. In case two or more \nnon-governmental systems ask for the same or bit spectrum the Administration shall hold \ndiscussions with the Applicants and try to fulfill all the requirements. In case such a \nsolution is not possible, the Administartion may file a common Advanced Publication of \nInformation (API) and take a decision on the choice of the Applicant at the stage of AP \nS4 filing (Appendix 3) of ITU Radio Regulatio ns or later depending upon the progress of \ncoordination.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Multi-hop chain: 3.6.10 refers to 3.6.7(e) and delegates to the 3.6.7(a)/(b) procedure in 3.6.8.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Canonical expanded answer covers 3.6.10 announcement and adopted 3.6.8 procedure; scope matches all three evidence units. Legacy ID: EDGE-02."
+    },
+    {
+      "question_id": "SB-03",
+      "legacy_id": "EDGE-03R",
+      "question": "After the API stage, what updated information must the Applicant provide, and where must the coordination data be drawn from according to 3.7.2.4?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "cross_reference",
+        "procedure",
+        "application_requirements"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "After the API stage, the Applicant shall provide updated and more detailed information on the items enumerated under 3.7.1 and coordination data as per APS4 (Appendix 3), as may be required by CAISS Secretariat and Administration.",
+      "evidence_clause_ids": [
+        "3.7.2.4"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-03",
+          "evidence_id": "SB-03-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.4",
+          "start_char": 931,
+          "end_char": 1171,
+          "start_offset": 23790,
+          "end_offset": 24030,
+          "exact_supporting_excerpt": "3.7.2.4 After the API stage, th e Applicant shall provide updated and more detailed \ninformation on the items enumerated under 3.7.1 and coordination data as per APS4 \n(Appendix 3) as may be required by CAISS Secretariat and Administration.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Answer includes an explicit reference to 3.7.1; retrieval must find the post-API update clause rather than only the original 3.7.1 application list.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "3.7.2.4 is the required evidence; 3.7.1 is referenced by the answer but not required as a full evidence block per review decision. Legacy ID: EDGE-03R."
+    },
+    {
+      "question_id": "SB-04",
+      "legacy_id": "EDGE-04",
+      "question": "If the information provided by the Applicant under 3.7.2.4 is found satisfactory for pursuing the ITU coordination process, what steps does the Indian Administration take?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "cross_reference",
+        "conditional_procedure"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "If the information provided under 3.7.2.4 is found satisfactory for pursuing the coordination process with ITU, the Indian Administration shall take all necessary steps to inform, coordinate, notify and register the Satellite System/Network in an expeditious manner. The Administration shall prescribe a reasonable fee for making the filing and further processing the coordination.",
+      "evidence_clause_ids": [
+        "3.7.2.4",
+        "3.7.2.5"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-04",
+          "evidence_id": "SB-04-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.4",
+          "start_char": 931,
+          "end_char": 1171,
+          "start_offset": 23790,
+          "end_offset": 24030,
+          "exact_supporting_excerpt": "3.7.2.4 After the API stage, th e Applicant shall provide updated and more detailed \ninformation on the items enumerated under 3.7.1 and coordination data as per APS4 \n(Appendix 3) as may be required by CAISS Secretariat and Administration.",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-04",
+          "evidence_id": "SB-04-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.5",
+          "start_char": 1175,
+          "end_char": 1594,
+          "start_offset": 24034,
+          "end_offset": 24453,
+          "exact_supporting_excerpt": "3.7.2.5 If the information provided by th e Applicant under 3.7.2.4 above is found \nsatisfactory for pursuing the coordination proc ess with ITU, the Indian Administration \nshall take all necessary steps to inform, c oordinate, notify and register the Satellite \nSystem/Network in an expeditious manner. The Administration shall prescribe a \nreasonable fee for making the filing and further processing the coordination.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Conditional cross-reference: 3.7.2.5 depends on satisfaction of information under 3.7.2.4.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Both condition and consequence required. Legacy ID: EDGE-04."
+    },
+    {
+      "question_id": "SB-05",
+      "legacy_id": "EDGE-05R",
+      "question": "Is the 74% foreign direct investment limit for an Indian Satellite System applicant absolute? If not, what exception and condition does the policy provide?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "exception",
+        "condition",
+        "numeric_threshold",
+        "cross_page"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "The policy sets a 74 per cent cap on foreign direct investment in the applicant/licensee company. For the cap calculation, only direct foreign investment in the licensee company is counted; foreign investment in an investing company is not set off against that cap provided the investing company has no more than 49 per cent FDI and is managed by Indian owners. Separately, CAISS may license an Indian-registered company with 100 per cent FDI, on the condition that FDI is reduced to 74 per cent or less within five years after the establishment licence is issued. The policy also states that such FDI requires Government approval and is not eligible for automatic RBI approval.",
+      "evidence_clause_ids": [
+        "3.6.1"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-05",
+          "evidence_id": "SB-05-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.6.1",
+          "start_char": 2441,
+          "end_char": 2977,
+          "start_offset": 14391,
+          "end_offset": 14927,
+          "exact_supporting_excerpt": "3.6.1 Only Indian registered Companies may be allowed to establish and operate an \nIndian Satellite System. The application for notifying, registering and operating an Indian \nSatellite System/Network must be on behalf of a company registered in India (Applicant). \nThe Foreign Direct Investment (FDI) in su ch a Company shall not exceed 74 per cent. \nNRI/OCB equity will be treated at  par with FDI. In the intere st of facilitating investment \nby Indian Companies, only the direct foreign investment in the licensee Company (i.e. the ",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-05",
+          "evidence_id": "SB-05-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.1",
+          "start_char": 0,
+          "end_char": 1050,
+          "start_offset": 14930,
+          "end_offset": 15980,
+          "exact_supporting_excerpt": "Applicant) shall be considered for the cap of 74 per cent and the FDI in the investing \ncompany. If any, shall not be set off against this cap pr ovided the FDI in such an \ninvesting company does not exceed 49 per cent and the management of the investing \ncompany is with Indian owners. However, CAISS may license Indian registered \ncompanies with 100 per cent foreign direct i nvestment to establish Indian Satellite \nSystems with the condition that over a period of  five years after the issue of license for \nthe establishment of the Satellite System  the foreign direct investment should be brought \ndown to the extent of 74 per cent or less. In view of the complexities and sensitivity \ninvolved, the FDI in this sect or would have to be approve d by the Government and no \ncompany would be eligible for automatic  approval from RBI. The CAISS may also \nconsider authorizing the registration of systems /networks of foreign companies as Indian \nSatellite Systems/Networks in the interest of attracting advanced services or foreign \ninvestment.  ",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Exception/qualification spans a page boundary; retriever may return only the 74% cap sentence and miss the 100% FDI exception/bring-down condition.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "3.6.1 crosses page 6-7. Split into two page-local evidence units per existing page-relative offset convention. Answer addresses the asked 74%/100% FDI exception and 5-year bring-down condition; 3.6.1 contains additional FDI qualifiers not enumerated in this answer. Legacy ID: EDGE-05R. Expected answer expanded to preserve all material FDI qualifications in clause 3.6.1."
+    },
+    {
+      "question_id": "SB-06",
+      "legacy_id": "EDGE-06R (replaced)",
+      "question": "Under what circumstances and by whom may the Government of India take over a licensee’s satellite system, equipment, and networks, and what effect do specific Government orders have in such conditions?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "emergency_authority",
+        "government_takeover",
+        "condition",
+        "obligation"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "DOS shall have the right to take over the system, equipment and networks of the licensee in part or in whole in case of emergency or war or low intensity conflict or any other eventuality in public interest, as declared by the Government of India. Specific orders or direction from the Government of India issued under such conditions shall be applicable to the licensee.",
+      "evidence_clause_ids": [
+        "3.7.4.7"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-06",
+          "evidence_id": "SB-06-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 11,
+          "clause_id": "3.7.4.7",
+          "start_char": 1752,
+          "end_char": 2141,
+          "start_offset": 27451,
+          "end_offset": 27840,
+          "exact_supporting_excerpt": "3.7.4.7 DOS shall have the right to take over th e system, equipment and networks of the \nlicensee in part or in whole in  case of emergency or war or  low intensity conflict or any \nother eventuality in public interest, as decl ared by the Government of India. Specific \norders or direction from the Government of India issued un der such conditi ons shall be \napplicable to the licensee.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Tests retrieval of an emergency/public-interest takeover provision with condition and binding-order consequence; distinct from conflict-resolution and licensing procedures.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Replacement for EDGE-06R (removed due to overlap with EXP001-Q10 / 3.6.8). Source clause 3.7.4.7. Legacy ID: EDGE-06R (replaced by Candidate B)."
+    },
+    {
+      "question_id": "SB-07",
+      "legacy_id": "EDGE-07",
+      "question": "Under what circumstances can a Satellite Control Centre be located outside India, and what must happen if it is initially located abroad?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "condition",
+        "temporal_constraint",
+        "multi_evidence"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "The SCC should be located within the territory of the Union of India, or at a place authorised by CAISS based on the technical requirements. If the SCC is located in a territory other than India, the system shall be required to shift the SCC to a location inside the territory of the Union of India within a reasonable period as determined by CAISS but not exceeding two years from the time the license is granted. After the SCC is shifted within India there shall be no other SCC outside.",
+      "evidence_clause_ids": [
+        "3.6.4",
+        "3.6.5"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-07",
+          "evidence_id": "SB-07-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.4",
+          "start_char": 1499,
+          "end_char": 1879,
+          "start_offset": 16429,
+          "end_offset": 16809,
+          "exact_supporting_excerpt": "3.6.4 The Satellite Control Centre/s (SCC), i. e., the facility that monitors correct \nfunctioning of the key technica l parameters and controls the movements of the satellite \nwith the ability to partially or complete ly close down the network, should be located \nwithin the territory of the Union of India, or at a place authorised by CAISS based on the \ntechnical requirements.",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-07",
+          "evidence_id": "SB-07-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.5",
+          "start_char": 1883,
+          "end_char": 2256,
+          "start_offset": 16813,
+          "end_offset": 17186,
+          "exact_supporting_excerpt": "3.6.5 The Satellite Systems, whose SCC is loca ted in a territory ot her than India shall \nbe required to shift the SCC to a location insi de the territory of the Union of India within \na reasonable period as determined by CAI SS but not exceeding two years from the time \nthe license is granted. After the SCC is shif ted within India there shall be no other SCC \noutside.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Requires combining authorization condition (3.6.4) with migration deadline and post-shift constraint (3.6.5).",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Two-clause condition/consequence pair. Legacy ID: EDGE-07."
+    },
+    {
+      "question_id": "SB-08",
+      "legacy_id": "EDGE-08",
+      "question": "Under Article 4(a), when may foreign satellite operations be permitted from Indian soil, and what kinds of cases does the policy identify?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "policy_exception",
+        "enumerated_cases"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Operation from Indian soil with foreign satellites may be allowed only in special cases to be notified. These may be in the case of overseas services using international inter-governmental systems; systems owned and operated by Indian Parties but registered in other countries before rules for registrations have been formulated in India; or international private systems where there is a substantial Indian participation by way of equity or in kind contribution and where considered necessary reciprocal arrangements could be worked out with the country/countries of registration or ownership.",
+      "evidence_clause_ids": [
+        "ARTICLE-4(a)"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-08",
+          "evidence_id": "SB-08-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 12,
+          "clause_id": "ARTICLE-4(a)",
+          "start_char": 522,
+          "end_char": 1127,
+          "start_offset": 28522,
+          "end_offset": 29127,
+          "exact_supporting_excerpt": "(a) Operation from Indian soil with foreign satellites may be \nallowed only in special cases to be notified. These may be in the case of \noverseas services using internatio nal inter-governmental systems, \nsystems owned and operated by Indian Parties but registered in other \ncountries before rules for registrations have been formulated in India, \ninternational private systems where there is a substantial Indian \nparticipation by way of equity or in kind contribution and where \nconsidered necessary reciprocal a rrangements could be worked out \nwith the country/countries of registration or ownership.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Enumerated special-case list; easy to omit one of the identified cases.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Scoped to Article 4(a) only; does not include 4(b)/(c)/(d). Legacy ID: EDGE-08."
+    },
+    {
+      "question_id": "SB-09",
+      "legacy_id": "EDGE-10R",
+      "question": "How does the policy classify \"Audio-video teleconferencing\" under 4.3.1 compared with \"Video Teleconferencing\" under 4.3.3?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "semantic_distinction",
+        "negative_constraint",
+        "cross_clause",
+        "cross_page"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Under 4.3.1, Audio-video teleconferencing is stated as not part of the Broadcasting category. Under 4.3.3, Video Teleconferencing is included among Value Added Services (domestic).",
+      "evidence_clause_ids": [
+        "4.3.1",
+        "4.3.3"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-09",
+          "evidence_id": "SB-09-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 13,
+          "clause_id": "4.3.1",
+          "start_char": 1599,
+          "end_char": 1986,
+          "start_offset": 31776,
+          "end_offset": 32163,
+          "exact_supporting_excerpt": "4.3.1 Broadcasting (moving images (TV) a nd associated sound; and audio (radio)) \n \n(h) Free to air satellite broadcasting – digital or analogue \n(i) Broadcasting meant for reception by subscribers \n \nThe receivers may be fixed, portable or mobile as the case may be. Audio-video \nteleconferncing, data transfer (one way or duplex) and computer networking are not part \nof this category.",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-09",
+          "evidence_id": "SB-09-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 13,
+          "clause_id": "4.3.3",
+          "start_char": 2274,
+          "end_char": 2312,
+          "start_offset": 32451,
+          "end_offset": 32489,
+          "exact_supporting_excerpt": "4.3.3 Value Added Services (domestic) ",
+          "status": "draft_evidence_verified_session"
+        },
+        {
+          "question_id": "SB-09",
+          "evidence_id": "SB-09-E03",
+          "source": "satcom-ngp.pdf",
+          "page": 14,
+          "clause_id": "4.3.3",
+          "start_char": 0,
+          "end_char": 284,
+          "start_offset": 32495,
+          "end_offset": 32779,
+          "exact_supporting_excerpt": "This includes VSATs for closed user groups , Private VSAT servi ce with shared hub, \nCellular and Paging services  interconnection, Video Teleconferencing, Audio/Video \nProgramme exchange, data broadcasting, Conput er networking, Intern et services, Multi-\nmedia communications, etc. ",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Cross-clause semantic distinction with near terms and a cross-page body; retrieval must capture both the broadcasting exclusion and the VAS inclusion.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Preserves source terminology distinction ('Audio-video teleconferencing' vs 'Video Teleconferencing'). Readable answer normalizes source spelling 'teleconferncing' to 'teleconferencing'; exact evidence excerpt remains unchanged. E01 excerpt restored from canonical pypdf extraction preserving en dash. No meta/instructional text in answer. Legacy ID: EDGE-10R."
+    },
+    {
+      "question_id": "SB-10",
+      "legacy_id": "EDGE-11",
+      "question": "Can a service be treated as international satellite communication even when there is an element of domestic traffic? What example does the policy give?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "semantic_boundary",
+        "qualification",
+        "definition"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Yes. The policy states that Maritime Mobile Satellite Service (MMSS) and Aeronautical Mobile Satellite Service (AMSS) may be treated as International communications, even though there may be an element of domestic traffic, in respect for operations with foreign satellites.",
+      "evidence_clause_ids": [
+        "4.2"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-10",
+          "evidence_id": "SB-10-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 13,
+          "clause_id": "4.2",
+          "start_char": 203,
+          "end_char": 1328,
+          "start_offset": 30380,
+          "end_offset": 31505,
+          "exact_supporting_excerpt": "4.2 INTERNATIONAL COMMUNICATION SERVICES \n \nIn so far as International communication is concerned the existing practice of \nusing International Inter-Governmental Systems shall continue.  Private sector off-shoots, \nwhich retain their international character and include Indian equity will also be eligible. \nHowever, wherever Indian Satellites provide capacity and capability for international \ncommunications, the use of the same sha ll be allowed subject to International \nAgreements. The International communications  provider shall actively promote this use \nin accordance with the applicable intern ational agreements. The International \nCommunications Services will include PSTN, GMPCS, Value Added Services, \nProgramme Exchange etc., where one end of th e link terminates in a foreign country i.e., \nthe ‘call’ either originates or terminates  in a foreign country. The Maritime Mobile \nSatellite Service (MMSS) and Aeronautical Mobile Satellite Servie (AMSS) may be \ntreated as International communications, even though there may be an element of \ndomestic traffic, in respect for operations with foreign satellites.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Qualifying exception buried inside a long definition clause; answer must stay scoped to MMSS/AMSS/foreign satellite operations as stated.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Exact evidence excerpt restored from canonical pypdf extraction preserving curly quotation marks and original source spelling. Source text spells 'Servie' (AMSS); readable answer uses normalized 'Service' for readability; evidence excerpt remains exact. Legacy ID: EDGE-11."
+    },
+    {
+      "question_id": "SB-11",
+      "legacy_id": "EDGE-12",
+      "question": "Does receiving a Space Station Operating License imply permission to provide services or operate ground stations?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "negative_constraint",
+        "licensing"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "No. Issue of the Space Station Operating License does not imply granting of service Operating License or Frequency/Siting clearances for ground stations. These must be obtained by the Applicant separately from the appropriate authorities in India or other countries as the case may be.",
+      "evidence_clause_ids": [
+        "3.7.2.3"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-11",
+          "evidence_id": "SB-11-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.3",
+          "start_char": 627,
+          "end_char": 927,
+          "start_offset": 23486,
+          "end_offset": 23786,
+          "exact_supporting_excerpt": "3.7.2.3 Issue of the above Space Station Oper ating License does not imply granting of \nservice Operating License or Frequency/Siting clearances for ground stations. These must \nbe obtained by the Applicant separately from th e appropriate authorities in India or other \ncountries as the case may be.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Negative constraint; models may over-infer that a space station license grants service/ground-station permissions.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "High-value hallucination/overclaim test. Legacy ID: EDGE-12."
+    },
+    {
+      "question_id": "SB-12",
+      "legacy_id": "EDGE-13",
+      "question": "What progress reporting must an applicant submit for establishing a satellite system, and what can DOS/Administration do if progress is unsatisfactory?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "reporting",
+        "sanction",
+        "condition"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Status reports indicating the physical and financial progress of the establishment of the system shall be submitted by the Applicant to the CAISS Secretariat and the Administration on an annual basis. DOS/Administration may cancel the License/Notification for the system without any liability to DOS/Administration in case the progress in establishing the system is not satisfactory, and the license fee paid by the applicant shall be forfeited.",
+      "evidence_clause_ids": [
+        "3.7.4.1"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-12",
+          "evidence_id": "SB-12-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 11,
+          "clause_id": "3.7.4.1",
+          "start_char": 377,
+          "end_char": 842,
+          "start_offset": 26076,
+          "end_offset": 26541,
+          "exact_supporting_excerpt": "3.7.4.1 The Status reports indi cating the physical and fi nancial progress of the \nestablishment of the system shall be submitte d by the Applicant to the CAISS Secretariat \nand the Administration on an annual basis. DOS/Administration may cancel the \nLicense/Notification for the system without any liability to  DOS/Administration in case \nthe progress in establishing the system is not satisfactory and the license fee paid by the \napplicant shall be forfeited.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Requires capturing both the reporting obligation and the sanction/consequence.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Single clause with obligation+consequence. Legacy ID: EDGE-13."
+    },
+    {
+      "question_id": "SB-13",
+      "legacy_id": "EDGE-14R",
+      "question": "Does initiating the ITU coordination process guarantee successful coordination, and who bears the associated risk and cost?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "negative_constraint",
+        "risk_allocation"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "No. Filing and initiation of the ITU coordination process does not guarantee successful coordination and shall be done at the sole risk and cost of the Applicant. CAISS/DOS/Administration shall not be held responsible for the same.",
+      "evidence_clause_ids": [
+        "3.7.2.6"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-13",
+          "evidence_id": "SB-13-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.6",
+          "start_char": 1598,
+          "end_char": 1836,
+          "start_offset": 24457,
+          "end_offset": 24695,
+          "exact_supporting_excerpt": "3.7.2.6 Filing and initiation of the ITU coordination process does not guarantee \nsuccessful coordination and shall be done at th e sole risk and cost of the Applicant. \nCAISS/DOS/Administration shall not be held responsible for the same.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Negative guarantee plus risk/cost allocation; retrieval may return adjacent 3.7.2.5 but miss the direct no-guarantee statement.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "3.7.2.5 removed from required evidence per review. Legacy ID: EDGE-14R."
+    },
+    {
+      "question_id": "SB-14",
+      "legacy_id": "EDGE-15R",
+      "question": "Can an Applicant transfer its satellite filing or registration to another Indian Satellite System Applicant/Operator? What approval and conditions apply?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "procedural_control",
+        "approval_condition"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Yes. The Administration with the approval of CAISS may, on the request of the Applicant, allow the transfer of a filing or registration from one Applicant/operator to another Indian Satellite System Applicant/Operator after satisfying itself that it does not adversely affect the public and national interest.",
+      "evidence_clause_ids": [
+        "3.7.5"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-14",
+          "evidence_id": "SB-14-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 12,
+          "clause_id": "3.7.5",
+          "start_char": 0,
+          "end_char": 338,
+          "start_offset": 28000,
+          "end_offset": 28338,
+          "exact_supporting_excerpt": "3.7.5 TRANSFER OF FILING \n \nThe Administration with the approval of  CAISS may, on the request of the \nApplicant, allow the transfer of a filing or  registration from one Applicant/operator to \nanother Indian Satellite System Applicant/Ope rator after satisfying itself that it does not \nadversely affect the public and national interest.",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Procedural permission with approval authority and public/national-interest condition.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Wording narrowed to match 3.7.5 scope per review. Legacy ID: EDGE-15R."
+    },
+    {
+      "question_id": "SB-15",
+      "legacy_id": "EDGE-16",
+      "question": "Before authorizing establishment of satellite systems and ITU filings for Applicants, what compatibility check must DOS and the Administration ensure?",
+      "suite": "suite_b_edge_answerable_draft",
+      "category_tags": [
+        "pre_authorization_constraint",
+        "compatibility"
+      ],
+      "expected_answerability": "answerable",
+      "expected_answer": "Before authorising the establishment of satellite systems and ITU filings for Applicants, DOS and the Administration shall ensure that the proposed system is compatible with other existing and planned Indian Satellite Systems including Satellite Systems of the Government of India.",
+      "evidence_clause_ids": [
+        "3.6.12"
+      ],
+      "required_evidence_units": [
+        {
+          "question_id": "SB-15",
+          "evidence_id": "SB-15-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.12",
+          "start_char": 1848,
+          "end_char": 2143,
+          "start_offset": 19644,
+          "end_offset": 19939,
+          "exact_supporting_excerpt": "3.6.12 Before authorising the establishment of  satellite systems and ITU filings for \nApplicants, DOS and the Administration sha ll ensure that the proposed system is \ncompatible with other existing and planned In dian Satellite Systems including Satellite \nSystems of the Government of India. ",
+          "status": "draft_evidence_verified_session"
+        }
+      ],
+      "retrieval_challenge": "Pre-authorization compatibility constraint; easy to miss among nearby 3.6.x licensing rules.",
+      "verification_status": "draft_source_verified_pending_independent_review",
+      "notes": "Replaces redundant EDGE-09. Offset and excerpt verified against current pypdf extraction in this session. Legacy ID: EDGE-16."
+    }
+  ],
+  "source_pdf_sha256": "ffc7b389705ee324f9d650e31aa9209a3e9aa5934c3a983aa20ed43c2096ab62"
+}

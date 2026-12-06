@@ -1,0 +1,544 @@
+{
+  "audit_id": "weaviate_clause_ref_v1_source_offset_alignment_audit",
+  "manifest_path": "data/SatcomNgpClauseRefExpV1_corpus_manifest.json",
+  "manifest_sha256": "26f3fe64d62589d1725d6b0afffdcfa643a21a31554e3ca48de0deea9a44db10",
+  "source_pdf": "data/satcom-ngp.pdf",
+  "source_pdf_sha256": "ffc7b389705ee324f9d650e31aa9209a3e9aa5934c3a983aa20ed43c2096ab62",
+  "collection_name": "SatcomNgpClauseRefExpV1",
+  "manifest_chunk_count": 107,
+  "start_offset_delta_counts_vs_page_metadata": {
+    "0": 46,
+    "1": 32,
+    "-2": 22,
+    "-1": 7
+  },
+  "end_offset_delta_counts_vs_page_metadata": {
+    "0": 47,
+    "1": 32,
+    "-2": 21,
+    "-1": 7
+  },
+  "text_matches_recorded_global_span": 66,
+  "text_matches_page_metadata_span": 74,
+  "mismatched_chunks": [
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.4::off23791",
+      "clause_id": "3.7.2.4",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3.1::off24795",
+      "clause_id": "3.7.3.1",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3.3::off25700",
+      "clause_id": "3.7.3.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.5::part_2::off14140",
+      "clause_id": "3.5",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3.4::off25799",
+      "clause_id": "3.7.3.4",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.2::off23345",
+      "clause_id": "3.7.2.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.1::part_0::off22004",
+      "clause_id": "3.7.2.1",
+      "start_offset_delta_vs_page_metadata": 0,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7::off20187",
+      "clause_id": "3.7",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.11::off19346",
+      "clause_id": "3.6.11",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.5::off34880",
+      "clause_id": "4.4.5",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": 0,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.9::off18525",
+      "clause_id": "3.6.9",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.1::off30178",
+      "clause_id": "4.1",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::PREAMBLE::BODY::off2",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.12::off19644",
+      "clause_id": "3.6.12",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.3::off33947",
+      "clause_id": "4.4.3",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.3::off26806",
+      "clause_id": "3.7.4.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.2::off33695",
+      "clause_id": "4.4.2",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.7::off27452",
+      "clause_id": "3.7.4.7",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.10::off18994",
+      "clause_id": "3.6.10",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-2::2.2::part_0::off1932",
+      "clause_id": "2.2",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.5::off28001",
+      "clause_id": "3.7.5",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.3::off31512",
+      "clause_id": "4.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.13::off19942",
+      "clause_id": "3.6.13",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.5::off24035",
+      "clause_id": "3.7.2.5",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.4.3::off12565",
+      "clause_id": "3.4.3",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.4.1::off11800",
+      "clause_id": "3.4.1",
+      "start_offset_delta_vs_page_metadata": 0,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3::off24702",
+      "clause_id": "3.7.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.6::off35192",
+      "clause_id": "4.4.6",
+      "start_offset_delta_vs_page_metadata": 0,
+      "end_offset_delta_vs_page_metadata": 0,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.1::part_1::off23004",
+      "clause_id": "3.7.2.1",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.3.2::off32168",
+      "clause_id": "4.3.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::BODY::part_1::off29325",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.5::part_0::off13089",
+      "clause_id": "3.5",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4::off26027",
+      "clause_id": "3.7.4",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.8::off27845",
+      "clause_id": "3.7.4.8",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6::off14168",
+      "clause_id": "3.6",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-2::2.2::part_1::off1968",
+      "clause_id": "2.2",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": 0,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-2::BODY::off1417",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.1::off33424",
+      "clause_id": "4.4.1",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.1::off26077",
+      "clause_id": "3.7.4.1",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-2::2.1::off1526",
+      "clause_id": "2.1",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.1::part_0::off14391",
+      "clause_id": "3.6.1",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": 0,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.5::part_1::off13140",
+      "clause_id": "3.5",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.3.4::off32783",
+      "clause_id": "4.3.4",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.6.8::off17796",
+      "clause_id": "3.6.8",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-1::BODY::part_0::off177",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.4::off26933",
+      "clause_id": "3.7.4.4",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.4.2::off12338",
+      "clause_id": "3.4.2",
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.3.3::off32452",
+      "clause_id": "4.3.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.6::off27243",
+      "clause_id": "3.7.4.6",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.2::off26546",
+      "clause_id": "3.7.4.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.2::part_2::off31425",
+      "clause_id": "4.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.6::off24458",
+      "clause_id": "3.7.2.6",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.3.1::off31777",
+      "clause_id": "4.3.1",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.3::off23487",
+      "clause_id": "3.7.2.3",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-1::BODY::part_2::off1340",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3.5::off25914",
+      "clause_id": "3.7.3.5",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::BODY::part_0::off28343",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.3.2::off25006",
+      "clause_id": "3.7.3.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4::off32975",
+      "clause_id": "4.4",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.2::part_1::off30425",
+      "clause_id": "4.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.2::part_0::off30381",
+      "clause_id": "4.2",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-4::4.4.4::off34494",
+      "clause_id": "4.4.4",
+      "start_offset_delta_vs_page_metadata": -1,
+      "end_offset_delta_vs_page_metadata": -1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": false
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-3::3.7.4.5::off27075",
+      "clause_id": "3.7.4.5",
+      "start_offset_delta_vs_page_metadata": 1,
+      "end_offset_delta_vs_page_metadata": 1,
+      "text_matches_recorded_global_span": false,
+      "text_matches_page_metadata_span": true
+    },
+    {
+      "chunk_id": "satcom-ngp::ARTICLE-1::BODY::part_1::off340",
+      "clause_id": null,
+      "start_offset_delta_vs_page_metadata": -2,
+      "end_offset_delta_vs_page_metadata": -2,
+      "text_matches_recorded_global_span": true,
+      "text_matches_page_metadata_span": false
+    }
+  ],
+  "status": "requires_reconciliation_before_claiming_exact_offset_based_retrieval_metrics",
+  "notes": [
+    "The Suite B gold evidence offsets were corrected against SourceDocument.text and all 23 exact evidence excerpts now match the supplied PDF.",
+    "This audit found the checked-in Weaviate corpus manifest global offsets do not consistently map to the page-relative offsets in its own metadata or exact source text.",
+    "No manifest, live Weaviate object, or collection was modified.",
+    "The discrepancy is small in character count but can affect interval-overlap retrieval/citation metrics and should be resolved or explicitly accounted for before interpreting those metrics."
+  ]
+}

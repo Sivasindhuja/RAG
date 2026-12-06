@@ -5,7 +5,7 @@
 **Constraints:** preserve existing 15-question dataset and ground truth; do not alter source/offsets/ground truth to improve metrics; thresholds derived from measured results only.
 
 ## 1. Current baseline (preserved)
-- **Answerable (in-corpus):** `experiments/exp001_questions.csv` (15 questions, Q01–Q15) + verified evidence manifest `experiments/exp001_ground_truth.json` (20 evidence units, global offsets mapped/validated against `data/satcom-ngp.pdf`).
+- **Answerable (in-corpus):** `tests/fixtures/exp001/exp001_questions.csv` (15 questions, Q01–Q15) + verified evidence manifest `tests/fixtures/exp001/exp001_ground_truth.json` (20 evidence units, global offsets mapped/validated against `data/satcom-ngp.pdf`).
 - **Unanswerable/out-of-corpus:** `experiments/unanswerable_questions.csv` (12 questions: 8 calibration, 4 held-out; near-domain and out-of-domain).
 - **Existing metrics/utilities:** `src/rag_core/evaluation.py` (retrieval recall@k/precision@k/MRR@k, evidence coverage, `evaluate_answer_support`), experiment runners (`experiments/production_slice.py`, `experiments/m1_gemini_eval.py`), RAG service API (`/query`).
 
@@ -26,7 +26,7 @@
 - **Do not fabricate verification.** New entries must be added only after manual verification against `data/satcom-ngp.pdf`.
 
 ## 4. Reproducible offline evaluation harness
-- **Harness:** `experiments/m4_eval_harness.py` (foundation) runs queries against the local `RAGService` (default extractive, EXP-003, corrected prod index) without changing production behavior.
+- **Historical harness (retired, Task 16 cleanup; see git history):** `experiments/m4_eval_harness.py` ran queries against the local `RAGService` (default extractive, EXP-003, corrected prod index) without changing production behavior. Current supported CI evaluation/regression gate: `python -m evaluation.ci_eval` / `scripts/evaluate.py` (see `docs/CI_EVALUATION.md`).
 - **Inputs:** dataset file(s), config (mode/top_k/model/index), optional baseline results for comparison.
 - **Outputs (artifacts):** per-question results JSONL, summary JSON/Markdown, metrics CSV/JSON, latency/timing aggregates, failure/abstention details.
 - **Metrics measured:**

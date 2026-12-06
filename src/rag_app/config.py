@@ -54,22 +54,31 @@ class AppConfig:
     rrf_k: int = 60
     rerank_model: str = "rerank-english-v3.0"
     rerank_candidate_k: int = 20
-    # Experimental opt-in backends (default remains existing production backend).
-    retriever_backend: str = "chroma"  # chroma|weaviate (experimental, opt-in)
+    # Backend selection. Default is weaviate (production target). Tests that inject
+    # a local/fake index must set retriever_backend="chroma" explicitly.
+    retriever_backend: str = "weaviate"
     weaviate_url: Optional[str] = None
     weaviate_api_key: Optional[str] = None
     weaviate_collection: str = "SatcomNgpExp800160"
     weaviate_embedding_model: str = "Snowflake/snowflake-arctic-embed-l-v2.0"
     # Experimental Weaviate connection resilience; defaults match weaviate-client v4 defaults.
-    weaviate_init_timeout_s: float = 2.0
+    weaviate_init_timeout_s: float = 10.0
     weaviate_query_timeout_s: float = 30.0
     # Experimental Weaviate retrieval controls. Defaults preserve current hybrid behavior.
-    weaviate_alpha: float = 0.5
-    weaviate_search_mode: str = "hybrid"  # dense|bm25|hybrid
+    # Evidence (2026-12-04, approved 15Q CI): dense recall@5 0.9028 mrr 0.7639 abst_acc 1.0;
+    # hybrid alpha0.5 recall@5 0.875 mrr 0.743 abst_acc 0.6667 (UNANS-11 false non-abstention).
+    # Dense retained as safe default; hybrid remains benchmarkable.
+    weaviate_alpha: float = 0.75
+    weaviate_search_mode: str = "dense"  # dense|bm25|hybrid
     # Experimental Weaviate abstention policy separation. Default off preserves production behavior.
     weaviate_abstention_experimental: bool = False
     weaviate_abstention_missing_distance_behavior: str = "skip"  # skip|reject|score
     weaviate_abstention_min_retrieval_score: Optional[float] = None
+    # Hierarchical/reference-aware expansion (Weaviate experimental path)
+    relationship_graph_path: Optional[str] = None
+    enable_context_expansion: bool = False
+    expansion_max_hops: int = 1
+    expansion_max_extra_chunks: int = 8
     # Generation (M1 path, not accepted for quality; optional).
     default_generation_mode: str = "gemini"  # extractive|gemini
     gemini_model: str = "gemini-flash-lite-latest"
@@ -94,6 +103,18 @@ class AppConfig:
 
     @classmethod
     def from_env(cls) -> "AppConfig":
+        # Load the project-level .env consistently for every runtime entry point.
+        # Existing process environment variables take precedence, which keeps
+        # container/deployment configuration authoritative over local defaults.
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(ROOT / ".env", override=False)
+        except ImportError:
+            # dotenv is an optional local-development convenience; deployed
+            # environments should provide configuration through real env vars.
+            pass
+
         root = Path(os.getenv("RAG_ROOT", str(ROOT)))
         return cls(
             pdf_path=Path(os.getenv("RAG_PDF_PATH", str(root / "data/satcom-ngp.pdf"))),
@@ -107,15 +128,15 @@ class AppConfig:
             rrf_k=int(os.getenv("RAG_RRF_K", "60")),
             rerank_model=os.getenv("RAG_RERANK_MODEL", "rerank-english-v3.0"),
             rerank_candidate_k=int(os.getenv("RAG_RERANK_CANDIDATE_K", "20")),
-            retriever_backend=os.getenv("RAG_RETRIEVER_BACKEND", os.getenv("RETRIEVER_BACKEND", "chroma")),
+            retriever_backend=os.getenv("RAG_RETRIEVER_BACKEND", os.getenv("RETRIEVER_BACKEND", "weaviate")),
             weaviate_url=os.getenv("WEAVIATE_URL") or os.getenv("RAG_WEAVIATE_URL"),
             weaviate_api_key=os.getenv("WEAVIATE_API_KEY") or os.getenv("RAG_WEAVIATE_API_KEY"),
             weaviate_collection=os.getenv("WEAVIATE_COLLECTION") or os.getenv("RAG_WEAVIATE_COLLECTION") or "SatcomNgpExp800160",
             weaviate_embedding_model=os.getenv("WEAVIATE_EMBEDDING_MODEL") or os.getenv("RAG_WEAVIATE_EMBEDDING_MODEL") or "Snowflake/snowflake-arctic-embed-l-v2.0",
-            weaviate_init_timeout_s=float(os.getenv("WEAVIATE_INIT_TIMEOUT_S") or os.getenv("RAG_WEAVIATE_INIT_TIMEOUT_S") or "2.0"),
+            weaviate_init_timeout_s=float(os.getenv("WEAVIATE_INIT_TIMEOUT_S") or os.getenv("RAG_WEAVIATE_INIT_TIMEOUT_S") or "10.0"),
             weaviate_query_timeout_s=float(os.getenv("WEAVIATE_QUERY_TIMEOUT_S") or os.getenv("RAG_WEAVIATE_QUERY_TIMEOUT_S") or "30.0"),
-            weaviate_alpha=float(os.getenv("WEAVIATE_ALPHA") or os.getenv("RAG_WEAVIATE_ALPHA") or "0.5"),
-            weaviate_search_mode=(os.getenv("WEAVIATE_SEARCH_MODE") or os.getenv("RAG_WEAVIATE_SEARCH_MODE") or "hybrid"),
+            weaviate_alpha=float(os.getenv("WEAVIATE_ALPHA") or os.getenv("RAG_WEAVIATE_ALPHA") or "0.75"),
+            weaviate_search_mode=(os.getenv("WEAVIATE_SEARCH_MODE") or os.getenv("RAG_WEAVIATE_SEARCH_MODE") or "dense"),
             weaviate_abstention_experimental=_env_bool("RAG_WEAVIATE_ABSTENTION_EXPERIMENTAL", False),
             weaviate_abstention_missing_distance_behavior=(os.getenv("RAG_WEAVIATE_ABSTENTION_MISSING_DISTANCE_BEHAVIOR") or "skip"),
             weaviate_abstention_min_retrieval_score=(
@@ -123,6 +144,10 @@ class AppConfig:
                 if (os.getenv("RAG_WEAVIATE_ABSTENTION_MIN_RETRIEVAL_SCORE") or "").strip() != ""
                 else None
             ),
+            relationship_graph_path=os.getenv("RAG_RELATIONSHIP_GRAPH_PATH") or os.getenv("WEAVIATE_RELATIONSHIP_GRAPH_PATH"),
+            enable_context_expansion=_env_bool("RAG_ENABLE_CONTEXT_EXPANSION", False),
+            expansion_max_hops=int(os.getenv("RAG_EXPANSION_MAX_HOPS", "1")),
+            expansion_max_extra_chunks=int(os.getenv("RAG_EXPANSION_MAX_EXTRA_CHUNKS", "8")),
             default_generation_mode=os.getenv("RAG_GENERATION_MODE", "gemini"),
             gemini_model=os.getenv("RAG_GEMINI_MODEL", "gemini-flash-lite-latest"),
             gemini_temperature=float(os.getenv("RAG_GEMINI_TEMPERATURE", "0.0")),

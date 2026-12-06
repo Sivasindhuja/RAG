@@ -30,12 +30,10 @@ This matches how regulators read the document and keeps acronyms attached to def
 
 ## Validation
 
-Run ablations:
+Historical ablation scripts and legacy golden datasets were removed during Task 16 cleanup. For current validation, use the deterministic CI evaluation and regression gate:
 
 ```bash
-python -m experiments.benchmark --rebuild-index --sample 20
+python -m evaluation.ci_eval --dataset evaluation/ci_golden_dataset.json --baseline evaluation/baseline_metrics.json --check-regression
 ```
 
-Compare `mean_keyword_recall` and `hit_rate` for `recursive` vs `structure` on `tests/golden_dataset.csv`.
-
-**Note:** A keyword-overlap proxy often favors recursive splits (smaller, denser parents). Structure-aware chunking is still preferred for **generation**: parents align with legal clauses, which improves citation grounding and reduces cross-clause hallucinations. Validate with Ragas faithfulness on the full golden set, not keyword recall alone.
+**Note:** Structure-aware chunking remains available in `src/rag_core/chunker.py`; the selected production default is fixed-character 800/160 as documented in `docs/CHUNKING_EXPERIMENT.md` and `docs/PROJECT_BRIEF.md`.

@@ -556,3 +556,87 @@ class GeminiGenerator:
                 errors=[f"{type(exc).__name__}: {exc}"],
                 metadata={"prompt_version": self.prompt_version},
             )
+
+    def generate_stream(
+        self,
+        question: str,
+        statements: Sequence[AnswerStatement],
+        citations: Sequence[Citation],
+        *,
+        evidence_sufficient: bool = True,
+        insufficiency_reason: Optional[str] = None,
+    ):
+        """Yield provider-level text deltas then a final assembled answer.
+
+        Yields dict events:
+          {"type":"delta","text": "..."} for incremental model text
+          {"type":"result","answer": GeneratedAnswer}
+
+        Final citation/claim validation is always applied to the assembled text.
+        """
+        if not statements or not evidence_sufficient:
+            answer = self.generate(
+                question, statements, citations,
+                evidence_sufficient=evidence_sufficient,
+                insufficiency_reason=insufficiency_reason,
+            )
+            yield {"type": "result", "answer": answer}
+            return
+
+        prompt = build_gemini_evidence_prompt(question, statements, prompt_version=self.prompt_version)
+        started = time.perf_counter()
+        raw_parts: list[str] = []
+        try:
+            self._configure()
+            import google.generativeai as genai
+
+            api_model = self.model if self.model.startswith("models/") else f"models/{self.model}"
+            model = genai.GenerativeModel(
+                api_model,
+                generation_config={
+                    "temperature": self.temperature,
+                    "max_output_tokens": self.max_output_tokens,
+                    "response_mime_type": "application/json",
+                },
+            )
+            response = model.generate_content(prompt, stream=True)
+            for chunk in response:
+                text = getattr(chunk, "text", None) or ""
+                if text:
+                    raw_parts.append(text)
+                    yield {"type": "delta", "text": text}
+            raw = "".join(raw_parts).strip()
+            latency_ms = (time.perf_counter() - started) * 1000.0
+            metadata = {
+                "prompt_version": self.prompt_version,
+                "temperature": self.temperature,
+                "max_output_tokens": self.max_output_tokens,
+                "streamed": True,
+            }
+            usage = getattr(response, "usage_metadata", None)
+            if usage is not None:
+                metadata["prompt_token_count"] = getattr(usage, "prompt_token_count", None)
+                metadata["candidates_token_count"] = getattr(usage, "candidates_token_count", None)
+                metadata["total_token_count"] = getattr(usage, "total_token_count", None)
+            answer = assemble_generated_answer(
+                question, statements, citations, raw,
+                model=self.model, latency_ms=latency_ms, metadata=metadata,
+            )
+            yield {"type": "result", "answer": answer}
+        except Exception as exc:  # noqa: BLE001
+            yield {
+                "type": "result",
+                "answer": GeneratedAnswer(
+                    status=GENERATION_ERROR,
+                    question=question,
+                    text="",
+                    claims=[],
+                    citations=[],
+                    evidence_statements=list(statements),
+                    raw_response="".join(raw_parts),
+                    model=self.model,
+                    latency_ms=(time.perf_counter() - started) * 1000.0,
+                    errors=[f"{type(exc).__name__}: {exc}"],
+                    metadata={"prompt_version": self.prompt_version, "streamed": True},
+                ),
+            }

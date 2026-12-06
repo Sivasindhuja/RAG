@@ -122,7 +122,7 @@ def test_service_extractive_contract_and_observability():
         retrieved=[_hit()],
     )
     service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -170,7 +170,7 @@ def test_service_gemini_uses_app_resolved_citations_and_falls_back_on_error():
             )
 
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=ErrorGemini(),
@@ -194,7 +194,7 @@ def test_service_gemini_abstains_on_insufficient_selected_evidence():
         token_support=0.2,
     )
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -218,7 +218,7 @@ def test_service_extractive_abstains_on_insufficient_selected_evidence():
         token_support=0.2,
     )
     service = RAGService(
-        config=AppConfig(allow_gemini=False, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -242,7 +242,7 @@ def test_service_extractive_keeps_supported_answer():
         token_support=0.9,
     )
     service = RAGService(
-        config=AppConfig(allow_gemini=False, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -262,7 +262,7 @@ def test_api_endpoints_with_mocked_service(monkeypatch):
         retrieved=[_hit()],
     )
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -343,7 +343,7 @@ def test_metrics_endpoint(monkeypatch):
         retrieved=[_hit()],
     )
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -359,7 +359,7 @@ def test_metrics_endpoint(monkeypatch):
 
 def test_dashboard_endpoint(monkeypatch):
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])
-    fake_service = RAGService(config=AppConfig(allow_gemini=False, retrieval_mode="dense"), index=FakeIndex([_hit()]), pipeline=FakePipeline(grounded))
+    fake_service = RAGService(config=AppConfig(retriever_backend="chroma", allow_gemini=False, retrieval_mode="dense"), index=FakeIndex([_hit()]), pipeline=FakePipeline(grounded))
     monkeypatch.setattr(backend_main, "get_service", lambda: fake_service)
     client = TestClient(backend_main.app)
     resp = client.get("/dashboard")
@@ -377,7 +377,7 @@ def test_ingest_disabled_by_default_fails_closed(monkeypatch):
             return {"count": 1}
 
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=NoBuildIndex([_hit()]),
         pipeline=FakePipeline(FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])),
     )
@@ -402,7 +402,7 @@ def test_ingest_rejects_missing_or_wrong_token(monkeypatch):
             return {"count": 1}
 
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=NoBuildIndex([_hit()]),
         pipeline=FakePipeline(FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])),
     )
@@ -410,6 +410,7 @@ def test_ingest_rejects_missing_or_wrong_token(monkeypatch):
         backend_main.get_service.cache_clear()
     monkeypatch.setattr(backend_main, "get_service", lambda: fake_service)
     monkeypatch.setenv("RAG_INGEST_TOKEN", "secret-token")
+    monkeypatch.setenv("RAG_RETRIEVER_BACKEND", "chroma")
 
     client = TestClient(backend_main.app)
     resp_missing = client.post("/ingest")
@@ -433,7 +434,7 @@ def test_ingest_authorized_request_triggers_rebuild(monkeypatch):
             return {"count": len(chunks), "status": "ok"}
 
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=BuildIndex([_hit()]),
         pipeline=FakePipeline(FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])),
     )
@@ -442,6 +443,7 @@ def test_ingest_authorized_request_triggers_rebuild(monkeypatch):
         backend_main.get_service.cache_clear()
     monkeypatch.setattr(backend_main, "get_service", lambda: fake_service)
     monkeypatch.setenv("RAG_INGEST_TOKEN", "secret-token")
+    monkeypatch.setenv("RAG_RETRIEVER_BACKEND", "chroma")
 
     class DummyDoc:
         total_chars = 10
@@ -476,7 +478,7 @@ def test_ingest_authorized_request_triggers_rebuild(monkeypatch):
 def test_ingest_protection_does_not_affect_health_or_query(monkeypatch):
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
     )
@@ -510,7 +512,7 @@ def test_health_does_not_initialize_model_or_index(monkeypatch):
     monkeypatch.setattr(index_mod, "SentenceTransformer", FailSentenceTransformer, raising=False)
     monkeypatch.setattr(index_mod, "DenseIndex", FailDenseIndex, raising=False)
 
-    service = RAGService(config=AppConfig(allow_gemini=False))
+    service = RAGService(config=AppConfig(retriever_backend="chroma", allow_gemini=False))
     resp = service.health()
     assert resp.status == "ok"
     assert resp.index_available is False
@@ -536,7 +538,7 @@ def test_health_endpoint_does_not_initialize_model_or_index(monkeypatch):
 
     if hasattr(backend_main.get_service, "cache_clear"):
         backend_main.get_service.cache_clear()
-    monkeypatch.setattr(backend_main, "get_service", lambda: RAGService(config=AppConfig(allow_gemini=False)))
+    monkeypatch.setattr(backend_main, "get_service", lambda: RAGService(config=AppConfig(retriever_backend="chroma", allow_gemini=False)))
 
     client = TestClient(backend_main.app)
     resp = client.get("/health")
@@ -550,7 +552,7 @@ def test_health_endpoint_does_not_initialize_model_or_index(monkeypatch):
 
 def test_health_reports_initialized_index_without_loading_model(monkeypatch):
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()])),
     )
@@ -611,7 +613,7 @@ def test_task43_default_request_uses_gemini_generation():
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()], token_support=0.9)
     fake_gemini = FakeGeminiAnswered()
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=fake_gemini,
@@ -629,7 +631,7 @@ def test_task43_default_request_uses_gemini_generation():
 def test_task43_explicit_extractive_mode_still_works():
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()], token_support=0.9)
     service = RAGService(
-        config=AppConfig(allow_gemini=True),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=FakeGeminiAnswered(),
@@ -651,7 +653,7 @@ def test_task43_gemini_receives_retrieved_evidence_only_selected_evidence():
     )
     fake_gemini = FakeGeminiAnswered()
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=fake_gemini,
@@ -670,7 +672,7 @@ def test_task43_citations_remain_valid_and_app_resolved():
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit(section="4.2", chunk_id="c1")], retrieved=[_hit(chunk_id="c1")], token_support=0.9)
     fake_gemini = FakeGeminiAnswered()
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit(chunk_id="c1")]),
         pipeline=FakePipeline(grounded),
         gemini_generator=fake_gemini,
@@ -694,7 +696,7 @@ def test_task43_insufficient_evidence_results_in_abstention_default_gemini():
         token_support=0.2,
     )
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=FakeGeminiAnswered(),
@@ -711,7 +713,7 @@ def test_task43_insufficient_evidence_results_in_abstention_default_gemini():
 def test_task43_gemini_disabled_falls_back_safely_without_ungrounded_answer():
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()], token_support=0.9)
     service = RAGService(
-        config=AppConfig(allow_gemini=False),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=False),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=FakeGeminiAnswered(),
@@ -737,7 +739,7 @@ def test_task43_gemini_error_does_not_produce_fabricated_answer():
             raise RuntimeError("upstream gemini failure")
 
     service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=ErrorGemini(),
@@ -755,7 +757,7 @@ def test_task43_gemini_error_does_not_produce_fabricated_answer():
 def test_task43_api_compatibility_preserved_default_gemini(monkeypatch):
     grounded = FakeGrounded(status="answered", statements=[_stmt()], citations=[_cit()], retrieved=[_hit()], token_support=0.9)
     fake_service = RAGService(
-        config=AppConfig(allow_gemini=True, gemini_sufficiency_threshold=0.5),
+        config=AppConfig(retriever_backend="chroma", allow_gemini=True, gemini_sufficiency_threshold=0.5),
         index=FakeIndex([_hit()]),
         pipeline=FakePipeline(grounded),
         gemini_generator=FakeGeminiAnswered(),

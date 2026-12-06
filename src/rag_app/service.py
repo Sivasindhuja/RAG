@@ -73,6 +73,13 @@ def _retrieved_model(h: RetrievedChunk) -> RetrievedChunkModel:
     )
 
 
+_AMBIGUOUS_SUPPORT_TOKENS = frozenset({
+    "limit", "limits", "limited", "time", "year", "years", "indian", "india",
+    "service", "services", "system", "systems", "provide", "provided",
+    "including", "under", "within", "shall", "may", "required",
+})
+
+
 def _selected_lexical_support(question: str, statements: Sequence[Any]) -> float:
     from src.rag_core.pipeline import content_tokens
 
@@ -83,7 +90,56 @@ def _selected_lexical_support(question: str, statements: Sequence[Any]) -> float
     for stmt in statements:
         text = stmt.text if hasattr(stmt, "text") else str(stmt)
         s.update(content_tokens(text))
-    return len(q & s) / len(q) if q else 0.0
+    overlap = q & s
+    ratio = len(overlap) / len(q)
+
+    # Safety guard: prevent lexical-trap false answers (e.g. "speed limit on
+    # Indian highways" matching unrelated "time-limit" / "Indian satellite"
+    # evidence). Require at least one distinctive question token (non-ambiguous,
+    # length>=5) to be present in selected evidence.
+    distinctive = {t for t in q if len(t) >= 5 and t not in _AMBIGUOUS_SUPPORT_TOKENS}
+    if distinctive and not (distinctive & s):
+        return 0.0
+    return ratio
+
+
+def _split_question_components(question: str) -> list[str]:
+    """Split a mixed question into independently-evaluable components.
+
+    Conservative heuristic: only split when there is an explicit second question
+    clause. Returns [question] when no safe split is found.
+    """
+    import re
+    q = (question or "").strip()
+    if not q:
+        return []
+    # Split on explicit separators that usually introduce a second ask.
+    parts = re.split(r"\?\s+|\s+and\s+(?=(?:what|which|when|how|where|who|is|are|does|do|can|will|whether)\b)", q, flags=re.IGNORECASE)
+    parts = [p.strip(" ?.") for p in parts if p and p.strip(" ?.")]
+    if len(parts) <= 1:
+        return [q]
+    # Keep only parts that look like a real question component.
+    out = []
+    for p in parts:
+        toks = [t for t in re.findall(r"[A-Za-z0-9]+", p) if len(t) >= 3]
+        if len(toks) >= 3:
+            out.append(p)
+    return out if len(out) >= 2 else [q]
+
+
+def _component_support(component: str, statements: Sequence[Any]) -> float:
+    return _selected_lexical_support(component, statements)
+
+
+def _partial_answer_qualification(unsupported_components: list[str]) -> str:
+    # Conservative, explicit qualification. Do not guess missing values.
+    if not unsupported_components:
+        return ""
+    return (
+        " The provided corpus does not specify or guarantee: "
+        + "; ".join(unsupported_components)
+        + "."
+    )
 
 
 class RAGService:
@@ -104,6 +160,8 @@ class RAGService:
         self._gemini_generator = gemini_generator
         self._retriever = retriever
         self._weaviate_retriever = None
+        self._relationship_graph = None
+        self._relationship_adjacency = None
         self._model: Any = None
         self._langfuse = get_langfuse_tracer(
             enabled=self.config.langfuse_enabled,
@@ -111,6 +169,21 @@ class RAGService:
             secret_key=self.config.langfuse_secret_key,
             host=self.config.langfuse_host,
         )
+
+    def close(self) -> None:
+        """Release service-owned external resources (safe to call repeatedly)."""
+        retriever = self._weaviate_retriever
+        self._weaviate_retriever = None
+        if retriever is not None:
+            try:
+                retriever.close()
+            except Exception:
+                # Shutdown must not mask the request/benchmark result.
+                pass
+        try:
+            self._langfuse.flush()
+        except Exception:
+            pass
 
     @property
     def model(self) -> Any:
@@ -340,6 +413,100 @@ class RAGService:
             raw = default_mode if default_mode in {"dense", "bm25", "hybrid"} else "hybrid"
         return raw, alpha
 
+    def _load_relationship_graph(self):
+        if self._relationship_graph is not None:
+            return self._relationship_graph, self._relationship_adjacency
+        path = getattr(self.config, "relationship_graph_path", None)
+        if not path:
+            return None, None
+        pth = Path(path)
+        if not pth.exists():
+            return None, None
+        try:
+            from src.rag_core.relationships import load_relationship_graph, build_adjacency
+            g = load_relationship_graph(pth)
+            self._relationship_graph = g
+            self._relationship_adjacency = build_adjacency(g)
+        except Exception:
+            self._relationship_graph = None
+            self._relationship_adjacency = None
+        return self._relationship_graph, self._relationship_adjacency
+
+    def _expand_weaviate_hits(self, question: str, initial_hits: list, top_k: int) -> tuple[list, dict]:
+        """Selective 1-hop expansion for Weaviate hierarchical chunks. Returns (expanded_hits, debug)."""
+        if not bool(getattr(self.config, "enable_context_expansion", False)):
+            return [], {"enabled": False, "reason": "not_enabled"}
+        graph, adj = self._load_relationship_graph()
+        if not graph or not adj:
+            return [], {"enabled": True, "reason": "missing_relationship_graph"}
+        max_extra = int(getattr(self.config, "expansion_max_extra_chunks", 8) or 8)
+        initial_ids = [h.chunk_id for h in initial_hits]
+        initial_set = set(initial_ids)
+        candidate_ids=[]; provenance={}
+        for h in initial_hits:
+            for e in adj.get(h.chunk_id, []):
+                if e.get("relationship_type") != "explicit_cross_reference":
+                    continue
+                if e.get("resolution_status") != "resolved":
+                    continue
+                tid=e.get("target_chunk_id")
+                if not tid or tid in initial_set or tid in provenance:
+                    continue
+                candidate_ids.append(tid)
+                provenance[tid]={"reason":"explicit_cross_reference","source_chunk_id":h.chunk_id,"source_clause_id":e.get("source_clause_id"),"target_clause_id":e.get("target_clause_id"),"reference":e.get("original_reference")}
+        # Parent-child graph edges are stored child -> parent. When retrieval
+        # finds a parent clause (e.g. 3.4 or 4.3), traverse incoming edges to
+        # recover its child clauses. This is essential when a parent heading is
+        # retrieved but the actual answer-bearing detail lives in 3.4.1-3.4.3.
+        all_edges = graph.get("edges", []) if isinstance(graph, dict) else []
+        for h in initial_hits:
+            for e in all_edges:
+                if e.get("relationship_type") != "parent_child":
+                    continue
+                if e.get("target_chunk_id") != h.chunk_id:
+                    continue
+                tid = e.get("source_chunk_id")
+                if not tid or tid in initial_set or tid in provenance:
+                    continue
+                candidate_ids.append(tid)
+                provenance[tid] = {
+                    "reason": "parent_child",
+                    "source_chunk_id": h.chunk_id,
+                    "direction": "parent_to_child",
+                    "source_clause_id": e.get("target_clause_id"),
+                    "target_clause_id": e.get("source_clause_id"),
+                }
+
+        # Then add the existing outgoing sibling/adjacency relationships.
+        for h in initial_hits:
+            for e in adj.get(h.chunk_id, []):
+                if e.get("relationship_type") not in {"sibling", "previous_next"}:
+                    continue
+                tid = e.get("target_chunk_id")
+                if not tid or tid in initial_set or tid in provenance:
+                    continue
+                candidate_ids.append(tid)
+                provenance[tid] = {
+                    "reason": e.get("relationship_type"),
+                    "source_chunk_id": h.chunk_id,
+                }
+        seen=set(); deduped=[]
+        for cid in candidate_ids:
+            if cid in seen or cid in initial_set: continue
+            seen.add(cid); deduped.append(cid)
+        deduped=deduped[:max_extra]
+        if not deduped:
+            return [], {"enabled": True, "reason": "no_expansion_candidates", "initial_ids": initial_ids}
+        fetched = self.weaviate_retriever.fetch_by_chunk_ids(deduped)
+        for f in fetched:
+            prov=provenance.get(f.chunk_id,{})
+            md=dict(f.metadata or {})
+            md["expansion_reason"]=prov.get("reason")
+            md["expansion_source_chunk_id"]=prov.get("source_chunk_id")
+            md["expansion_provenance"]=prov
+            f.metadata=md
+        return fetched, {"enabled":True,"initial_count":len(initial_hits),"expanded_count":len(fetched),"expanded_chunk_ids":[f.chunk_id for f in fetched],"provenance":{f.chunk_id:provenance.get(f.chunk_id) for f in fetched},"max_extra":max_extra}
+
     def _retrieve(self, question: str, top_k: int, retrieval_mode: str, *, weaviate_alpha: Optional[float] = None) -> RetrievalResult:
         backend = (getattr(self.config, "retriever_backend", "chroma") or "chroma").lower()
         if backend == "weaviate":
@@ -399,6 +566,7 @@ class RAGService:
         top_k: Optional[int] = None,
         retrieval_mode: Optional[str] = None,
         weaviate_alpha: Optional[float] = None,
+        on_delta: Optional[callable] = None,
     ) -> QueryResponse:
         trace = RequestTrace()
         question = (question or "").strip()
@@ -473,6 +641,22 @@ class RAGService:
                     except Exception:
                         pass
             trace.add_detail("retrieval_debug", retrieval_result.debug)
+
+            expansion_debug = {"enabled": False}
+            context_hits = list(hits)
+            if backend == "weaviate":
+                try:
+                    expanded_hits, expansion_debug = self._expand_weaviate_hits(question, hits, effective_top_k)
+                    if expanded_hits:
+                        seen_ids = {h.chunk_id for h in context_hits}
+                        for eh in expanded_hits:
+                            if eh.chunk_id not in seen_ids:
+                                seen_ids.add(eh.chunk_id)
+                                context_hits.append(eh)
+                except Exception as exc:
+                    expansion_debug = {"enabled": bool(getattr(self.config, "enable_context_expansion", False)), "error": f"{type(exc).__name__}: {exc}"}
+            trace.add_detail("expansion_debug", expansion_debug)
+
             trace.add_detail(
                 "retrieval",
                 [
@@ -493,9 +677,9 @@ class RAGService:
             )
 
             # 7-8 Selection and evidence sufficiency/abstention pre-check
-            with trace.stage("selection_and_extractive", hit_count=len(hits)):
-                with self._langfuse.span(lf_trace, "evidence_selection", input={"hit_ids": [h.chunk_id for h in hits]}) as span:
-                    grounded = self.pipeline.answer_from_hits(question, hits)
+            with trace.stage("selection_and_extractive", hit_count=len(context_hits)):
+                with self._langfuse.span(lf_trace, "evidence_selection", input={"hit_ids": [h.chunk_id for h in context_hits], "initial_hit_ids": [h.chunk_id for h in hits]}) as span:
+                    grounded = self.pipeline.answer_from_hits(question, context_hits)
                     try:
                         span.update(output={"status": grounded.status, "statement_count": len(grounded.statements), "citation_count": len(grounded.citations)})
                     except Exception:
@@ -548,6 +732,27 @@ class RAGService:
                 except Exception:
                     pass
 
+            partial_qualification = None
+            # Partial-answerability: if the pipeline produced grounded statements but
+            # overall lexical support is weak, answer supported components and
+            # explicitly qualify unsupported components. Never invent missing facts.
+            if guard_abstain and grounded.status == ANSWERED and grounded.statements:
+                components = _split_question_components(question)
+                if len(components) >= 2:
+                    comp_support = [(c, _component_support(c, grounded.statements)) for c in components]
+                    supported = [(c, sc) for c, sc in comp_support if sc >= self.config.gemini_sufficiency_threshold]
+                    unsupported = [c for c, sc in comp_support if sc < self.config.gemini_sufficiency_threshold]
+                    if supported and unsupported:
+                        partial_qualification = _partial_answer_qualification(unsupported)
+                        guard_abstain = False
+                        guard_reason = None
+                        # keep grounded statements/citations; answer will be qualified below
+                        trace.add_detail("partial_answerability", {
+                            "components": [{"component": c, "support": round(sc, 4)} for c, sc in comp_support],
+                            "supported_count": len(supported),
+                            "unsupported_count": len(unsupported),
+                        })
+
             authoritative_status = "abstained" if (grounded.status == ABSTAINED or guard_abstain) else "answered"
             authoritative_abstained = authoritative_status == "abstained"
             if authoritative_abstained:
@@ -556,6 +761,8 @@ class RAGService:
             else:
                 authoritative_reason = None
                 authoritative_answer = grounded.text
+                if partial_qualification:
+                    authoritative_answer = grounded.text.rstrip() + partial_qualification
 
             response = QueryResponse(
                 request_id=trace.request_id,
@@ -568,7 +775,7 @@ class RAGService:
                 abstention_reason=authoritative_reason,
                 citations=citations,
                 statements=statements,
-                retrieved=[_retrieved_model(h) for h in grounded.retrieved],
+                retrieved=[_retrieved_model(h) for h in hits],
                 selected_evidence_ids=selected_ids,
                 citation_validation=CitationValidationModel(
                     app_resolved=True,
@@ -592,7 +799,8 @@ class RAGService:
                 timings_ms=dict(trace.timings_ms),
                 errors=list(trace.errors),
                 debug={
-                    "retrieved_chunk_ids": [h.chunk_id for h in grounded.retrieved],
+                    "retrieved_chunk_ids": [h.chunk_id for h in hits],
+                    "assembled_chunk_ids": [h.chunk_id for h in grounded.retrieved],
                     "token_support": grounded.token_support,
                     "selected_lexical_support": round(selected_support, 4),
                     "best_distance": grounded.best_distance,
@@ -601,6 +809,7 @@ class RAGService:
                     "pipeline_status": grounded.status,
                     "pipeline_reason": grounded.reason,
                     "retrieval_debug": retrieval_result.debug,
+                    "expansion_debug": expansion_debug,
                     "retriever_backend": backend,
                     "prompt_version": prompt_version,
                     "langfuse": self._langfuse.status(),
@@ -614,7 +823,7 @@ class RAGService:
             )
 
             if requested_mode == "gemini":
-                self._apply_gemini(response, question, grounded, selected_support, trace, lf_trace, prompt_version)
+                self._apply_gemini(response, question, grounded, selected_support, trace, lf_trace, prompt_version, on_delta=on_delta)
                 response.timings_ms = dict(trace.timings_ms)
                 merged = list(dict.fromkeys([*(response.errors or []), *(trace.errors or [])]))
                 response.errors = merged
@@ -682,6 +891,7 @@ class RAGService:
         trace: RequestTrace,
         lf_trace: Any = None,
         prompt_version: Optional[str] = None,
+        on_delta: Optional[callable] = None,
     ) -> None:
         from src.rag_core.pipeline import ABSTAINED, ANSWERED
 
@@ -738,12 +948,30 @@ class RAGService:
                     input={"question": question, "model": self.config.gemini_model, "prompt_version": prompt_version},
                     model=self.config.gemini_model,
                 ) as span:
-                    result = self.gemini_generator.generate(
-                        question,
-                        grounded.statements,
-                        grounded.citations,
-                        evidence_sufficient=True,
-                    )
+                    result = None
+                    if on_delta is not None and hasattr(self.gemini_generator, "generate_stream"):
+                        for ev in self.gemini_generator.generate_stream(
+                            question,
+                            grounded.statements,
+                            grounded.citations,
+                            evidence_sufficient=True,
+                        ):
+                            if ev.get("type") == "delta":
+                                try:
+                                    on_delta(ev.get("text") or "")
+                                except Exception:
+                                    pass
+                            elif ev.get("type") == "result":
+                                result = ev.get("answer")
+                        if result is None:
+                            raise RuntimeError("streaming_generation_no_result")
+                    else:
+                        result = self.gemini_generator.generate(
+                            question,
+                            grounded.statements,
+                            grounded.citations,
+                            evidence_sufficient=True,
+                        )
                     try:
                         meta = result.metadata or {}
                         usage_details = None

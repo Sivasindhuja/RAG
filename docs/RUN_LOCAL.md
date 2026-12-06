@@ -126,11 +126,11 @@ npm run build
 - **Why explicit args:** these values reproduce the CI dense-only regression baseline step (`.github/workflows/ci.yml`). Omitting `--retrieval-modes` uses `evaluation/ci_eval.py` default `dense,hybrid`, which runs an additional hybrid comparison and is **not** equivalent to the CI dense-only baseline step. Omitting `--generation-mode` or `--k` currently matches CI defaults (`extractive`, `5`), but keeping them explicit avoids ambiguity.
 - Supported wrapper: `python scripts/evaluate.py --help` (forwards to `evaluation.ci_eval`; see `scripts/evaluate.py`). Pass the same explicit arguments when using the wrapper for CI-parity runs.
 - Outputs: CI evaluation artifacts under the selected `--out` directory (e.g. `summary.json`, per-mode results). See `docs/CI_EVALUATION.md`, `docs/M4_EVALUATION_PLAN.md`, and `docs/M4_PROGRESS.md`. Thresholds must be derived from measured baselines, not set arbitrarily.
-## Isolated Weaviate Cloud experiment (Task 24, opt-in, not production)
+## Active Weaviate Cloud backend
 
-**Purpose:** Evaluate Weaviate Cloud hosted embeddings + native hybrid search as an isolated retrieval backend. Default backend remains `chroma` (existing dense+BM25+RRF production path unchanged). No production migration.
+**Purpose:** Weaviate Cloud is the active application backend and the only target for current retrieval baselines and optimization. Chroma metrics are historical; do not rerun the Chroma baseline.
 
-**Safety:** Do not touch `chroma_db_production/`. Do not use live credentials without explicit authorization. Do not run ingestion/eval against production. No silent fallback to chroma.
+**Safety:** Manifest export is read-only. Benchmark execution queries the configured Weaviate collection but does not modify it. Do not run ingestion or collection recreation as part of evaluation.
 
 **Install (isolated env only):**
 ```bash
@@ -138,7 +138,7 @@ pip install -r requirements.weaviate.txt
 ```
 
 **Environment variables (names only; never commit values):**
-- `RAG_RETRIEVER_BACKEND=weaviate` (explicit opt-in; default `chroma`)
+- `RAG_RETRIEVER_BACKEND=weaviate` (active/default backend)
 - `WEAVIATE_URL` (Weaviate Cloud cluster REST endpoint)
 - `WEAVIATE_API_KEY`
 - `WEAVIATE_COLLECTION` (dedicated experimental collection, e.g. `SatcomNgpExp800160`)
@@ -158,20 +158,29 @@ python scripts/weaviate_ingest.py --allow-existing
 ```
 Safety (Task 27): default never deletes. Existing collection is reported with object count and ingestion stops unless `--allow-existing`. Destructive reset requires `--recreate --confirm-delete-collection <exact-name>` (exact match). Production-like/non-experimental names refused. Uses existing chunking config (default fixed 800/160). Reports final collection count; no silent overwrite.
 
-**Evaluation (same fixed 15-question dataset):**
-```bash
-# Baseline A: existing chroma dense+BM25+RRF
-PYTHONPATH=. python -m evaluation.weaviate_eval --run-baseline
+**Read-only manifest export and retrieval baseline:**
+```powershell
+python scripts/export_weaviate_manifest.py --output evaluation/results/weaviate_corpus_manifest.json
 
-# Candidate B: Weaviate native hybrid (requires Weaviate env vars)
-PYTHONPATH=. WEAVIATE_URL=... WEAVIATE_API_KEY=... WEAVIATE_COLLECTION=SatcomNgpExp800160 \
-  python -m evaluation.weaviate_eval --run-weaviate
-
-# Compare both in one run (requires Weaviate env vars)
-PYTHONPATH=. ... python -m evaluation.weaviate_eval --run-baseline --run-weaviate
+python scripts/benchmark_track_a.py `
+  --pdf-path data/satcom-ngp.pdf `
+  --manifest-path evaluation/results/weaviate_corpus_manifest.json `
+  --backend weaviate `
+  --collection $env:WEAVIATE_COLLECTION `
+  --report-out evaluation/results/weaviate_track_a_baseline `
+  --run-id weaviate-hybrid-baseline-001 `
+  --top-k 5 `
+  --retrieval-mode hybrid `
+  --generation-mode extractive `
+  --snapshot-assurance operator_asserted `
+  --operator-assertion "I confirm this manifest was exported from the configured Weaviate collection used for this benchmark." `
+  --hybrid-alpha 0.5 `
+  --preflight-only
 ```
+
+If preflight passes, repeat with `--execute` instead of `--preflight-only`. Do not run ingestion or collection recreation for this benchmark.
 Default output is timestamped under `evaluation/results/weaviate_experiment/<UTC timestamp>`; `--overwrite` requires explicit authorization for existing non-empty output. Reports include dataset version, collection, embedding model, alpha, and per-question diagnostics (top-k retrieved IDs/ranks/scores/safe metadata, selected citation evidence satisfaction, abstention raw score/distance metadata, latency components).
 
-**Disable / return to default:** set `RAG_RETRIEVER_BACKEND=chroma` for local Chroma baseline, or unset it (AppConfig default remains `chroma` for local/dev compatibility; Render production deployment sets `RAG_RETRIEVER_BACKEND=weaviate` explicitly via `render.yaml`). No code changes required.
+**Active backend:** Weaviate is the application default and production target. Historical Chroma evaluation artifacts are retained only for comparison; do not use the old Chroma database for current benchmarks.
 
-**Free-tier/limitations:** Weaviate Cloud Sandbox/Embeddings have quota/rate/batch limits and model availability may vary by cluster/region/time; verify official docs before live run. Weaviate embedding model is not equivalent to `all-MiniLM-L6-v2`; results are comparative, not a drop-in quality guarantee. This experiment does not prove Render Free 512MB viability without a separate Weaviate-only deployment image/dependency set and measured deployment.
+**Operational note:** Weaviate Cloud availability, embedding model behavior, quotas and latency must be measured against your actual cluster. The previous Chroma results are not directly interchangeable with Weaviate metrics because the embedding and retrieval systems differ.

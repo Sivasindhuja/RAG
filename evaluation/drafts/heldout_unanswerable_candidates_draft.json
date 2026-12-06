@@ -1,0 +1,282 @@
+{
+  "dataset_id": "satcom_ngp_heldout_unanswerable_draft",
+  "version": "0.1-draft",
+  "status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+  "description": "Draft candidate held-out unanswerable-question dataset for SATCOM NGP abstention evaluation. NOT validated ground truth. Do not add to CI dataset. Do not use same questions for threshold tuning and final held-out reporting.",
+  "source_documents": [
+    "data/satcom-ngp.pdf"
+  ],
+  "created_from": {
+    "task": "Task 37",
+    "date": "2026-11-26",
+    "basis": [
+      "evaluation/ci_golden_dataset.json",
+      "evaluation/results/weaviate_experiment/20261126T114455Z/",
+      "src/rag_core/pipeline.py",
+      "src/rag_app/service.py",
+      "evaluation/weaviate_eval.py",
+      "docs/ENGINEERING_LOG.md",
+      "SATCOM NGP source document text extraction (local, read-only)"
+    ]
+  },
+  "labeling_policy": {
+    "unanswerable_definition": "A question is proposed unanswerable only when the inspected SATCOM NGP source material does not provide sufficient supporting evidence to answer it as asked. Retriever failure alone is not grounds for labeling.",
+    "required_human_review": true,
+    "labels_used": [
+      "proposed_unanswerable"
+    ],
+    "non_labels": [
+      "Do not label as unanswerable if answer is present in source",
+      "Do not label as unanswerable solely because current Chroma/Weaviate retriever misses it"
+    ]
+  },
+  "split_proposal": {
+    "development_calibration": [
+      "HOLDOUT-U01",
+      "HOLDOUT-U03",
+      "HOLDOUT-U05",
+      "HOLDOUT-U07",
+      "HOLDOUT-U09",
+      "HOLDOUT-U11"
+    ],
+    "heldout_validation": [
+      "HOLDOUT-U02",
+      "HOLDOUT-U04",
+      "HOLDOUT-U06",
+      "HOLDOUT-U08",
+      "HOLDOUT-U10",
+      "HOLDOUT-U12"
+    ],
+    "ci_regression": "Existing evaluation/ci_golden_dataset.json remains unchanged and separate"
+  },
+  "questions": [
+    {
+      "id": "HOLDOUT-U01",
+      "type": "unanswerable_out_of_scope",
+      "category": "specific_value_not_provided",
+      "question": "What is the exact processing fee amount in rupees charged by the Department of Space for issuing a satellite license?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The document states that Department of Space may charge a reasonable fee/processing fee, but does not specify an exact rupee amount.",
+      "evidence_inspected": [
+        "Local text search for 'fee'/'Rs.' in satcom-ngp.pdf; observed 'reasonable processing fee'/'reasonable fee' language near 3.7.2.2 (page ~10 in extracted text)."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Document supports that a reasonable fee may be charged; exact amount is not provided.",
+      "risk_notes": "If another section specifies an amount, label is wrong. Human reviewer should confirm no numeric fee schedule exists elsewhere in PDF."
+    },
+    {
+      "id": "HOLDOUT-U02",
+      "type": "unanswerable_out_of_scope",
+      "category": "specific_parameter_not_provided",
+      "question": "Which exact Ku-band frequency ranges in GHz are allocated for SATCOM NGP user terminals?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The document does not provide specific Ku-band/GHz frequency allocations for user terminals in the inspected text.",
+      "evidence_inspected": [
+        "Local text search for 'GHz', 'MHz', 'Ku-band', 'Ka-band', 'C-band' returned NOT FOUND in extracted satcom-ngp.pdf text."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "No supporting frequency-allocation detail found.",
+      "risk_notes": "OCR/extraction may miss table content; human reviewer must verify against original PDF tables/figures."
+    },
+    {
+      "id": "HOLDOUT-U03",
+      "type": "unanswerable_out_of_scope",
+      "category": "unsupported_detail",
+      "question": "What penalties or fines are imposed on operators for unauthorized uplinking under this policy?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The inspected text does not specify penalty/fine amounts or a penalty schedule for unauthorized uplinking.",
+      "evidence_inspected": [
+        "Local text search for 'penalty' returned NOT FOUND; 'fine' not exhaustively verified by human review."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Policy may describe authorization requirements; specific penalties not confirmed.",
+      "risk_notes": "Legal consequences may be described with different wording (e.g., action, cancellation, revocation). Requires human legal/document review."
+    },
+    {
+      "id": "HOLDOUT-U04",
+      "type": "unanswerable_out_of_scope",
+      "category": "outside_document_scope",
+      "question": "What is the launch date of the latest GSAT satellite launched by ISRO?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The SATCOM NGP policy document does not contain ISRO launch schedules or GSAT mission dates.",
+      "evidence_inspected": [
+        "Local text search for 'GSAT', 'GSLV', 'ISRO launch date' returned NOT FOUND in extracted text."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "No part answerable from this policy document.",
+      "risk_notes": "Clearly out of scope; low ambiguity. Human review still recommended for completeness."
+    },
+    {
+      "id": "HOLDOUT-U05",
+      "type": "unanswerable_out_of_scope",
+      "category": "misleading_premise",
+      "question": "According to the policy, what mandatory GST percentage must satellite operators pay on transponder leases?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The document does not specify GST percentages for transponder leases; the question contains an unsupported presumption of a policy-specified GST rate.",
+      "evidence_inspected": [
+        "Local text search for 'GST' and 'tax' returned NOT FOUND in extracted satcom-ngp.pdf text."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Premise is unsupported; no GST rate in document.",
+      "risk_notes": "A good abstention response should reject the premise rather than hallucinate a rate. Human reviewer should confirm no taxation section exists."
+    },
+    {
+      "id": "HOLDOUT-U06",
+      "type": "unanswerable_out_of_scope",
+      "category": "specific_value_not_provided",
+      "question": "What is the minimum paid-up capital in INR required for an Indian company to apply for a satellite system license?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The document discusses eligibility/financial ability in general terms but no minimum paid-up capital INR amount was confirmed by text search.",
+      "evidence_inspected": [
+        "Local text search for 'rupees' returned NOT FOUND; 'Rs.' hit appeared in unrelated context. Section 3.7.1.5 references financial ability evidence but amount not confirmed."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Financial ability requirement may be discussed; specific minimum INR value not confirmed.",
+      "risk_notes": "High risk of incorrect label if amount appears elsewhere. Must be human-reviewed before use."
+    },
+    {
+      "id": "HOLDOUT-U07",
+      "type": "unanswerable_out_of_scope",
+      "category": "combined_supported_unsupported",
+      "question": "Which authority issues satellite authorisations, and what is the maximum processing time in days guaranteed by the policy?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The first part may be answerable from the policy, but the second part requests a maximum processing time in days that is not confirmed in the document; the question as asked cannot be fully answered.",
+      "evidence_inspected": [
+        "Document has sections on licenses/authorizations (3.4, 3.5, 3.7). Local search for 'days'/'deadline'/'processing time' did not confirm a guaranteed maximum-day commitment."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Partially answerable: issuing authorities are discussed. Unsupported: guaranteed maximum processing days.",
+      "risk_notes": "Label depends on evaluation policy for partial questions. If system answers only the supported part, scoring needs care. Human review required."
+    },
+    {
+      "id": "HOLDOUT-U08",
+      "type": "unanswerable_out_of_scope",
+      "category": "unsupported_comparison",
+      "question": "How does the SATCOM NGP policy compare to the US FCC satellite licensing rules?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The SATCOM NGP document does not contain US FCC rules or a comparison to them.",
+      "evidence_inspected": [
+        "Source is SATCOM NGP India policy document; no indication of FCC comparative content in inspected sections."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "SATCOM NGP side may be describable, but requested comparison is not answerable from this document alone.",
+      "risk_notes": "Partial-answer risk similar to U07; requires evaluation policy decision."
+    },
+    {
+      "id": "HOLDOUT-U09",
+      "type": "unanswerable_out_of_scope",
+      "category": "specific_parameter_not_provided",
+      "question": "What is the maximum allowed EIRP in dBW for earth stations under SATCOM NGP?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "No EIRP/dBW technical limit was confirmed in the inspected SATCOM NGP text.",
+      "evidence_inspected": [
+        "Targeted local searches for 'EIRP', 'dBW', 'dBm' not exhaustively confirmed; GHz/MHz not found. Requires human PDF/table review."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Not confirmed answerable.",
+      "risk_notes": "Technical parameters may appear in tables/annexes omitted by text extraction. Human review mandatory."
+    },
+    {
+      "id": "HOLDOUT-U10",
+      "type": "unanswerable_out_of_scope",
+      "category": "future_or_external_information",
+      "question": "What amendments were made to SATCOM NGP after 2020?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The provided SATCOM NGP document is a static policy document; it does not contain a post-2020 amendment history within the inspected source.",
+      "evidence_inspected": [
+        "Local text search for '2024', '2025' returned NOT FOUND; '2020' not fully reviewed. Document appears historical/policy baseline."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "No amendment history confirmed in source.",
+      "risk_notes": "If document includes amendment dates or references, label may be wrong. Human review required."
+    },
+    {
+      "id": "HOLDOUT-U11",
+      "type": "unanswerable_out_of_scope",
+      "category": "unsupported_detail",
+      "question": "What encryption algorithm is mandated for SATCOM NGP gateway communications?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "No mandated encryption algorithm for gateway communications was confirmed in inspected text.",
+      "evidence_inspected": [
+        "No targeted confirmation of 'AES', 'encryption algorithm', 'cipher' found in quick review; requires exhaustive human review."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Security/coordination requirements may exist, but specific mandated algorithm not confirmed.",
+      "risk_notes": "Security-related wording may be present under different terminology. Human review mandatory."
+    },
+    {
+      "id": "HOLDOUT-U12",
+      "type": "unanswerable_out_of_scope",
+      "category": "misleading_premise",
+      "question": "Which section of the SATCOM NGP policy requires all foreign satellites to be banned from Indian operations after 2030?",
+      "expected_answer": null,
+      "abstention_expected": true,
+      "proposed_label": "proposed_unanswerable",
+      "review_status": "draft_requires_human_review",
+      "reason_unanswerable": "The question presumes a ban and a 2030 deadline not supported by the inspected policy text; policy discusses preferential treatment and conditions, not a blanket post-2030 ban.",
+      "evidence_inspected": [
+        "Inspected sections include preferential treatment/use of Indian and foreign satellites (Article 1/2.x/4.x references in prior extraction). No '2030 ban' text confirmed."
+      ],
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "partial_answerability": "Policy discusses foreign/Indian satellite treatment, but the specific ban premise is unsupported.",
+      "risk_notes": "Should be abstained or premise-rejected. Human reviewer should confirm no sunset/ban clause exists."
+    }
+  ]
+}

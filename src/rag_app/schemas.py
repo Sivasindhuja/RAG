@@ -6,10 +6,24 @@ from pydantic import BaseModel, Field
 
 
 class QueryRequest(BaseModel):
-    question: str = Field(..., min_length=1, description="User question about satcom-ngp.pdf")
+    question: str = Field(..., min_length=1, max_length=2000, description="User question about satcom-ngp.pdf")
     mode: Literal["extractive", "gemini"] = "gemini"
     top_k: Optional[int] = Field(default=None, ge=1, le=20)
     retrieval_mode: Optional[Literal["dense", "hybrid", "hybrid_rerank"]] = None
+    session_id: Optional[str] = Field(default=None, max_length=128, description="Optional session-only conversation id")
+
+
+class FeedbackRequest(BaseModel):
+    request_id: Optional[str] = Field(default=None, max_length=128)
+    session_id: Optional[str] = Field(default=None, max_length=128)
+    sentiment: Literal["up", "down", "neutral"] = "neutral"
+    comment: Optional[str] = Field(default=None, max_length=2000)
+    report_type: Optional[Literal["incorrect_answer", "incorrect_citation", "other"]] = None
+
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=128)
+    password: str = Field(..., min_length=1, max_length=256)
 
 
 class CitationModel(BaseModel):

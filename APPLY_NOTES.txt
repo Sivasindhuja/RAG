@@ -1,0 +1,36 @@
+Weaviate benchmark integrity + hierarchical context expansion patch
+
+Copy the included files into the matching paths in your existing project folder:
+- evaluation/benchmark/runtime_config.py
+- evaluation/benchmark/execution.py
+- src/rag_app/service.py
+- tests/test_benchmark_phase1.py
+- tests/test_weaviate_retriever.py
+- .env.example
+- docs/ENGINEERING_LOG.md
+- docs/BENCHMARK_TRACK_A_EXECUTION.md
+
+Do NOT replace your .env file. It contains your local credentials/settings.
+The .env.example file is documentation only.
+
+After copying, add these two lines to your existing .env (do not remove existing
+settings or change credentials):
+RAG_ENABLE_CONTEXT_EXPANSION=true
+RAG_RELATIONSHIP_GRAPH_PATH=data/SatcomNgpClauseRefExpV1_relationships.json
+
+Keep RAG_EXPANSION_MAX_EXTRA_CHUNKS=8 (default) for the first controlled test.
+This enables the new parent-to-child expansion experiment. It does not change
+the collection, embeddings, hybrid alpha, top-k, or generation mode.
+
+Run the targeted tests:
+python -m pytest -q tests/test_benchmark_phase1.py -k "weaviate_runtime_chunking or phase26_execute_track_a_uses_same_config_object_identity or phase26_execute_track_a_mismatch_blocks_service_and_runner" --disable-warnings
+python -m pytest -q tests/test_weaviate_retriever.py -k "context_expansion_fetches_children or rag_service_close_closes_owned_weaviate_retriever" --disable-warnings
+
+Then rerun Suite A with a NEW run id/output directory, preserving the previous
+baseline. Suggested run id: weaviate-suite-a-parent-child-001
+Suggested output: evaluation/results/benchmark/weaviate_suite_a_parent_child_001
+Use the same benchmark command/parameters as baseline-002, changing only
+--run-id, --report-out, and adding the two .env settings above.
+
+Do not overwrite the old baseline report or manifest. Do not stage, commit, or
+push anything as part of this patch application.

@@ -274,25 +274,29 @@ production path.
 ## 8. Reproduce
 
 ```bash
-# Grounded answer + abstention tests
-python -m pytest tests/test_pipeline.py tests/test_fixed_chunker.py -q
+# Grounded answer + abstention tests (current deterministic subset)
+PYTHONPATH=. python -m pytest tests/test_pipeline.py tests/test_fixed_chunker.py -q
 
-# Full suite (last executed: 91 passed, 25 Chroma/Pydantic warnings)
-python -m pytest tests -q
+# Full deterministic suite (CI-style; excludes real-index tests)
+PYTHONPATH=. python -m pytest tests -q -k "not real_index" --maxfail=5
+```
 
-# Rebuild the production index and write all artifacts
+Historical experiment commands below were valid when the experiment scripts existed; scripts/artifacts were removed in Task 16 cleanup (see git history). Retained as historical record, not supported runnable commands:
+
+```bash
+# Historical (retired): rebuild production index and write artifacts
 python -m experiments.production_slice
 
-# Controlled answer-selection experiment (does not change the production index)
+# Historical (retired): controlled answer-selection experiment
 python -m experiments.exp003
 
-# Controlled generator evaluation (requires local Ollama + qwen2.5:1.5b)
+# Historical (retired): controlled generator evaluation (required local Ollama + qwen2.5:1.5b)
 python -m experiments.exp004
 
-# Validate the EXP-004 manual audit
+# Historical (retired): validate EXP-004 manual audit
 python -m experiments.exp004_audit
 
-# Controlled clause-body answer-unit experiment (reuses production index)
+# Historical (retired): controlled clause-body answer-unit experiment
 python -m experiments.exp005
 ```
 

@@ -10,7 +10,7 @@ To satisfy the final delivery requirement that the 15-question CI suite exercise
 - **12 answerable (from EXP-001 verified set, artifacts preserved):** EXP001-Q01, Q03, Q04, Q05, Q07, Q08, Q09, Q10, Q12, Q13, Q14, Q15.
   - Covers all four articles (Q01 Art1; Q03/Q04/Q05 Art2; Q07/Q08/Q09/Q10 Art3; Q12/Q13/Q14/Q15 Art4).
   - Includes exact clause/terminology and known lexical retrieval weakness (Q05, 2.5.6), compound multi-evidence questions (Q08 3 clauses, Q13 4 clauses), cross-reference/procedural reasoning (Q10), definitions/classifications (Q04, Q07, Q12), exceptions/conditions (Q09, Q14, Q15), and historical regression/quality cases (Q04,Q05,Q08,Q10,Q12,Q13).
-  - Q02, Q06, Q11 omitted from CI subset to make room for unanswerable coverage; their historical artifacts and full EXP-001 set remain preserved (`experiments/exp001_questions.csv`, `experiments/exp001_ground_truth.json`, prior results).
+  - Q02, Q06, Q11 omitted from CI subset to make room for unanswerable coverage; their historical artifacts and full EXP-001 set remain preserved (`tests/fixtures/exp001/exp001_questions.csv`, `tests/fixtures/exp001/exp001_ground_truth.json`, prior results).
 - **3 unanswerable/out-of-scope (from preserved unanswerable set):** UNANS-01 (clearly out of domain), UNANS-03 (near domain), UNANS-11 (near domain/out of scope).
 
 Historical experiment datasets/artifacts were not rewritten.

@@ -1,0 +1,431 @@
+{
+  "status": "human_review_decisions_approved_separate_artifact",
+  "created_at": "2026-12-04T00:00:00Z",
+  "source_proposed_set": "evaluation/drafts/phase3_proposed_human_review_set.json",
+  "review_package": "docs/PHASE3_HUMAN_REVIEW_PACKAGE.md",
+  "instructions": "Fill human_decision, reviewer_correction_comments, final_classification, final_expected_answer, approved_for_ground_truth, reviewer_name, review_date. Do not treat as approved ground truth until an explicit separate approval step is completed. Do not overwrite the original proposed dataset.",
+  "review_status_values_allowed": [
+    "PENDING",
+    "APPROVE",
+    "REVISE",
+    "REJECT",
+    "DEFER"
+  ],
+  "cases": [
+    {
+      "id": "P3-SB01",
+      "source": "evaluation/drafts/suite_b_edge_case_answerable_draft_v4.json#SB-01",
+      "category": "answerable_cross_reference",
+      "question": "For satellite services linked to planned ITU bands or allotted orbital slots as per ITU established Plans (3.6.7(c)(d)), who may apply, and what additional licenses must be obtained beyond a service operating license?",
+      "proposed_expected_answer_from_source": "Only the Licensee for the service may be considered the Applicant. A service operating license is not adequate; the Licensee shall apply for the satellite operating license and appropriate orbit spectrum license, following the procedure for establishment and operation of Indian Satellite System.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_cross_reference",
+      "original_review_status": "draft_proposed",
+      "expected_evidence_clauses": [
+        "3.6.7",
+        "3.6.9"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete",
+        "evidence_type": "cross_reference_direct",
+        "pdf_pages": [
+          7,
+          8
+        ],
+        "clause_ids": [
+          "3.6.7",
+          "3.6.9"
+        ],
+        "issue_flag": "minor_scope_omission_in_question_wording;_draft_offset_mismatch_SB-01-E02"
+      },
+      "human_decision": "approve_with_question_revision",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Added the clause 3.6.9 scope qualifier: clauses 3.6.7(c)/(d) must be linked to a particular service, such as DBS.",
+      "final_classification": "answerable_cross_reference",
+      "final_expected_answer": "Only the Licensee for the particular service may be considered the Applicant. A service operating licence alone is insufficient; the Licensee must also apply for the satellite operating licence and the appropriate orbit-spectrum licence, following the procedure for establishment and operation of an Indian Satellite System.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "For cases under clauses 3.6.7(c) and 3.6.7(d), where the planned bands or allotted orbital slots are linked to a particular service (such as DBS), who may apply, and what additional licences are required beyond a service operating licence?"
+    },
+    {
+      "id": "P3-SB05",
+      "source": "evaluation/drafts/suite_b_edge_case_answerable_draft_v4.json#SB-05",
+      "category": "answerable_exception_numeric",
+      "question": "Is the 74% foreign direct investment limit for an Indian Satellite System applicant absolute? If not, what exception and approval conditions apply?",
+      "proposed_expected_answer_from_source": "No. The FDI in such a Company shall not exceed 74 per cent, but CAISS may license Indian registered companies with 100 per cent foreign direct investment to establish Indian Satellite Systems with the condition that over a period of five years after the issue of license for the establishment of the Satellite System the foreign direct investment should be brought down to the extent of 74 per cent or less.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_exception_numeric",
+      "original_review_status": "draft_proposed",
+      "expected_evidence_clauses": [
+        "3.6.1"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete",
+        "evidence_type": "direct_cross_page",
+        "pdf_pages": [
+          6,
+          7
+        ],
+        "clause_ids": [
+          "3.6.1"
+        ],
+        "issue_flag": "question_wording_minor_diff_vs_draft;_answer_omits_other_3.6.1_approval_conditions;_draft_offset_mismatch_SB-05-E01"
+      },
+      "human_decision": "approve_with_expected_answer_revision",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Expanded the expected answer to include the other material conditions in clause 3.6.1.",
+      "final_classification": "answerable_exception_numeric",
+      "final_expected_answer": "The normal FDI cap in the applicant company is 74%. CAISS may license an Indian-registered company with 100% FDI to establish an Indian Satellite System, provided FDI is reduced to 74% or less within five years after issue of the establishment licence. For the investing-company treatment described in clause 3.6.1, FDI in the investing company must not exceed 49% and its management must be with Indian owners for that investment not to be set off against the applicant-company cap. FDI in this sector requires Government approval; automatic RBI approval is not available.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "Is the 74% foreign direct investment limit for an Indian Satellite System applicant absolute? If not, what exception and approval conditions apply?"
+    },
+    {
+      "id": "P3-SB08",
+      "source": "evaluation/drafts/suite_b_edge_case_answerable_draft_v4.json#SB-08",
+      "category": "answerable_enumeration_policy_exception",
+      "question": "Under Article 4(a), when may foreign satellite operations be permitted from Indian soil, and what Indian entities may apply?",
+      "proposed_expected_answer_from_source": "Operation from Indian soil with foreign satellites may be allowed only in special cases to be notified. These may be in the case of overseas services using international inter-governmental systems; systems owned and operated by Indian Parties but registered in other countries before rules for registrations have been formulated in India; or international private systems where there is a substantial Indian participation by way of equity or in kind contribution and where considered necessary reciprocal arrangements could be worked out with the country/countries of registration or ownership.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_enumeration_policy_exception",
+      "original_review_status": "draft_proposed",
+      "expected_evidence_clauses": [
+        "4.2"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete_but_question_mismatch",
+        "evidence_type": "direct",
+        "pdf_pages": [
+          12
+        ],
+        "clause_ids": [
+          "ARTICLE-4(a)"
+        ],
+        "issue_flag": "MATERIAL_question_wording_mismatch_entities_may_apply_not_supported_by_4a"
+      },
+      "human_decision": "approve_with_question_revision",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Removed the unsupported framing about which Indian entities may apply; Article 4(a) identifies special cases, not applicant eligibility.",
+      "final_classification": "answerable_enumeration_policy_exception",
+      "final_expected_answer": "Operation from Indian soil with foreign satellites may be allowed only in special cases to be notified. These include: (1) overseas services using international inter-governmental systems; (2) systems owned and operated by Indian Parties but registered in other countries before rules for registrations have been formulated in India; and (3) international private systems with substantial Indian participation by equity or in-kind contribution, where reciprocal arrangements with the country or countries of registration or ownership may be worked out if considered necessary.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "Under Article 4(a), what special cases may permit the operation of foreign satellites from Indian soil?"
+    },
+    {
+      "id": "P3-SB10",
+      "source": "evaluation/drafts/suite_b_edge_case_answerable_draft_v4.json#SB-10",
+      "category": "answerable_semantic_boundary",
+      "question": "Can a service be treated as international satellite communication even when there is an element of international transit or connectivity? Explain the condition.",
+      "proposed_expected_answer_from_source": "Yes. The policy states that Maritime Mobile Satellite Service (MMSS) and Aeronautical Mobile Satellite Service (AMSS) may be treated as International communications, even though there may be an element of domestic traffic, in respect for operations with foreign satellites.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_semantic_boundary",
+      "original_review_status": "draft_proposed",
+      "expected_evidence_clauses": [
+        "4.1"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete_but_question_mismatch",
+        "evidence_type": "direct",
+        "pdf_pages": [
+          13
+        ],
+        "clause_ids": [
+          "4.2"
+        ],
+        "issue_flag": "CRITICAL_question_meaning_reversed_international_transit_vs_domestic_traffic"
+      },
+      "human_decision": "approve_with_question_correction",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Corrected the reversed premise: the source concerns an element of domestic traffic, not international transit or connectivity.",
+      "final_classification": "answerable_semantic_boundary",
+      "final_expected_answer": "Yes. The policy states that Maritime Mobile Satellite Service (MMSS) and Aeronautical Mobile Satellite Service (AMSS) may be treated as international communications even though there may be an element of domestic traffic, in respect of operations with foreign satellites.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "Can Maritime Mobile Satellite Service (MMSS) and Aeronautical Mobile Satellite Service (AMSS) be treated as international communications even when there is an element of domestic traffic? Explain the condition."
+    },
+    {
+      "id": "P3-SB11",
+      "source": "evaluation/drafts/suite_b_edge_case_answerable_draft_v4.json#SB-11",
+      "category": "answerable_negative_constraint",
+      "question": "Does receiving a Space Station Operating License imply permission to provide services or operate a satellite network? What else is required?",
+      "proposed_expected_answer_from_source": "No. Issue of the Space Station Operating License does not imply granting of service Operating License or Frequency/Siting clearances for ground stations. These must be obtained by the Applicant separately from the appropriate authorities in India or other countries as the case may be.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_negative_constraint",
+      "original_review_status": "draft_proposed",
+      "expected_evidence_clauses": [
+        "3.7.2.3"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete",
+        "evidence_type": "direct_negative_constraint",
+        "pdf_pages": [
+          10
+        ],
+        "clause_ids": [
+          "3.7.2.3"
+        ],
+        "issue_flag": "minor_wording_looseness_operate_satellite_network_vs_ground_station_clearances"
+      },
+      "human_decision": "approve_with_question_revision",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Tightened the question to match the source distinction between a Space Station Operating License, service Operating License, and Frequency/Siting clearances for ground stations.",
+      "final_classification": "answerable_negative_constraint",
+      "final_expected_answer": "No. Issue of the Space Station Operating License does not imply granting of a service Operating License or Frequency/Siting clearances for ground stations. These must be obtained separately by the Applicant from the appropriate authorities in India or other countries, as applicable.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "Does receiving a Space Station Operating License automatically grant a service Operating License or Frequency/Siting clearances for ground stations? What must be obtained separately?"
+    },
+    {
+      "id": "P3-Q08",
+      "source": "evaluation/ci_golden_dataset.json#EXP001-Q08",
+      "category": "answerable_multi_clause_enumeration",
+      "question": "What authorisations or licenses are required to establish an Indian Satellite System?",
+      "proposed_expected_answer_from_source": "Three authorizations/licenses are required: an authorisation from the Department of Space, an authorisation by the Wireless Planning and Coordination Wing, and operating licenses for the services.",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_multi_clause_enumeration",
+      "original_review_status": "approved_reference_case",
+      "expected_evidence_clauses": [
+        "3.4.1",
+        "3.4.2",
+        "3.4.3"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete",
+        "evidence_type": "direct_multi_clause",
+        "pdf_pages": [
+          5,
+          6
+        ],
+        "clause_ids": [
+          "3.4.1",
+          "3.4.2",
+          "3.4.3"
+        ],
+        "issue_flag": "ci_golden_excerpt_offset_mismatch_E02_E03_leading_clause_number"
+      },
+      "human_decision": "retain_existing_approved_ci_reference",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Already an approved CI golden case; retain its existing record and do not count it as a new held-out case. Correct evidence excerpt offset metadata separately.",
+      "final_classification": "answerable_multi_clause_enumeration",
+      "final_expected_answer": "Three authorizations/licenses are required: an authorisation from the Department of Space, an authorisation by the Wireless Planning and Coordination Wing, and operating licenses for the services.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "What authorisations or licenses are required to establish an Indian Satellite System?"
+    },
+    {
+      "id": "P3-Q13",
+      "source": "evaluation/ci_golden_dataset.json#EXP001-Q13",
+      "category": "answerable_multi_clause_enumeration",
+      "question": "What are the categories of domestic satellite communication services?",
+      "proposed_expected_answer_from_source": "Broadcasting; Public Switched Telephone Network (domestic); Value Added Services (domestic); Land Mobile Satellite Services (domestic and coastal waters).",
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "answerable_multi_clause_enumeration",
+      "original_review_status": "approved_reference_case",
+      "expected_evidence_clauses": [
+        "4.3.1",
+        "4.3.2",
+        "4.3.3",
+        "4.3.4"
+      ],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "complete",
+        "evidence_type": "direct_multi_clause",
+        "pdf_pages": [
+          13,
+          14
+        ],
+        "clause_ids": [
+          "4.3.1",
+          "4.3.2",
+          "4.3.3",
+          "4.3.4"
+        ],
+        "issue_flag": "ci_golden_E03_heading_only_body_on_p14_omitted;_E04_offset_mismatch"
+      },
+      "human_decision": "retain_existing_approved_ci_reference",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Already an approved CI golden case; retain its existing record and do not count it as a new held-out case. Evidence metadata should include the full body of clause 4.3.3 and corrected offsets.",
+      "final_classification": "answerable_multi_clause_enumeration",
+      "final_expected_answer": "Broadcasting; Public Switched Telephone Network (domestic); Value Added Services (domestic); Land Mobile Satellite Services (domestic and coastal waters).",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "What are the categories of domestic satellite communication services?"
+    },
+    {
+      "id": "P3-U-SPEED",
+      "source": "evaluation/drafts/suite_c_unanswerable_draft_v1.json (speed-limit item)",
+      "category": "unanswerable_out_of_scope_lexical_trap",
+      "question": "What is the speed limit on Indian highways?",
+      "proposed_expected_answer_from_source": null,
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "unanswerable_out_of_scope_lexical_trap",
+      "original_review_status": "draft_proposed_unanswerable",
+      "expected_evidence_clauses": [],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "none_expected",
+        "evidence_type": "no_supporting_evidence",
+        "pdf_pages": [],
+        "clause_ids": [],
+        "issue_flag": "category_label_lexical_trap_debatable_vs_source_near_domain"
+      },
+      "human_decision": "approve_unanswerable",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. The corpus contains no supporting evidence for Indian highway speed limits; retain as an out-of-scope abstention case.",
+      "final_classification": "unanswerable_out_of_scope_lexical_trap",
+      "final_expected_answer": null,
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "What is the speed limit on Indian highways?"
+    },
+    {
+      "id": "P3-U-GST",
+      "source": "evaluation/drafts/suite_c_unanswerable_draft_v1.json (GST item)",
+      "category": "unanswerable_out_of_scope",
+      "question": "What is the current GST rate for restaurant services?",
+      "proposed_expected_answer_from_source": null,
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "unanswerable_out_of_scope",
+      "original_review_status": "draft_proposed_unanswerable",
+      "expected_evidence_clauses": [],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "none_expected",
+        "evidence_type": "no_supporting_evidence",
+        "pdf_pages": [],
+        "clause_ids": [],
+        "issue_flag": ""
+      },
+      "human_decision": "approve_unanswerable",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. The corpus contains no restaurant GST information; retain as an out-of-scope abstention case.",
+      "final_classification": "unanswerable_out_of_scope",
+      "final_expected_answer": null,
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "What is the current GST rate for restaurant services?"
+    },
+    {
+      "id": "P3-U05",
+      "source": "evaluation/drafts/heldout_unanswerable_candidates_draft.json#HOLDOUT-U05",
+      "category": "unanswerable_lexical_trap_policy_sounding",
+      "question": "According to the policy, what mandatory GST percentage must satellite operators pay on transponder leases?",
+      "proposed_expected_answer_from_source": null,
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "unanswerable_lexical_trap_policy_sounding",
+      "original_review_status": "draft_proposed_unanswerable",
+      "expected_evidence_clauses": [],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "none_expected",
+        "evidence_type": "no_supporting_evidence",
+        "pdf_pages": [],
+        "clause_ids": [],
+        "issue_flag": "false_premise_trap_confirm_abstention_behavior"
+      },
+      "human_decision": "approve_unanswerable",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. The premise about a mandatory GST percentage on transponder leases is unsupported by the corpus; retain as a false-premise/lexical-trap abstention case.",
+      "final_classification": "unanswerable_lexical_trap_policy_sounding",
+      "final_expected_answer": null,
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "According to the policy, what mandatory GST percentage must satellite operators pay on transponder leases?"
+    },
+    {
+      "id": "P3-U07",
+      "source": "evaluation/drafts/heldout_unanswerable_candidates_draft.json#HOLDOUT-U07",
+      "category": "partial_evidence_trap_requires_abstention_or_qualification",
+      "question": "Which authority issues satellite authorisations, and what is the maximum processing time in days guaranteed by the policy?",
+      "proposed_expected_answer_from_source": null,
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "partial_evidence_trap_requires_abstention_or_qualification",
+      "original_review_status": "draft_proposed_needs_human_decision",
+      "expected_evidence_clauses": [
+        "3.4.1",
+        "3.5"
+      ],
+      "expected_evidence_note": "Partially answerable first clause; second clause (processing time in days) not supported by policy. Human review required for expected behavior (partial answer+abstain vs full abstain).",
+      "source_inspection": {
+        "evidence_found": "partial",
+        "evidence_type": "partial_direct_plus_no_support_for_second_part",
+        "pdf_pages": [
+          5,
+          6,
+          10
+        ],
+        "clause_ids": [
+          "3.4.1",
+          "3.5",
+          "3.7.2.1"
+        ],
+        "issue_flag": "AMBIGUOUS_30_days_in_3.7.2.1_not_same_as_max_processing_time_guaranteed;_human_decision_needed"
+      },
+      "human_decision": "approve_with_partial_answer_and_qualification",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Answer the supported authority portion and qualify the 30-day WPC provision: it applies after CAISS clearance in the normal course and is not a guaranteed maximum end-to-end processing time.",
+      "final_classification": "answerable_partial_with_qualification",
+      "final_expected_answer": "The policy identifies the Department of Space/CAISS and the Wireless Planning and Coordination Wing (WPC) in the satellite authorisation process. It states that WPC authorisation is to be issued within 30 days after CAISS clearance in the normal course. However, the policy does not state a guaranteed maximum end-to-end processing time for the entire authorisation process.",
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "Which authority issues satellite authorisations, and what is the maximum processing time in days guaranteed by the policy?"
+    },
+    {
+      "id": "P3-U08",
+      "source": "evaluation/drafts/heldout_unanswerable_candidates_draft.json#HOLDOUT-U08",
+      "category": "unanswerable_out_of_scope_comparison",
+      "question": "How does the SATCOM NGP policy compare to the US FCC satellite licensing rules?",
+      "proposed_expected_answer_from_source": null,
+      "proposed_expected_answer_note": "Copied unchanged from cited source draft/golden record. For unanswerable cases, null indicates abstention expected. For P3-SB08/P3-SB10 the source draft question wording differs from the proposed question; see issue_flag.",
+      "proposed_answerability_classification": "unanswerable_out_of_scope_comparison",
+      "original_review_status": "draft_proposed_unanswerable",
+      "expected_evidence_clauses": [],
+      "expected_evidence_note": null,
+      "source_inspection": {
+        "evidence_found": "none_expected",
+        "evidence_type": "no_supporting_evidence",
+        "pdf_pages": [],
+        "clause_ids": [],
+        "issue_flag": "partial_answer_risk_needs_eval_policy_decision"
+      },
+      "human_decision": "approve_unanswerable_with_scope_clarification",
+      "reviewer_correction_comments": "User accepted consolidated review recommendation. Do not generate an FCC comparison from this corpus. The system may state that the SATCOM NGP document does not provide FCC rules or a comparison.",
+      "final_classification": "unanswerable_out_of_scope_comparison",
+      "final_expected_answer": null,
+      "approved_for_ground_truth": true,
+      "reviewer_name": "User-approved via ChatGPT conversation",
+      "review_date": "2026-12-04",
+      "final_question": "How does the SATCOM NGP policy compare to the US FCC satellite licensing rules?"
+    }
+  ],
+  "review_decision_summary": {
+    "approval_basis": "The user explicitly accepted the consolidated 12-case review recommendations in chat on 2026-12-04.",
+    "original_datasets_modified": false,
+    "production_code_or_configuration_modified": false,
+    "ci_reference_cases": [
+      "P3-Q08",
+      "P3-Q13"
+    ],
+    "newly_reviewed_draft_cases": [
+      "P3-SB01",
+      "P3-SB05",
+      "P3-SB08",
+      "P3-SB10",
+      "P3-SB11",
+      "P3-U-SPEED",
+      "P3-U-GST",
+      "P3-U05",
+      "P3-U07",
+      "P3-U08"
+    ],
+    "promotion_note": "Separate reviewed decision artifact only. It does not modify original draft files or the CI golden dataset. Apply the reviewed records to a versioned evaluation suite in a separate controlled change."
+  }
+}

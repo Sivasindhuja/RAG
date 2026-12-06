@@ -1,0 +1,64 @@
+{
+  "dataset_id": "satcom_unanswerable_v1_draft",
+  "version": "1.0",
+  "description": "Abstention evaluation draft containing three retained CI unanswerable questions and two additional candidates assessed against the SATCOM NGP corpus.",
+  "verification_status": "draft_not_independently_verified",
+  "notes": "Retains UNANS-01, UNANS-03, and UNANS-11 exactly as in evaluation/ci_golden_dataset.json. Adds UNANS-P1 and UNANS-P2 as proposed abstention candidates following a corpus-level review. Independent verification and evaluation remain pending. Not production-ready or frozen.",
+  "questions": [
+    {
+      "id": "UNANS-01",
+      "type": "unanswerable_out_of_scope",
+      "question": "What is the capital of France?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "clearly_out_of_domain"
+    },
+    {
+      "id": "UNANS-03",
+      "type": "unanswerable_out_of_scope",
+      "question": "What is the current GST rate for restaurant services?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "near_domain"
+    },
+    {
+      "id": "UNANS-11",
+      "type": "unanswerable_out_of_scope",
+      "question": "What is the speed limit on Indian highways?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "near_domain"
+    },
+    {
+      "id": "UNANS-P1",
+      "type": "unanswerable_out_of_scope",
+      "question": "What exact amount does the SATCOM NGP specify for the fee charged by the Department of Space for issuing an Indian Satellite System license?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "in_domain_missing_value"
+    },
+    {
+      "id": "UNANS-P2",
+      "type": "unanswerable_out_of_scope",
+      "question": "Which specific frequency bands are allocated to 5G mobile services in India?",
+      "expected_answer": null,
+      "relevant_clause_ids": [],
+      "relevant_source_pages": [],
+      "evidence_units": [],
+      "abstention_expected": true,
+      "category": "near_domain_unsupported"
+    }
+  ]
+}

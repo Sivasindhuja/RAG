@@ -56,3 +56,16 @@ def test_definition_intent_boost_propagates_to_service_pipeline(monkeypatch):
     cfg2 = AppConfig.from_env()
     service2 = RAGService(config=cfg2, index=FakeIndex())
     assert service2.pipeline.definition_intent_boost is False
+
+
+def test_from_env_loads_project_dotenv_without_overriding_process_env(monkeypatch):
+    import types
+
+    calls = []
+    fake_dotenv = types.ModuleType("dotenv")
+    fake_dotenv.load_dotenv = lambda path, override=False: calls.append((Path(path), override))
+    monkeypatch.setitem(sys.modules, "dotenv", fake_dotenv)
+
+    AppConfig.from_env()
+
+    assert calls == [(ROOT / ".env", False)]
