@@ -1,0 +1,13 @@
+name = "satcom-rag-observability"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Replace this placeholder with the D1 database ID created in Cloudflare.
+[[d1_databases]]
+binding = "DB"
+database_name = "rag-observability"
+database_id = "1bba759a-409a-4d1a-aad2-af6739132b03"
+
+[triggers]
+# Daily retention run at 03:17 UTC. Traces are retained for 7 days.
+crons = ["17 3 * * *"]
