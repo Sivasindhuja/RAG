@@ -163,7 +163,11 @@ class CloudflareD1TraceStore:
         self.timeout_s = timeout_s
 
     def _headers(self) -> Dict[str, str]:
-        headers = {"Content-Type": "application/json"}
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "satcom-rag-observability-client/1.0",
+        }
         if self.api_token:
             headers["Authorization"] = f"Bearer {self.api_token}"
         return headers
