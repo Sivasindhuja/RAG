@@ -35,8 +35,37 @@ from .document import SourceDocument
 ARTICLE_RE = re.compile(r"^[ \t]*ARTICLE[-\s]*\d+[ \t]*:", re.IGNORECASE)
 CLAUSE_RE = re.compile(r"^[ \t]*(\d+(?:\.\d+)+)[ \t]+([A-Z])")
 
-MAX_CHUNK_CHARS = 1000
+MAX_CHUNK_CHARS = 1000  # soft target (chars), not a hard model limit
+DEFAULT_EMBEDDING_MAX_TOKENS = 8192  # Snowflake Arctic Embed L v2.0 tokenizer/model max length
 STRATEGY_NAME = "structure_aware"
+
+_TOKENIZER_CACHE: dict[str, Any] = {}
+
+
+def get_embedding_tokenizer(model_name: str = "Snowflake/snowflake-arctic-embed-l-v2.0"):
+    """Lazy-load tokenizer associated with embedding model. Cached per process."""
+    tok = _TOKENIZER_CACHE.get(model_name)
+    if tok is not None:
+        return tok
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(model_name)
+    _TOKENIZER_CACHE[model_name] = tok
+    return tok
+
+
+def count_embedding_tokens(text: str, model_name: str = "Snowflake/snowflake-arctic-embed-l-v2.0", tokenizer: Any = None) -> int:
+    """Count tokens using the model tokenizer, including special tokens."""
+    tok = tokenizer or get_embedding_tokenizer(model_name)
+    return len(tok.encode(text, add_special_tokens=True))
+
+
+def effective_embedding_token_limit(model_name: str = "Snowflake/snowflake-arctic-embed-l-v2.0", tokenizer: Any = None) -> int:
+    """Effective max sequence length from tokenizer/model config."""
+    tok = tokenizer or get_embedding_tokenizer(model_name)
+    max_len = getattr(tok, 'model_max_length', None)
+    if isinstance(max_len, int) and 0 < max_len < 1_000_000:
+        return max_len
+    return DEFAULT_EMBEDDING_MAX_TOKENS
 HIERARCHICAL_CLAUSE_REFERENCE_STRATEGY = "hierarchical_clause_reference_v1"
 FIXED_CHARACTER_STRATEGY = "fixed_character"
 
@@ -918,6 +947,8 @@ def audit_source_coverage(
     chunks: List[Chunk],
     max_chars: Optional[int] = None,
     allow_overlap: bool = False,
+    embedding_model_name: Optional[str] = None,
+    max_embedding_tokens: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Audit source fidelity, complete coverage, ordering and traceability.
 
@@ -1049,6 +1080,24 @@ def audit_source_coverage(
         for c in chunks
         if getattr(c, "split_reason", None) == "no_safe_boundary_keep_whole"
     ]
+    # Model-aware token validation (hard limit). Character max is a soft target only.
+    token_limit = max_embedding_tokens
+    token_counts: Dict[str, int] = {}
+    token_over_limit: List[Dict[str, Any]] = []
+    tokenizer_used = None
+    if embedding_model_name:
+        try:
+            tok = get_embedding_tokenizer(embedding_model_name)
+            tokenizer_used = embedding_model_name
+            if token_limit is None:
+                token_limit = effective_embedding_token_limit(embedding_model_name, tok)
+            for c in chunks:
+                n = count_embedding_tokens(c.text, embedding_model_name, tok)
+                token_counts[c.chunk_id] = n
+                if token_limit is not None and n > token_limit:
+                    token_over_limit.append({"chunk_id": c.chunk_id, "tokens": n, "token_limit": token_limit, "chars": len(c.text)})
+        except Exception as e:
+            token_over_limit.append({"chunk_id": "__tokenizer_error__", "error": str(e)})
 
     issues: List[str] = []
     if not within_bounds:
@@ -1069,8 +1118,9 @@ def audit_source_coverage(
         issues.append("chunk page metadata does not match the source offsets")
     if empty_chunks:
         issues.append("one or more chunks are empty")
-    if oversized_chunks:
-        issues.append("one or more chunks exceed the configured maximum size")
+    # char limit is soft target only; do not hard-fail ingestion for it.
+    if token_over_limit:
+        issues.append("one or more chunks exceed the embedding model token limit")
 
     split_reason_counts: Dict[str, int] = {}
     for c in chunks:
@@ -1119,6 +1169,12 @@ def audit_source_coverage(
         "split_clause_count": len(split_clauses),
         "split_clauses": split_clauses,
         "split_reason_counts": split_reason_counts,
+        "embedding_model_name": embedding_model_name,
+        "tokenizer_used": tokenizer_used,
+        "token_limit": token_limit,
+        "token_counts": token_counts,
+        "token_over_limit": token_over_limit,
+        "max_chars_soft_target": max_chars,
     }
 
 

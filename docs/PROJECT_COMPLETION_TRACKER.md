@@ -11,6 +11,11 @@
 - Do not invent owner approval. Any “accepted limitation” requires explicit owner approval and remains pending until then.
 - Do not change PASS/FAIL/NOT VERIFIED without new contradictory evidence.
 
+## Phase 11 observability reconciliation (2026-12-08, local only)
+- Reconciled `RAG_project_observability_phase1.zip` into existing working tree without overwriting RAG fixes. See `docs/OBSERVABILITY_RECONCILIATION_AUDIT.md` and `docs/OBSERVABILITY_RECONCILIATION_REPORT.md`.
+- Local evidence: worker mocked tests 8/8 PASS; pytest observability/auth/metrics slice 30 passed; streaming 3 passed; full deterministic `pytest -q -k "not real_index"` 455 passed, 1 deselected.
+- Still NOT VERIFIED / EXTERNALLY BLOCKED: real Cloudflare D1/Worker deploy, cron cleanup execution, production metrics/token/cost capture, admin session invalidation. No deploy performed.
+
 ## Phase 7 findings (updated by Phase 8 evidence)
 
 ### Release-blocking (original)
@@ -143,3 +148,13 @@
 - **Evidence:** frontend/src/App.jsx, docs/PHASE6_COMPLETENESS_REPORT_2026-12-05.md
 - **Known defect/limitation:** Frontend build passed in prior phases; sample questions and count-fraction display were added (code evidence). No live end-to-end UI verification in Phase 7; no accessibility/usability review; streaming UI behavior not verified against live FastAPI SSE.
 - **Next bounded action:** Bounded manual smoke (local): ask flow, citations, abstention, partial answer, streaming display, sample questions; record evidence.
+
+## Phase 12 security hardening (2026-12-08, local only)
+
+- Scope: minimal in-place hardening (no deploy, no Weaviate change, no session invalidation, no commit/push).
+- Implemented: CSRF required+validated for cookie-authenticated unsafe requests (logout included); secure cookie defaults in apparent production; XFF trusted only when `RAG_TRUST_PROXY_HEADERS=true`; login/query limiter bounding + query daily/concurrency limits; request-size guard; tightened CORS; generic API errors; expanded redaction; minimal prompt-injection/secret-extraction guardrails.
+- Tests: `tests/test_security_hardening.py` (11 passed); focused regressions `test_api_security.py test_security_observability.py test_observability_langfuse.py test_gemini_streaming.py` (17 passed, 2 warnings); full deterministic `pytest tests -q -k "not real_index"` (**466 passed, 1 deselected, 54 warnings**).
+- Pending manual action (NOT DONE): invalidate/revoke existing admin sessions and rotate admin credentials after review. Existing sessions intentionally preserved.
+- Remaining: production deploy/runtime verification (cookie/CSRF/CORS/rate limits), shared/distributed rate limiting if scaled, hashed session-token migration (would invalidate sessions).
+
+Post-verification security remediation (2026-12-08): fixed body-size bypass (ASGI actual-byte counting), CSRF referer prefix bypass (exact URL-origin compare), env-style redaction gaps, admin-metrics exception leak, streaming disconnect slot-accounting (slot held until worker completes; no unsafe cancellation). Tests: 22 passed (`test_security_hardening.py`), 39 passed (focused security/observability/streaming), 477 passed / 1 deselected / 54 warnings (full deterministic). Session invalidation still PENDING.

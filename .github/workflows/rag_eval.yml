@@ -14,7 +14,6 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
       RAG_GENERATION_MODE: extractive
       RAG_RETRIEVAL_MODE: dense
-      LANGFUSE_ENABLED: "false"
       TOKENIZERS_PARALLELISM: "false"
 
     steps:

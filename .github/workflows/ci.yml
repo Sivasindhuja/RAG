@@ -13,11 +13,18 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
       RAG_GENERATION_MODE: extractive
       RAG_RETRIEVAL_MODE: dense
-      LANGFUSE_ENABLED: "false"
       TOKENIZERS_PARALLELISM: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Node.js (Cloudflare Worker tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test Cloudflare observability Worker
+        run: node --test cloudflare/trace_worker/worker.test.mjs
 
       - name: Set up Python
         uses: actions/setup-python@v5

@@ -87,7 +87,7 @@ class AppConfig:
     gemini_sufficiency_threshold: float = 0.5
     allow_gemini: bool = True
     # Observability
-    langfuse_enabled: bool = True
+    langfuse_enabled: bool = False
     langfuse_host: Optional[str] = None
     langfuse_public_key: Optional[str] = None
     langfuse_secret_key: Optional[str] = None
@@ -154,7 +154,7 @@ class AppConfig:
             gemini_max_output_tokens=int(os.getenv("RAG_GEMINI_MAX_OUTPUT_TOKENS", "1024")),
             gemini_sufficiency_threshold=float(os.getenv("RAG_GEMINI_SUFFICIENCY_THRESHOLD", "0.5")),
             allow_gemini=_env_bool("RAG_ALLOW_GEMINI", True),
-            langfuse_enabled=_env_bool("LANGFUSE_ENABLED", True),
+            langfuse_enabled=_env_bool("LANGFUSE_ENABLED", False),
             langfuse_host=os.getenv("LANGFUSE_HOST"),
             langfuse_public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
             langfuse_secret_key=os.getenv("LANGFUSE_SECRET_KEY"),

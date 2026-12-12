@@ -21,6 +21,7 @@ class TraceStore(Protocol):
     def list_feedback(self, limit: int = 100) -> List[Dict[str, Any]]: ...
     def cleanup(self, retention_days: int = 7) -> Dict[str, Any]: ...
     def stats(self) -> Dict[str, Any]: ...
+    def metrics(self) -> Dict[str, Any]: ...
 
 
 def _utc_now() -> str:
@@ -32,7 +33,16 @@ class SQLiteTraceStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        self._last_cleanup_monotonic = 0.0
         self._init_db()
+        # Enforce local trace retention on startup; subsequent saves run a
+        # throttled cleanup so long-lived local processes also honor retention.
+        try:
+            self.cleanup(retention_days=int(os.getenv("OBSERVABILITY_RETENTION_DAYS", "7")))
+            self._last_cleanup_monotonic = time.monotonic()
+        except Exception:
+            # Storage remains usable if cleanup is temporarily unavailable.
+            pass
 
     def _conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.path, timeout=30, check_same_thread=False)
@@ -91,6 +101,17 @@ class SQLiteTraceStore:
                     json.dumps(safe, ensure_ascii=False),
                 ),
             )
+        now = time.monotonic()
+        should_cleanup = False
+        with self._lock:
+            if now - self._last_cleanup_monotonic >= 3600:
+                self._last_cleanup_monotonic = now
+                should_cleanup = True
+        if should_cleanup:
+            try:
+                self.cleanup(retention_days=int(os.getenv("OBSERVABILITY_RETENTION_DAYS", "7")))
+            except Exception:
+                pass
 
     def list_traces(self, limit: int = 50) -> List[Dict[str, Any]]:
         limit = max(1, min(int(limit), 500))
@@ -135,19 +156,134 @@ class SQLiteTraceStore:
             ).fetchall()
         return [json.loads(r["payload_json"]) for r in rows]
 
-    def cleanup(self, retention_days: int = 7) -> Dict[str, Any]:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=max(1, int(retention_days)))).isoformat()
+    def cleanup(self, retention_days: int = 7, feedback_retention_days: int = 30) -> Dict[str, Any]:
+        trace_cutoff = (datetime.now(timezone.utc) - timedelta(days=max(1, int(retention_days)))).isoformat()
+        feedback_cutoff = (datetime.now(timezone.utc) - timedelta(days=max(1, int(feedback_retention_days)))).isoformat()
         with self._lock, self._conn() as conn:
-            t = conn.execute("DELETE FROM traces WHERE created_at < ?", (cutoff,)).rowcount
-            # feedback retention is configurable separately; default keep 30 days for diagnostics unless explicitly cleaned
-            f = conn.execute("DELETE FROM feedback WHERE created_at < ?", (cutoff,)).rowcount
-        return {"status": "ok", "cutoff": cutoff, "deleted_traces": t, "deleted_feedback": f, "ran_at": _utc_now()}
+            t = conn.execute("DELETE FROM traces WHERE created_at < ?", (trace_cutoff,)).rowcount
+            f = conn.execute("DELETE FROM feedback WHERE created_at < ?", (feedback_cutoff,)).rowcount
+        return {
+            "status": "ok",
+            "trace_cutoff": trace_cutoff,
+            "feedback_cutoff": feedback_cutoff,
+            "trace_retention_days": max(1, int(retention_days)),
+            "feedback_retention_days": max(1, int(feedback_retention_days)),
+            "deleted_traces": t,
+            "deleted_feedback": f,
+            "ran_at": _utc_now(),
+        }
 
     def stats(self) -> Dict[str, Any]:
         with self._lock, self._conn() as conn:
             traces = conn.execute("SELECT COUNT(*) AS c FROM traces").fetchone()["c"]
             feedback = conn.execute("SELECT COUNT(*) AS c FROM feedback").fetchone()["c"]
         return {"backend": "sqlite", "path": str(self.path), "trace_count": traces, "feedback_count": feedback}
+
+    def metrics(self) -> Dict[str, Any]:
+        # Persistent aggregate over stored traces (bounded read). Tokens/cost are null when unavailable.
+        with self._lock, self._conn() as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM traces ORDER BY created_at DESC LIMIT 1000"
+            ).fetchall()
+            feedback_total = conn.execute("SELECT COUNT(*) AS c FROM feedback").fetchone()["c"]
+        total = failures = abstained = answered = errors_total = 0
+        prompt_tokens = completion_tokens = total_tokens = 0
+        has_prompt = has_completion = has_total = False
+        cost_total = 0.0
+        has_cost = False
+        lat = {"total": [], "retrieval": [], "selection": [], "generation": []}
+        citation_answered = 0
+        citation_with_citations = 0
+        for r in rows:
+            try:
+                t = json.loads(r["payload_json"])
+            except Exception:
+                continue
+            total += 1
+            status = (t.get("status") or "").lower()
+            is_abstained = bool(t.get("abstained")) or status == "abstained"
+            if status == "error":
+                failures += 1
+            if is_abstained:
+                abstained += 1
+            if status == "answered" and not is_abstained:
+                answered += 1
+                citation_answered += 1
+                cits = t.get("citations") or []
+                if isinstance(cits, list) and len(cits) > 0:
+                    citation_with_citations += 1
+            errs = t.get("errors") or []
+            if isinstance(errs, list):
+                errors_total += len(errs)
+            timings = t.get("timings_ms") or {}
+            if isinstance(timings, dict):
+                if timings.get("total") is not None:
+                    lat["total"].append(float(timings["total"]))
+                if timings.get("retrieval") is not None:
+                    lat["retrieval"].append(float(timings["retrieval"]))
+                sel = timings.get("selection_and_extractive", timings.get("selection"))
+                if sel is not None:
+                    lat["selection"].append(float(sel))
+                gen = timings.get("gemini_generation", timings.get("generation"))
+                if gen is not None:
+                    lat["generation"].append(float(gen))
+            usage = t.get("token_usage") or {}
+            if isinstance(usage, dict):
+                for k, dst, flag in [("prompt_tokens","p","has_prompt"),("completion_tokens","c","has_completion"),("total_tokens","t","has_total")]:
+                    v = usage.get(k)
+                    if v is None:
+                        # try alternate names
+                        alt = {"prompt_tokens":["prompt_token_count","input_tokens"],"completion_tokens":["candidates_token_count","output_tokens"],"total_tokens":["total_token_count"]}[k]
+                        for a in alt:
+                            if usage.get(a) is not None:
+                                v = usage.get(a); break
+                    if v is not None:
+                        if k=="prompt_tokens": prompt_tokens += int(v); has_prompt=True
+                        if k=="completion_tokens": completion_tokens += int(v); has_completion=True
+                        if k=="total_tokens": total_tokens += int(v); has_total=True
+            cost = t.get("estimated_cost_usd", t.get("cost_usd"))
+            if cost is not None:
+                cost_total += float(cost); has_cost=True
+        def pct(vals, p):
+            if not vals: return None
+            s=sorted(vals); i=min(len(s)-1, max(0, int(round((len(s)-1)*p))))
+            return round(s[i],3)
+        def stat(vals):
+            return {"count":len(vals),"mean":(round(sum(vals)/len(vals),3) if vals else None),"p50":pct(vals,0.5),"p95":pct(vals,0.95)}
+        return {
+            "source": "sqlite",
+            "totals": {
+                "requests_total": total,
+                "failures_total": failures,
+                "abstentions_total": abstained,
+                "answered_total": answered,
+                "errors_total": errors_total,
+            },
+            "rates": {
+                "failure_rate": (round(failures/total,4) if total else None),
+                "abstention_rate": (round(abstained/total,4) if total else None),
+            },
+            "latency_ms": {
+                "total": stat(lat["total"]),
+                "retrieval": stat(lat["retrieval"]),
+                "selection": stat(lat["selection"]),
+                "generation": stat(lat["generation"]),
+                "window_note": "Latency percentiles computed from up to the most recent 1000 stored traces.",
+            },
+            "token_consumption": {
+                "prompt_tokens_total": prompt_tokens if has_prompt else None,
+                "completion_tokens_total": completion_tokens if has_completion else None,
+                "total_tokens_total": total_tokens if has_total else None,
+            },
+            "estimated_cost_usd_total": round(cost_total, 6) if has_cost else None,
+            "citation_coverage": {
+                "answered_with_citations": citation_with_citations,
+                "answered_total": citation_answered,
+                "rate": (round(citation_with_citations/citation_answered,4) if citation_answered else None),
+            },
+            "feedback": {"total": int(feedback_total)},
+            "note": "Null token/cost values mean the provider did not report usage/pricing; they do not mean zero. Latency/cost are aggregate views over stored traces.",
+        }
 
 
 class CloudflareD1TraceStore:
@@ -202,6 +338,10 @@ class CloudflareD1TraceStore:
     def cleanup(self, retention_days: int = 7) -> Dict[str, Any]:
         res = self._request("POST", "/cleanup", {"retention_days": retention_days})
         return res or {"status": "unknown"}
+
+    def metrics(self) -> Dict[str, Any]:
+        res = self._request("GET", "/metrics")
+        return res if isinstance(res, dict) else {"source": "cloudflare_d1", "unavailable": True}
 
     def stats(self) -> Dict[str, Any]:
         res = self._request("GET", "/stats")

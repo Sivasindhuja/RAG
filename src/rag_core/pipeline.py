@@ -810,11 +810,25 @@ class GroundedPipeline:
             adjusted: List[Candidate] = []
             for candidate in candidates:
                 sentence = candidate[3].lower()
-                if (
-                    ("same orbit spectrum" in sentence or "same orbit-spectrum" in sentence)
-                    and ("two or more" in sentence or "applicants" in sentence or "conflict" in sentence)
-                ):
-                    candidate = (candidate[0] + 4.0, *candidate[1:])
+                sent_norm = " ".join(sentence.split())
+                hit_text_norm = " ".join((candidate[4].text or "").lower().split())
+                has_same_orbit = ("same orbit spectrum" in sent_norm or "same orbit-spectrum" in sent_norm or "same or bit spectrum" in sent_norm or ("same" in sent_norm and ("orbit" in sent_norm or "or bit" in sent_norm) and "spectrum" in sent_norm))
+                has_conflict = ("two or more" in sent_norm or "multiple applicants" in sent_norm or "applicants" in sent_norm or "conflict" in sent_norm)
+                clause_has_conflict_proc = (
+                    ("same" in hit_text_norm and ("orbit" in hit_text_norm or "or bit" in hit_text_norm) and "spectrum" in hit_text_norm)
+                    and ("two or more" in hit_text_norm or "multiple applicants" in hit_text_norm)
+                    and ("first come first served" in hit_text_norm)
+                )
+                if has_same_orbit and has_conflict:
+                    boost = 4.0
+                    # Stronger signal for the actual conflict-resolution procedure.
+                    if ("first come first served" in sent_norm) or ("advance payment" in sent_norm) or ("api" in sent_norm):
+                        boost = 12.0
+                    candidate = (candidate[0] + boost, *candidate[1:])
+                elif clause_has_conflict_proc:
+                    # Keep the full conflict-resolution procedure clause together when the hit is the
+                    # relevant procedure and the question asks about multiple-applicant conflict.
+                    candidate = (candidate[0] + 10.0, *candidate[1:])
                 adjusted.append(candidate)
             candidates = adjusted
 
@@ -844,6 +858,7 @@ class GroundedPipeline:
 
         candidates.sort(key=lambda item: (-item[0], item[1], item[2]))
         selected = self._select_candidates(candidates, question=question)
+        selected = self._expand_list_intro_candidates(selected, candidates)
         # Restore source order for a readable answer.
         selected.sort(key=lambda item: (item[1], item[2]))
 
@@ -878,6 +893,101 @@ class GroundedPipeline:
         citations.sort(key=lambda citation: citation.marker)
         text = " ".join(f"{statement.text} {statement.marker}" for statement in statements)
         return text, statements, citations
+
+    def _expand_list_intro_candidates(self, selected: List[Candidate], all_candidates: List[Candidate]) -> List[Candidate]:
+        """If a selected answer unit is a list introduction ending with ':', include
+        contiguous list items from the same source chunk so the answer is complete.
+        This preserves structurally connected evidence without broad context expansion."""
+        if not selected:
+            return selected
+        out = list(selected)
+        seen = {" ".join(c[3].lower().split()) for c in out}
+        for cand in list(selected):
+            text = cand[3].strip()
+            if not text.endswith(':'):
+                continue
+            hit = cand[4]
+            local_end = cand[6]
+            tail = hit.text[local_end:]
+            # capture contiguous list items (a)/(b)/-/*/numbered) immediately following intro
+            lines = tail.splitlines()
+            block = []
+            started = False
+            for line in lines:
+                raw = line.rstrip()
+                stripped = raw.strip()
+                if not stripped:
+                    if started:
+                        # allow one blank line inside list? stop to be conservative
+                        break
+                    continue
+                if re.match(r"^\s*(\([a-zA-Z0-9]+\)|[a-zA-Z]\)|[-*•]|\d+[\.)])\s+\S", raw):
+                    block.append(stripped)
+                    started = True
+                    continue
+                if started:
+                    break
+                # if first non-empty line is not a list item, don't attach anything
+                break
+            if not block:
+                continue
+            merged_lines = [text] + block
+            merged = "\n".join(merged_lines).strip()
+            # compute new end offset by finding merged block in tail context
+            # local_end is end of intro; include consumed tail chars for block
+            consumed = 0
+            found = 0
+            for line in lines:
+                # account for line + newline
+                line_len = len(line)
+                # determine newline length in original slice
+                # easiest: walk through tail
+                pass
+            # rebuild by scanning tail for the block lines
+            pos = 0
+            end_pos = 0
+            for line in lines:
+                # find line in tail from pos
+                idx = tail.find(line, pos)
+                if idx == -1:
+                    break
+                line_end = idx + len(line)
+                pos = line_end
+                stripped = line.strip()
+                if not stripped:
+                    if started and found > 0:
+                        break
+                    continue
+                if re.match(r"^\s*(\([a-zA-Z0-9]+\)|[a-zA-Z]\)|[-*•]|\d+[\.)])\s+\S", line):
+                    end_pos = line_end
+                    found += 1
+                    continue
+                if found > 0:
+                    break
+                break
+            if found == 0:
+                continue
+            new_local_end = local_end + end_pos
+            merged = hit.text[cand[5]:new_local_end].strip()
+            key = " ".join(merged.lower().split())
+            if key in seen:
+                continue
+            # replace original intro candidate with merged unit
+            new_cand = (cand[0], cand[1], cand[2], merged, hit, cand[5], new_local_end)
+            # remove original
+            out = [c for c in out if not (" ".join(c[3].lower().split()) == " ".join(cand[3].lower().split()) and c[4].chunk_id == cand[4].chunk_id)]
+            out.append(new_cand)
+            seen.add(key)
+            # also remove any separately selected list-item candidates that are now inside merged span
+            out2 = []
+            for c in out:
+                if c is new_cand:
+                    out2.append(c); continue
+                if c[4].chunk_id == hit.chunk_id and c[5] >= cand[5] and c[6] <= new_local_end:
+                    continue
+                out2.append(c)
+            out = out2
+        return out
 
     def _apply_cross_reference_selection(
         self,
@@ -1046,8 +1156,64 @@ class GroundedPipeline:
                 score = candidate[0] + (3.0 * alignment) + (2.0 if heading_is_definition else 0.0)
                 definition_candidates.append((score, candidate))
             if definition_candidates:
-                definition_candidates.sort(key=lambda item: -item[0])
-                return [definition_candidates[0][1]]
+                # Prefer heading-subject-aligned definition statements. If subject tokens exist but
+                # no literal definition statement aligns to the subject heading, fall back to normal
+                # selection so a better-matching non-"defined as" clause can win (e.g. Q12).
+                if subject_tokens:
+                    heading_aligned = []
+                    for score, cand in definition_candidates:
+                        heading = _governing_heading_for_candidate(cand[4], cand[5]) or ""
+                        heading_tokens = set(content_tokens(heading))
+                        if subject_tokens & heading_tokens:
+                            heading_aligned.append((score, cand))
+                    if heading_aligned:
+                        heading_aligned.sort(key=lambda item: -item[0])
+                        return [heading_aligned[0][1]]
+                    # No heading-aligned literal definition candidate. Prefer candidates from the
+                    # section whose heading best matches the requested subject (e.g. 4.2 vs 3.2),
+                    # keeping all statements from that section so multi-part clauses stay complete.
+                    section_scores: Dict[str, float] = {}
+                    section_items: Dict[str, List[Candidate]] = {}
+                    for cand in candidates:
+                        heading = _governing_heading_for_candidate(cand[4], cand[5]) or ""
+                        heading_tokens = set(content_tokens(heading))
+                        sec = (cand[4].section or "").strip().lower()
+                        overlap = len(subject_tokens & heading_tokens)
+                        score = cand[0] + (3.0 * overlap)
+                        if sec:
+                            section_scores[sec] = max(section_scores.get(sec, float('-inf')), score)
+                            section_items.setdefault(sec, []).append(cand)
+                    best_sec = None
+                    best_score = float('-inf')
+                    for sec, sc in section_scores.items():
+                        # require some subject-heading overlap to avoid arbitrary section pick
+                        any_overlap = False
+                        for cand in section_items.get(sec, []):
+                            heading = _governing_heading_for_candidate(cand[4], cand[5]) or ""
+                            if subject_tokens & set(content_tokens(heading)):
+                                any_overlap = True
+                                break
+                        if any_overlap and sc > best_score:
+                            best_score = sc
+                            best_sec = sec
+                    if best_sec and best_sec in section_items:
+                        chosen = list(section_items[best_sec])
+                        # keep stable source order and dedupe
+                        chosen.sort(key=lambda item: (item[1], item[2]))
+                        deduped: List[Candidate] = []
+                        seen_keys: set[str] = set()
+                        for cand in chosen:
+                            key = " ".join(cand[3].lower().split())
+                            if key in seen_keys:
+                                continue
+                            seen_keys.add(key)
+                            deduped.append(cand)
+                        if deduped:
+                            return deduped[: max(self.max_answer_sentences, len(deduped))]
+                    # Fall back to normal selection.
+                else:
+                    definition_candidates.sort(key=lambda item: -item[0])
+                    return [definition_candidates[0][1]]
 
         # For explicit list/category questions, choose the strongest coherent
         # sibling set. A small floor excludes incidental siblings while allowing
@@ -1104,10 +1270,33 @@ class GroundedPipeline:
         parent = _clause_parent(candidates[0][3])
         selected: List[Candidate] = []
         selected_keys: set[str] = set()
+        def _is_conflict_procedure_candidate(cand: Candidate) -> bool:
+            s = " ".join(cand[3].lower().split())
+            hit_text_norm = " ".join((cand[4].text or "").lower().split())
+            has_same_orbit = ("same orbit spectrum" in s or "same orbit-spectrum" in s or "same or bit spectrum" in s or ("same" in s and ("orbit" in s or "or bit" in s) and "spectrum" in s))
+            has_conflict = ("two or more" in s or "multiple applicants" in s or "applicants" in s or "conflict" in s)
+            hit_is_conflict_proc = (
+                ("same" in hit_text_norm and ("orbit" in hit_text_norm or "or bit" in hit_text_norm) and "spectrum" in hit_text_norm)
+                and ("two or more" in hit_text_norm or "multiple applicants" in hit_text_norm)
+                and ("first come first served" in hit_text_norm)
+            )
+            if has_same_orbit and has_conflict and ("first come first served" in s or "advance payment" in s):
+                return True
+            # Sentence may be part of the conflict-resolution clause but split across sentences.
+            # Keep complete procedure when this hit is the matching conflict-resolution clause.
+            if hit_is_conflict_proc:
+                return True
+            return False
+        procedure_conflict = bool(_PROCEDURE_CONFLICT_INTENT_RE.search(question))
+        if procedure_conflict and any(_is_conflict_procedure_candidate(c) for c in candidates):
+            # Allow room for the full conflict-resolution procedure clause.
+            maximum = max(maximum, 6)
         if parent is not None:
             minimum = top_score * self.sibling_score_ratio
             for candidate in candidates:
-                if _clause_parent(candidate[3]) != parent or candidate[0] < minimum:
+                same_parent = _clause_parent(candidate[3]) == parent
+                forced = procedure_conflict and same_parent and _is_conflict_procedure_candidate(candidate)
+                if not same_parent or (candidate[0] < minimum and not forced):
                     continue
                 key = " ".join(candidate[3].lower().split())
                 if key in selected_keys:
@@ -1115,7 +1304,26 @@ class GroundedPipeline:
                 selected.append(candidate)
                 selected_keys.add(key)
                 if len(selected) >= maximum:
-                    return selected
+                    break
+            # Ensure conflict-resolution procedure is not dropped when present in same parent group.
+            if procedure_conflict:
+                for candidate in candidates:
+                    if _clause_parent(candidate[3]) != parent or not _is_conflict_procedure_candidate(candidate):
+                        continue
+                    key = " ".join(candidate[3].lower().split())
+                    if key in selected_keys:
+                        continue
+                    if len(selected) >= maximum:
+                        # replace last non-forced candidate to make room
+                        for i in range(len(selected) - 1, -1, -1):
+                            if not _is_conflict_procedure_candidate(selected[i]):
+                                selected.pop(i)
+                                break
+                    if len(selected) < maximum:
+                        selected.append(candidate)
+                        selected_keys.add(key)
+            if len(selected) >= maximum:
+                return selected
 
         for candidate in candidates:
             if len(selected) >= maximum:

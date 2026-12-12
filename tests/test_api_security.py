@@ -43,7 +43,8 @@ def test_admin_login_and_protected_traces(monkeypatch, tmp_path):
     r = client.get("/admin/traces")
     assert r.status_code == 200
     assert "items" in r.json()
-    r = client.post("/admin/logout")
+    # Cookie-authenticated unsafe request requires a trusted Origin/Referer.
+    r = client.post("/admin/logout", headers={"Origin": "http://testserver"})
     assert r.status_code == 200
 
 
