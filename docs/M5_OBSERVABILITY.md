@@ -31,6 +31,15 @@
 - Request IDs, stage timings, retrieval results metadata, selected evidence IDs, citation validation outcomes, abstention reasons, errors, model/prompt/generation status.
 - Token usage and estimated cost: supported in schema/collector fields and populated from generation metadata when provided by generator (`prompt_token_count/candidates_token_count/total_token_count` or input/output tokens, `estimated_cost_usd`) — **currently Gemini path may not supply cost; values recorded as null/unknown when unavailable (M1 cost not computed)**.
 
+## 2026-12-08 reconciliation update (application-owned observability)
+- **Storage backends:** `OBSERVABILITY_STORE_BACKEND=sqlite` (local default, `OBSERVABILITY_SQLITE_PATH`, default `data/observability/traces.db`) or `OBSERVABILITY_STORE_BACKEND=cloudflare_d1` (production) via Worker API (`CLOUDFLARE_D1_API_URL` + `CLOUDFLARE_D1_API_TOKEN`).
+- **Persistent aggregates:** admin metrics prefer store-backed `metrics()` (SQLite/D1) when available; in-memory `MetricsCollector` remains fallback. Metrics include request/answered/abstained/failure/error totals, latency percentiles, token totals, estimated cost total, citation coverage, and feedback count. Token/cost are **null when unavailable** (never represented as zero).
+- **Retention:** traces 7 days by default (`OBSERVABILITY_RETENTION_DAYS`); feedback 30 days default in store cleanup. SQLite enforces cleanup on startup and throttled on save. Cloudflare Worker exposes `/cleanup` and scheduled cron trigger (`wrangler.toml`) for D1 retention; cleanup result recorded in `worker_meta.last_cleanup`.
+- **Privacy/redaction:** trace/feedback payloads pass through `redact_value` before persistence; auth/cookies/secrets are not intentionally logged. Request/response bodies are bounded by Worker limits.
+- **Cloudflare Worker:** authenticated (`Authorization: Bearer <API_TOKEN>`), payload size limit, JSON-object validation, idempotent trace insert, bounded list/cleanup, D1 SQL parameter binding, safe error responses. Worker tests are **mocked** (`node --test cloudflare/trace_worker/worker.test.mjs`) and do not prove real D1 deployment.
+- **External tracing:** Langfuse/external tracing is disabled by application code (no-op adapter retained for compatibility); Langfuse package removed from runtime requirements.
+- **Not done here:** real D1/Worker deploy, production env var changes, admin session invalidation, frontend changes.
+
 ## Limitations / next steps
 - In-memory metrics reset on process restart and are per-instance (acceptable for local/free/single-instance; for multi-instance free deployment, export/scrape `/metrics` externally if needed).
 - Latency aggregates can include cold-start/model-load spikes; steady-state and warm-up reporting should be distinguished in future harness runs.

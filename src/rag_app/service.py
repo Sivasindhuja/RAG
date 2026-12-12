@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
@@ -80,7 +81,79 @@ _AMBIGUOUS_SUPPORT_TOKENS = frozenset({
 })
 
 
-def _selected_lexical_support(question: str, statements: Sequence[Any]) -> float:
+def _norm_token(tok: str) -> str:
+    """Lightweight singularization for lexical support comparison (no external deps)."""
+    t = (tok or "").lower()
+    if len(t) <= 4:
+        return t
+    if t.endswith("ies") and len(t) > 4:
+        return t[:-3] + "y"
+    if t.endswith("ses") and len(t) > 4:
+        return t[:-2]
+    if t.endswith("s") and not t.endswith("ss") and len(t) > 4:
+        return t[:-1]
+    return t
+
+
+_SPECIFIC_VALUE_CUES = (
+    "exact amount", "exact fee", "exact price", "exact cost", "how much", "what amount",
+    "exact number", "precise amount", "specific amount",
+)
+_SPECIFIC_ENTITY_CUES = (
+    "which specific", "specific frequency", "specific band", "specific bands", "allocated to",
+)
+
+def _specific_fact_gap_reason(question: str, evidence_texts: Sequence[str] | None = None) -> str | None:
+    """Conservative pre-generation sufficiency check for requested specific facts.
+
+    Returns a reason string when the question asks for a specific value/entity that is not
+    evidenced by selected evidence. Returns None when no gap is detected.
+    """
+    import re as _re
+    q = (question or "").lower()
+    blob = " \n ".join((t or "").lower() for t in (evidence_texts or []))
+    if not blob.strip():
+        return None
+
+    # Specific numeric/value request: require a concrete numeric/currency value in evidence.
+    if any(cue in q for cue in _SPECIFIC_VALUE_CUES):
+        # Ignore clause numbers by looking for currency/percent/amount-like numeric tokens.
+        has_value = bool(_re.search(r"(?:rs\.?|inr|₹|rupees?|crores?|lakhs?|%|\b\d[\d,]*(?:\.\d+)?\s*(?:rs|inr|rupees|crore|lakh|percent|per\s*cent|mhz|ghz|khz|hz|gbps|mbps|kbps|years?|months?|days?)\b)", blob))
+        if not has_value:
+            return "specific_fact_missing:requested_exact_value_not_in_evidence"
+
+    # Specific named entity/technology request: require distinctive anchors from question to appear.
+    if any(cue in q for cue in _SPECIFIC_ENTITY_CUES):
+        from src.rag_core.pipeline import content_tokens
+        q_tokens = content_tokens(question)
+        generic = {
+            "which","specific","frequency","bands","band","allocated","allocation","services","service",
+            "india","indian","satellite","communication","communications","policy","under","what","how",
+            "does","provide","provided","for","the","and","with","that","are","there","any","list",
+            "mobile","network","networks","use","used","using",
+        }
+        anchors = [t for t in q_tokens if t not in generic]
+        strong = [t for t in anchors if any(ch.isdigit() for ch in t) or t in {"5g","4g","3g","2g","lte","gsm","umts","mmwave","uwb","iot","nr"}]
+        # also catch alnum tokens like 5g that content_tokens may drop
+        raw_anchors = _re.findall(r"\b\d+g\b|\b[24]g\b|\b5g\b|\blte\b|\bnr\b", q)
+        for t in raw_anchors:
+            if t not in strong:
+                strong.append(t)
+        missing = [t for t in strong if t not in blob]
+        # abstain only when distinctive requested anchors are absent
+        if strong and len(missing) == len(strong):
+            return "specific_fact_missing:requested_entity_not_in_evidence"
+    return None
+
+
+def _selected_lexical_support(question: str, statements: Sequence[Any], evidence_texts: Sequence[str] | None = None) -> float:
+    """Lexical support ratio for the question against selected evidence.
+
+    Uses selected statement texts plus optional full texts of the selected evidence
+    chunks. Full chunk texts prevent false abstention when short extracted statement
+    titles omit query terms that are present in the actual selected evidence.
+    Only caller-provided selected evidence is counted (no unselected context).
+    """
     from src.rag_core.pipeline import content_tokens
 
     q = set(content_tokens(question))
@@ -90,7 +163,11 @@ def _selected_lexical_support(question: str, statements: Sequence[Any]) -> float
     for stmt in statements:
         text = stmt.text if hasattr(stmt, "text") else str(stmt)
         s.update(content_tokens(text))
-    overlap = q & s
+    for text in (evidence_texts or []):
+        if text:
+            s.update(content_tokens(str(text)))
+    s_norm = {_norm_token(t) for t in s}
+    overlap = {t for t in q if t in s or _norm_token(t) in s_norm}
     ratio = len(overlap) / len(q)
 
     # Safety guard: prevent lexical-trap false answers (e.g. "speed limit on
@@ -98,7 +175,7 @@ def _selected_lexical_support(question: str, statements: Sequence[Any]) -> float
     # evidence). Require at least one distinctive question token (non-ambiguous,
     # length>=5) to be present in selected evidence.
     distinctive = {t for t in q if len(t) >= 5 and t not in _AMBIGUOUS_SUPPORT_TOKENS}
-    if distinctive and not (distinctive & s):
+    if distinctive and not any((t in s or _norm_token(t) in s_norm) for t in distinctive):
         return 0.0
     return ratio
 
@@ -127,8 +204,8 @@ def _split_question_components(question: str) -> list[str]:
     return out if len(out) >= 2 else [q]
 
 
-def _component_support(component: str, statements: Sequence[Any]) -> float:
-    return _selected_lexical_support(component, statements)
+def _component_support(component: str, statements: Sequence[Any], evidence_texts: Sequence[str] | None = None) -> float:
+    return _selected_lexical_support(component, statements, evidence_texts=evidence_texts)
 
 
 def _partial_answer_qualification(unsupported_components: list[str]) -> str:
@@ -163,12 +240,10 @@ class RAGService:
         self._relationship_graph = None
         self._relationship_adjacency = None
         self._model: Any = None
-        self._langfuse = get_langfuse_tracer(
-            enabled=self.config.langfuse_enabled,
-            public_key=self.config.langfuse_public_key,
-            secret_key=self.config.langfuse_secret_key,
-            host=self.config.langfuse_host,
-        )
+        # The project specification requires application-owned observability.
+        # Keep the no-op compatibility adapter for historical call sites, but
+        # never initialize or transmit data to an external tracing vendor.
+        self._langfuse = get_langfuse_tracer(enabled=False)
 
     def close(self) -> None:
         """Release service-owned external resources (safe to call repeatedly)."""
@@ -432,13 +507,80 @@ class RAGService:
             self._relationship_adjacency = None
         return self._relationship_graph, self._relationship_adjacency
 
+    def _manifest_child_lookup(self, initial_hits: list, initial_set: set[str], provenance: dict, max_extra: int) -> list[str]:
+        """Fallback: discover child clauses by section prefix from corpus manifest.
+        Addresses missing-graph/ID-mismatch cases for parent intro chunks (e.g. 3.4 -> 3.4.1..n)."""
+        manifest_path = None
+        gp = getattr(self.config, "relationship_graph_path", None)
+        if gp:
+            # convention: <Collection>_relationships.json -> <Collection>_corpus_manifest.json
+            p = Path(gp)
+            cand = p.with_name(p.name.replace("_relationships.json", "_corpus_manifest.json"))
+            if cand.exists():
+                manifest_path = cand
+        if manifest_path is None:
+            # try common location
+            cand = Path("data") / f"{getattr(self.config, 'weaviate_collection', '')}_corpus_manifest.json"
+            if cand.exists():
+                manifest_path = cand
+        if manifest_path is None or not manifest_path.exists():
+            return []
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+        rows = manifest.get("chunks", []) if isinstance(manifest, dict) else []
+        by_id = {str(r.get("chunk_id")): r for r in rows if r.get("chunk_id")}
+        # build parent->children by section prefix
+        section_to_ids: dict[str, list[str]] = {}
+        for r in rows:
+            sec = str(r.get("section") or "").strip()
+            cid = str(r.get("chunk_id") or "").strip()
+            if sec and cid:
+                section_to_ids.setdefault(sec, []).append(cid)
+        out: list[str] = []
+        for h in initial_hits:
+            sec = str((h.metadata or {}).get("section") or getattr(h, "section", None) or "").strip()
+            if not sec:
+                continue
+            prefix = sec + "."
+            # include direct children only (one more dotted segment)
+            children = []
+            for child_sec, ids in section_to_ids.items():
+                if not child_sec.startswith(prefix):
+                    continue
+                remainder = child_sec[len(prefix):]
+                if "." in remainder:
+                    continue
+                for cid in ids:
+                    if cid not in initial_set and cid not in provenance:
+                        children.append((child_sec, cid))
+            # stable order by section id
+            def _sec_key(x):
+                parts = []
+                for p in x[0].replace("(", ".").replace(")", "").split('.'):
+                    p=p.strip()
+                    if p.isdigit(): parts.append((0,int(p),""))
+                    else: parts.append((1,0,p))
+                return parts
+            for child_sec, cid in sorted(children, key=_sec_key):
+                if cid in initial_set or cid in provenance:
+                    continue
+                out.append(cid)
+                provenance[cid] = {"reason":"parent_child_manifest_fallback","source_chunk_id":h.chunk_id,"source_section":sec,"target_section":child_sec}
+                if len(out) >= max_extra:
+                    return out
+        return out
+
     def _expand_weaviate_hits(self, question: str, initial_hits: list, top_k: int) -> tuple[list, dict]:
         """Selective 1-hop expansion for Weaviate hierarchical chunks. Returns (expanded_hits, debug)."""
         if not bool(getattr(self.config, "enable_context_expansion", False)):
             return [], {"enabled": False, "reason": "not_enabled"}
         graph, adj = self._load_relationship_graph()
-        if not graph or not adj:
-            return [], {"enabled": True, "reason": "missing_relationship_graph"}
+        graph_missing = not graph or not adj
+        if graph_missing:
+            graph = graph or {"edges": []}
+            adj = adj or {}
         max_extra = int(getattr(self.config, "expansion_max_extra_chunks", 8) or 8)
         initial_ids = [h.chunk_id for h in initial_hits]
         initial_set = set(initial_ids)
@@ -490,13 +632,20 @@ class RAGService:
                     "reason": e.get("relationship_type"),
                     "source_chunk_id": h.chunk_id,
                 }
+        # Fallback: if graph missing or produced no parent-child additions, discover
+        # direct children by section prefix from corpus manifest (read-only local file).
+        has_parent_child = any((v or {}).get('reason') in {'parent_child','parent_child_manifest_fallback'} for v in provenance.values())
+        if (graph_missing or not has_parent_child):
+            for cid in self._manifest_child_lookup(initial_hits, initial_set, provenance, max_extra):
+                if cid not in initial_set and cid not in candidate_ids:
+                    candidate_ids.append(cid)
         seen=set(); deduped=[]
         for cid in candidate_ids:
             if cid in seen or cid in initial_set: continue
             seen.add(cid); deduped.append(cid)
         deduped=deduped[:max_extra]
         if not deduped:
-            return [], {"enabled": True, "reason": "no_expansion_candidates", "initial_ids": initial_ids}
+            return [], {"enabled": True, "reason": "no_expansion_candidates", "initial_ids": initial_ids, "graph_missing": graph_missing}
         fetched = self.weaviate_retriever.fetch_by_chunk_ids(deduped)
         for f in fetched:
             prov=provenance.get(f.chunk_id,{})
@@ -692,7 +841,12 @@ class RAGService:
                     seen_ids.add(stmt.chunk_id)
                     selected_ids.append(stmt.chunk_id)
 
-            selected_support = _selected_lexical_support(question, grounded.statements)
+            # Full text of selected evidence chunks only (prevents false abstention when
+            # extracted statement titles are shorter than the supporting chunk text).
+            selected_id_set = set(selected_ids)
+            selected_evidence_texts = [h.text for h in context_hits if h.chunk_id in selected_id_set and h.text]
+
+            selected_support = _selected_lexical_support(question, grounded.statements, evidence_texts=selected_evidence_texts)
             citations = [_citation_model(c) for c in grounded.citations]
             statements = [_statement_model(s) for s in grounded.statements]
             trace.add_detail(
@@ -721,6 +875,11 @@ class RAGService:
                         f"selected_lexical_support={selected_support:.4f}"
                         f"<threshold={self.config.gemini_sufficiency_threshold}"
                     )
+                else:
+                    gap_reason = _specific_fact_gap_reason(question, selected_evidence_texts)
+                    if gap_reason:
+                        guard_abstain = True
+                        guard_reason = gap_reason
 
             with self._langfuse.span(
                 lf_trace,
@@ -739,7 +898,7 @@ class RAGService:
             if guard_abstain and grounded.status == ANSWERED and grounded.statements:
                 components = _split_question_components(question)
                 if len(components) >= 2:
-                    comp_support = [(c, _component_support(c, grounded.statements)) for c in components]
+                    comp_support = [(c, _component_support(c, grounded.statements, evidence_texts=selected_evidence_texts)) for c in components]
                     supported = [(c, sc) for c, sc in comp_support if sc >= self.config.gemini_sufficiency_threshold]
                     unsupported = [c for c, sc in comp_support if sc < self.config.gemini_sufficiency_threshold]
                     if supported and unsupported:

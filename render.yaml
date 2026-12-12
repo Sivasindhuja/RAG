@@ -34,20 +34,34 @@ services:
       - key: RAG_GEMINI_MODEL
         value: gemini-flash-lite-latest
       - key: RAG_CORS_ORIGINS
-        value: "https://REPLACE_WITH_VERCEL_FRONTEND_ORIGIN"
+        value: "https://rag-alpha-seven.vercel.app"
+      - key: RAG_TRUST_PROXY_HEADERS
+        value: "false"
       - key: RAG_DEFINITION_INTENT_BOOST
         value: "false"
       - key: GEMINI_API_KEY
         sync: false
       - key: GOOGLE_API_KEY
         sync: false
-      - key: LANGFUSE_PUBLIC_KEY
-        sync: false
-      - key: LANGFUSE_SECRET_KEY
-        sync: false
-      - key: LANGFUSE_HOST
-        value: https://cloud.langfuse.com
-      - key: LANGFUSE_ENABLED
-        value: "false"
       - key: RAG_INGEST_TOKEN
         sync: false
+      # Production observability must use durable D1, not Render's ephemeral filesystem.
+      - key: OBSERVABILITY_STORE_BACKEND
+        value: cloudflare_d1
+      - key: CLOUDFLARE_D1_API_URL
+        sync: false
+      - key: CLOUDFLARE_D1_API_TOKEN
+        sync: false
+      - key: OBSERVABILITY_RETENTION_DAYS
+        value: "7"
+      # Configure a single admin identity and a precomputed PBKDF2 hash in Render.
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: ADMIN_COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_COOKIE_SAMESITE
+        value: "none"
+      - key: ADMIN_SESSION_TTL_SECONDS
+        value: "28800"

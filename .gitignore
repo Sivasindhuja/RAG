@@ -24,3 +24,10 @@ evaluation/results/*.log
 nul
 .DS_Store
 Thumbs.db
+
+# Local-only (do not commit)
+cloudflare/trace_worker/.wrangler/
+data/observability/
+data/backups/
+data/SatcomNgpClauseRefExpV1_corpus_manifest_107_backup.json
+RAG_project_observability_phase1.zip

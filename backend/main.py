@@ -30,7 +30,7 @@ from src.rag_app import AppConfig, RAGService
 from src.rag_app.auth import auth_manager
 from src.rag_app.chat_sessions import ChatSessionStore
 from src.rag_app.metrics import get_metrics_collector
-from src.rag_app.rate_limit import RateLimitRule, client_ip, rate_limiter
+from src.rag_app.rate_limit import RateLimitRule, client_ip, concurrency_limiter, rate_limiter
 from src.rag_app.schemas import AdminLoginRequest, FeedbackRequest, HealthResponse, QueryRequest, QueryResponse
 from src.rag_app.trace_store import get_trace_store
 
@@ -76,9 +76,81 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
     allow_credentials=_cors_allow_credentials,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Ingest-Token"],
 )
+
+
+class _BodySizeLimitASGIMiddleware:
+    """Enforce max request body bytes by counting actual received bytes.
+
+    Buffers only up to max_bytes+1 to allow 413 without unbounded memory use.
+    """
+
+    def __init__(self, app, max_bytes: int = 65536):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+        method = (scope.get("method") or "GET").upper()
+        if method in {"GET", "HEAD", "OPTIONS"}:
+            await self.app(scope, receive, send)
+            return
+
+        max_bytes = int(os.getenv("RAG_MAX_REQUEST_BYTES", str(self.max_bytes)))
+        received: list[dict] = []
+        total = 0
+        more = True
+        while more:
+            message = await receive()
+            if message.get("type") != "http.request":
+                received.append(message)
+                more = bool(message.get("more_body", False))
+                continue
+            body = message.get("body", b"") or b""
+            total += len(body)
+            more = bool(message.get("more_body", False))
+            if total > max_bytes:
+                # Drain remaining body messages so the connection stays usable.
+                while more:
+                    extra = await receive()
+                    if extra.get("type") != "http.request":
+                        break
+                    more = bool(extra.get("more_body", False))
+                resp = Response(content='{"detail":"Request too large."}', status_code=413, media_type="application/json")
+                await resp(scope, receive, send)
+                return
+            received.append({"type": "http.request", "body": body, "more_body": more})
+
+        idx = 0
+        async def replay_receive():
+            nonlocal idx
+            if idx < len(received):
+                msg = received[idx]
+                idx += 1
+                return msg
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
+app.add_middleware(_BodySizeLimitASGIMiddleware, max_bytes=int(os.getenv("RAG_MAX_REQUEST_BYTES", "65536")))
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    path = request.url.path
+    if path.startswith("/admin") or path in {"/metrics", "/metrics/public", "/health"}:
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
 
 _session_store = ChatSessionStore(
     ttl_seconds=int(os.getenv("CHAT_SESSION_TTL_SECONDS", "3600")),
@@ -118,6 +190,9 @@ def _rate_limit_query(request: Request) -> None:
     rate_limiter.check(f"query:{ip}", RateLimitRule(name="query_ip_minute", limit=limit, window_seconds=60))
     burst = int(os.getenv("QUERY_RATE_LIMIT_BURST", "10"))
     rate_limiter.check(f"query-burst:{ip}", RateLimitRule(name="query_ip_burst", limit=burst, window_seconds=10))
+    daily = int(os.getenv("QUERY_DAILY_LIMIT_PER_IP", "500"))
+    if daily > 0:
+        rate_limiter.check(f"query-day:{ip}", RateLimitRule(name="query_ip_daily", limit=daily, window_seconds=86400))
 
 
 def _validate_question(question: str) -> str:
@@ -164,10 +239,10 @@ def healthz() -> Dict[str, Any]:
 def health() -> HealthResponse:
     try:
         return get_service().health()
-    except Exception as exc:  # noqa: BLE001
+    except Exception:  # noqa: BLE001
         # On cold starts / Render Free, first request may trigger model load or
         # index recovery. Return a structured 503 rather than crashing.
-        raise HTTPException(status_code=503, detail=f"Health check failed: {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=503, detail="Health check failed.")
 
 
 @app.post("/ingest")
@@ -229,8 +304,8 @@ def ingest(x_ingest_token: Optional[str] = Header(default=None, alias="X-Ingest-
         }
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Ingestion failed: {type(exc).__name__}: {exc}")
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail="Ingestion failed.")
 
 
 @app.get("/metrics")
@@ -238,8 +313,8 @@ def metrics() -> Dict[str, Any]:
     """Public aggregate metrics snapshot (no recent request details)."""
     try:
         return _public_metrics_snapshot()
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Metrics unavailable: {type(exc).__name__}: {exc}")
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail="Metrics unavailable.")
 
 
 @app.get("/metrics/public")
@@ -249,6 +324,7 @@ def metrics_public() -> Dict[str, Any]:
 
 @app.post("/query", response_model=QueryResponse)
 def query(request: QueryRequest, raw_request: Request) -> QueryResponse:
+    max_concurrent = int(os.getenv("QUERY_MAX_CONCURRENT_GENERATIONS", "8"))
     try:
         _rate_limit_query(raw_request)
         question = _validate_question(request.question)
@@ -257,13 +333,17 @@ def query(request: QueryRequest, raw_request: Request) -> QueryResponse:
         max_turns = int(os.getenv("CHAT_SESSION_MAX_TURNS", "20"))
         if len(session.turns) >= max_turns:
             raise HTTPException(status_code=429, detail="Session turn limit reached. Start a new session.")
-        service = get_service()
-        response = service.query(
-            question=question,
-            mode=request.mode,
-            top_k=request.top_k,
-            retrieval_mode=getattr(request, "retrieval_mode", None),
-        )
+        concurrency_limiter.try_acquire(max_concurrent, "query")
+        try:
+            service = get_service()
+            response = service.query(
+                question=question,
+                mode=request.mode,
+                top_k=request.top_k,
+                retrieval_mode=getattr(request, "retrieval_mode", None),
+            )
+        finally:
+            concurrency_limiter.release(max_concurrent)
         # Session-only memory (not evidence). Do not use for retrieval.
         _session_store.append_turn(session.session_id, "user", question, request_id=response.request_id)
         _session_store.append_turn(session.session_id, "assistant", response.answer, request_id=response.request_id)
@@ -271,8 +351,8 @@ def query(request: QueryRequest, raw_request: Request) -> QueryResponse:
         return response
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Query failed: {type(exc).__name__}: {exc}")
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail="Query failed.")
 
 
 @app.post("/query/stream")
@@ -289,6 +369,22 @@ def query_stream(request: QueryRequest, raw_request: Request):
 
     def _gen():
         import queue, threading
+        max_concurrent = int(os.getenv("QUERY_MAX_CONCURRENT_GENERATIONS", "8"))
+        acquired = False
+        worker_started = False
+        worker_done = threading.Event()
+        release_lock = threading.Lock()
+        released = False
+
+        def _release_once() -> None:
+            nonlocal released
+            if not acquired:
+                return
+            with release_lock:
+                if released:
+                    return
+                released = True
+            concurrency_limiter.release(max_concurrent)
         try:
             _rate_limit_query(raw_request)
             question = _validate_question(request.question)
@@ -297,6 +393,8 @@ def query_stream(request: QueryRequest, raw_request: Request):
             if len(session.turns) >= max_turns:
                 yield _event("error", {"detail": "Session turn limit reached. Start a new session."})
                 return
+            concurrency_limiter.try_acquire(max_concurrent, "query")
+            acquired = True
             yield _event("status", {"stage": "started"})
             yield _event("status", {"stage": "retrieving"})
             service = get_service()
@@ -320,9 +418,16 @@ def query_stream(request: QueryRequest, raw_request: Request):
                     holder["error"] = exc
                 finally:
                     q.put(None)
+                    worker_done.set()
+                    _release_once()
 
             t = threading.Thread(target=run, daemon=True)
-            t.start()
+            worker_started = True
+            try:
+                t.start()
+            except Exception:
+                worker_started = False
+                raise
             saw_delta = False
             while True:
                 item = q.get()
@@ -337,7 +442,7 @@ def query_stream(request: QueryRequest, raw_request: Request):
                 if isinstance(exc, HTTPException):
                     yield _event("error", {"detail": exc.detail, "status_code": exc.status_code})
                 else:
-                    yield _event("error", {"detail": f"Query failed: {type(exc).__name__}: {exc}"})
+                    yield _event("error", {"detail": "Query failed."})
                 return
             response = holder["response"]
             _session_store.append_turn(session.session_id, "user", question, request_id=response.request_id)
@@ -350,8 +455,13 @@ def query_stream(request: QueryRequest, raw_request: Request):
             yield _event("final", response.model_dump())
         except HTTPException as exc:
             yield _event("error", {"detail": exc.detail, "status_code": exc.status_code})
-        except Exception as exc:  # noqa: BLE001
-            yield _event("error", {"detail": f"Query failed: {type(exc).__name__}: {exc}"})
+        except Exception:  # noqa: BLE001
+            yield _event("error", {"detail": "Query failed."})
+        finally:
+            # If worker started, worker owns release (including disconnect cases)
+            # so accounting remains accurate until background work completes.
+            if not worker_started:
+                _release_once()
 
     return StreamingResponse(_gen(), media_type="text/event-stream")
 
@@ -374,8 +484,8 @@ def feedback(payload: FeedbackRequest, request: Request) -> Dict[str, Any]:
     item["client_ip_hash"] = secrets.token_hex(8)  # non-reversible placeholder; avoid storing raw IP
     try:
         store.save_feedback(item)
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Failed to store feedback: {type(exc).__name__}")
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail="Failed to store feedback.")
     return {"status": "ok"}
 
 
@@ -402,6 +512,13 @@ def admin_me(request: Request) -> Dict[str, Any]:
 @app.get("/admin/metrics")
 def admin_metrics(request: Request) -> Dict[str, Any]:
     auth_manager.require_admin(request)
+    store = _safe_trace_store()
+    if store is not None and hasattr(store, "metrics"):
+        try:
+            return store.metrics()
+        except Exception:  # noqa: BLE001
+            # Do not expose internal exception details.
+            raise HTTPException(status_code=503, detail="Persistent metrics unavailable.")
     return get_metrics_collector().snapshot()
 
 
@@ -475,28 +592,15 @@ def _read_json_if_exists(path: Path):
 
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard() -> str:
-    root = Path(__file__).resolve().parents[1]
+    # Public aggregate dashboard only. Do not expose internal evaluation artifacts,
+    # experiment dumps, file paths, or trace/question-level details.
     live = _public_metrics_snapshot()
-    ci = _read_json_if_exists(root / "evaluation" / "results" / "ci" / "report.json") or _read_json_if_exists(root / "evaluation" / "results" / "ci_baseline" / "report.json")
-    chunking = _read_json_if_exists(root / "experiments" / "results" / "chunking_experiment" / "results.json")
-    m4 = _read_json_if_exists(root / "experiments" / "results" / "m4_baseline" / "summary.json")
 
     def esc(s: Any) -> str:
         import html
 
         return html.escape(json.dumps(s, indent=2, ensure_ascii=False) if not isinstance(s, str) else s)
 
-    sections = []
-    sections.append(f"<h2>Live operational metrics (in-process)</h2><p>Source: <code>/metrics</code> runtime collector. Resets on restart; per-instance.</p><pre>{esc(live)}</pre>")
-    if ci:
-        sections.append(f"<h2>Offline CI evaluation (fixed 15-question suite)</h2><p>Source: <code>evaluation/results/ci*/report.json</code>. Distinguish from live metrics.</p><pre>{esc(ci.get('comparison') or ci)}</pre>")
-    else:
-        sections.append("<h2>Offline CI evaluation</h2><p>No CI report artifact found yet.</p>")
-    if chunking:
-        sections.append(f"<h2>Chunking experiment (offline)</h2><pre>{esc({k: chunking.get(k) for k in ['selected_config','selection_rationale','results'] if k in chunking})}</pre>")
-    if m4:
-        sections.append(f"<h2>M4 baseline (offline, historical preserved set)</h2><pre>{esc(m4)}</pre>")
-    # highlight key live metrics for quick verification
     rates = live.get('rates') or {}
     lat = (live.get('latency_ms') or {}).get('total') or {}
     tok = (live.get('token_consumption') or {}).get('total_tokens') or {}
@@ -513,13 +617,16 @@ def dashboard() -> str:
         "cost_per_request_mean_usd": cost.get('mean'),
         "cost_per_request_p95_usd": cost.get('p95'),
     }
-    sections.insert(0, f"<h2>Key live metrics (quick view)</h2><p><strong>Null/unavailable</strong> means not measured/reported (e.g. no Gemini usage, no pricing). <strong>0</strong> means measured zero. Values are from actual in-process requests.</p><pre>{esc(key)}</pre>")
+    sections = [
+        f"<h2>Key live metrics (quick view)</h2><p><strong>Null/unavailable</strong> means not measured/reported (e.g. no Gemini usage, no pricing). <strong>0</strong> means measured zero. Values are from actual in-process requests.</p><pre>{esc(key)}</pre>",
+        f"<h2>Live operational metrics (aggregate)</h2><p>Public aggregate runtime metrics only. Resets on restart; per-instance. No prompts, responses, traces, or internal evaluation artifacts are shown.</p><pre>{esc(live)}</pre>",
+    ]
     body = "\n".join(sections)
     return f"""<!doctype html>
 <html><head><meta charset='utf-8'><title>SATCOM NGP RAG Dashboard</title>
 <style>body{{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:24px;max-width:1200px}}pre{{background:#f6f8fa;padding:12px;overflow:auto;border:1px solid #ddd;border-radius:6px}}code{{background:#f6f8fa;padding:2px 4px;border-radius:4px}}h1,h2{{margin-top:1.2em}}</style>
 </head><body>
 <h1>SATCOM NGP RAG — Metrics Dashboard</h1>
-<p>Shows live operational metrics and offline evaluation artifacts. Unavailable metrics are shown as <code>null</code> (not zero). No fabricated values.</p>
+<p>Public aggregate operational metrics only. Unavailable metrics are shown as <code>null</code> (not zero). No fabricated values.</p>
 {body}
 </body></html>"""

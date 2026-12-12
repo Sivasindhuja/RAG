@@ -7,6 +7,11 @@
 ## Status legend
 PASS / FAIL / PARTIAL / NOT VERIFIED / EXTERNALLY BLOCKED. Release disposition: RELEASE-BLOCKING / OWNER-DECISION REQUIRED / EXTERNALLY BLOCKED / ACCEPTED LIMITATION (explicit owner approval only) / NON-BLOCKING.
 
+## 2026-12-08 observability reconciliation (local, no deploy)
+- Observability code reconciled in-place (ZIP reference + defect fixes). Local tests PASS (worker mocked 8/8, pytest slice 30 passed, streaming 3 passed, full deterministic 455 passed/1 deselected).
+- R4 remains **NOT VERIFIED / PARTIAL** for production: real D1/Worker/cron/token-cost capture not verified; no deploy/session invalidation.
+- See `docs/OBSERVABILITY_RECONCILIATION_AUDIT.md`, `docs/OBSERVABILITY_RECONCILIATION_REPORT.md`.
+
 ## R1–R9 scorecard
 
 | ID | Category | Status | Release disposition | Evidence (primary) | Notes |
@@ -63,3 +68,12 @@ PASS / FAIL / PARTIAL / NOT VERIFIED / EXTERNALLY BLOCKED. Release disposition: 
 
 ## Final recommendation
 **B. NOT READY — RELEASE-BLOCKING DEFECTS REMAIN.** Q10/Q12 are unresolved confirmed defects. Deployment/production verification is also incomplete. Do not authorize deployment.
+## Addendum — Phase 12 security hardening (2026-12-08, local)
+
+- R5 Security status update (local code/tests): **PARTIAL / IMPROVED LOCALLY; PROD NOT VERIFIED**.
+  - Fixed/implemented locally: CSRF origin/referrer required for cookie-authenticated unsafe requests (incl. logout), secure cookie production default guard, XFF trusted only with `RAG_TRUST_PROXY_HEADERS=true`, login limiter pruning/reset, query daily + concurrent generation limits, request-size guard, tightened CORS/headers, generic API errors, expanded redaction, minimal prompt-injection/secret-extraction guardrails.
+  - Evidence: `tests/test_security_hardening.py` (11 passed), `tests/test_api_security.py` (pass), `tests/test_security_observability.py` (pass), `tests/test_observability_langfuse.py` (pass), full deterministic suite `466 passed, 1 deselected, 54 warnings`.
+  - Still NOT VERIFIED / pending: production cookie/CSRF/CORS/rate-limit behavior, D1/Worker runtime, distributed abuse resistance, prompt-injection resistance beyond mocked/local checks.
+  - **Manual action PENDING (NOT DONE):** invalidate/revoke existing admin sessions and rotate admin credentials after review.
+
+Post-verification remediation (2026-12-08): confirmed vulns remediated in code (actual body-byte limit, exact CSRF origin compare, env-style secret redaction, generic admin-metrics error, streaming disconnect concurrency accounting). Evidence: 22/22 security-hardening tests, 39 passed focused slice, 477 passed / 1 deselected / 54 warnings full deterministic (`not real_index`). Remaining: no prod runtime verification; no safe cancellation of in-flight background generation (slot held until completion); admin-session invalidation/rotation still PENDING (not done).

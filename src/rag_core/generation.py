@@ -274,6 +274,65 @@ def parse_generated_claims(
     return claims, errors
 
 
+def _clause_parent(section: str) -> str | None:
+    m = re.match(r"^(\d+\.\d+)\.[A-Za-z0-9]+", (section or "").strip())
+    return m.group(1) if m else None
+
+
+def _coverage_missing_source_ids(result: "GeneratedAnswer", statements: Sequence[AnswerStatement]) -> List[int]:
+    """Deterministic structural coverage check.
+
+    Flags likely omissions when:
+    - a cited statement's chunk has other selected statements that were not cited (same-chunk completeness), or
+    - all selected statements share one clause parent and at least half were cited but siblings were omitted.
+    This is structural (IDs/chunk/section grouping), not semantic keyword matching.
+    """
+    if not result.claims or not statements:
+        return []
+    cited: set[int] = set()
+    for c in result.claims:
+        for sid in c.source_ids:
+            if 1 <= sid <= len(statements):
+                cited.add(sid)
+    if not cited:
+        return []
+
+    missing: set[int] = set()
+
+    # Same-chunk rule: if any statement from a chunk is cited, other selected statements from that chunk are required.
+    by_chunk: Dict[str, List[int]] = {}
+    for i, st in enumerate(statements, 1):
+        by_chunk.setdefault(st.chunk_id, []).append(i)
+    for chunk_id, ids in by_chunk.items():
+        if any(i in cited for i in ids):
+            for i in ids:
+                if i not in cited:
+                    missing.add(i)
+
+    # Sibling rule: when all selected statements share one parent section and >= half are cited,
+    # require remaining siblings in that same parent group.
+    parents = []
+    for st in statements:
+        # infer section from chunk_id tail or text prefix
+        sec = None
+        m = re.search(r"::(\d+\.\d+\.\d+(?:\.[A-Za-z0-9]+)?)::", st.chunk_id)
+        if m:
+            sec = m.group(1)
+        else:
+            m2 = re.match(r"^(\d+\.\d+\.\d+)", st.text.strip())
+            if m2:
+                sec = m2.group(1)
+        parents.append(_clause_parent(sec) if sec else None)
+    non_null = [p for p in parents if p]
+    if non_null and len(non_null) == len(parents) and len(set(non_null)) == 1:
+        if len(cited) >= (len(statements) / 2.0):
+            for i in range(1, len(statements) + 1):
+                if i not in cited:
+                    missing.add(i)
+
+    return sorted(missing)
+
+
 def _claim_markers(claim: GeneratedClaim, statements: Sequence[AnswerStatement]) -> Tuple[str, ...]:
     markers: List[str] = []
     for source_id in claim.source_ids:
@@ -533,7 +592,7 @@ class GeminiGenerator:
                 metadata["prompt_token_count"] = getattr(usage, "prompt_token_count", None)
                 metadata["candidates_token_count"] = getattr(usage, "candidates_token_count", None)
                 metadata["total_token_count"] = getattr(usage, "total_token_count", None)
-            return assemble_generated_answer(
+            result = assemble_generated_answer(
                 question,
                 statements,
                 citations,
@@ -542,6 +601,53 @@ class GeminiGenerator:
                 latency_ms=latency_ms,
                 metadata=metadata,
             )
+
+            # Bounded completeness correction: at most one retry when structural coverage misses
+            # evidence items that are part of an already-cited chunk/sibling group.
+            missing_ids = _coverage_missing_source_ids(result, statements) if result.status == ANSWERED else []
+            if missing_ids:
+                missing_lines = "\n".join(f"[{i}] {statements[i-1].text}" for i in missing_ids)
+                correction = (
+                    prompt
+                    + "\n\nCompleteness correction (one attempt): your previous answer omitted relevant evidence items. "
+                    + "Include all relevant facts from these missing evidence IDs while keeping existing supported claims and citations valid. "
+                    + "Do not add facts not in evidence.\nMissing evidence:\n" + missing_lines
+                )
+                started2 = time.perf_counter()
+                response2 = model.generate_content(correction)
+                raw2 = (getattr(response2, "text", None) or "").strip()
+                latency_ms2 = (time.perf_counter() - started2) * 1000.0
+                metadata2 = dict(metadata)
+                metadata2["completeness_retry"] = True
+                metadata2["missing_source_ids_before_retry"] = missing_ids
+                metadata2["retry_latency_ms"] = round(latency_ms2, 2)
+                usage2 = getattr(response2, "usage_metadata", None)
+                if usage2 is not None:
+                    metadata2["retry_prompt_token_count"] = getattr(usage2, "prompt_token_count", None)
+                    metadata2["retry_candidates_token_count"] = getattr(usage2, "candidates_token_count", None)
+                    metadata2["retry_total_token_count"] = getattr(usage2, "total_token_count", None)
+                retry_result = assemble_generated_answer(
+                    question,
+                    statements,
+                    citations,
+                    raw2,
+                    model=self.model,
+                    latency_ms=latency_ms + latency_ms2,
+                    metadata=metadata2,
+                )
+                if retry_result.status == ANSWERED:
+                    retry_missing = _coverage_missing_source_ids(retry_result, statements)
+                    metadata2["missing_source_ids_after_retry"] = retry_missing
+                    # Accept retry if it improved coverage (or equal but valid)
+                    if len(retry_missing) <= len(missing_ids):
+                        retry_result.metadata = metadata2
+                        return retry_result
+                # If retry failed or got worse, keep original but record
+                result.metadata = {**(result.metadata or {}), "completeness_retry": True, "retry_accepted": False, "missing_source_ids_before_retry": missing_ids}
+                return result
+
+            result.metadata = {**(result.metadata or {}), "completeness_retry": False, "missing_source_ids": []}
+            return result
         except Exception as exc:  # noqa: BLE001 - recorded as an experiment failure
             return GeneratedAnswer(
                 status=GENERATION_ERROR,

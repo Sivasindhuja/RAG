@@ -35,6 +35,8 @@ from src.rag_app.config import AppConfig
 from src.rag_core import FixedCharacterChunker, StructureAwareChunker, audit_source_coverage, extract_source_document
 from src.rag_core.index import chunk_to_metadata
 from src.rag_core.relationships import build_relationship_graph, save_relationship_graph
+from src.rag_core.chunker import Chunk
+import json
 
 
 def _require_env(name: str) -> str:
@@ -48,6 +50,68 @@ def deterministic_uuid(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"satcom-ngp-weaviate:{chunk_id}"))
 
 
+
+def load_chunks_from_manifest(manifest_path: str) -> tuple[list[Chunk], dict[str, Any]]:
+    data = json.loads(Path(manifest_path).read_text(encoding='utf-8'))
+    chunks = []
+    for item in data.get('chunks', []):
+        meta = item.get('metadata') or {}
+        section = item.get('section')
+        hierarchy = tuple(section.split('.')) if section else None
+        c = Chunk(
+            chunk_id=item['chunk_id'],
+            source=item.get('source',''),
+            article=item.get('article'),
+            section=section,
+            section_hierarchy=hierarchy,
+            heading=item.get('heading'),
+            start_page=item.get('start_page',1),
+            end_page=item.get('end_page',1),
+            start_offset=item.get('start_offset',0),
+            end_offset=item.get('end_offset',0),
+            text=item.get('text',''),
+            chunking_strategy=data.get('chunking_strategy') or item.get('chunk_strategy') or 'hierarchical_clause_reference_v1',
+            chunk_sequence=item.get('chunk_sequence',0),
+            part=item.get('part',0),
+            start_page_char=item.get('start_page_char',0),
+            end_page_char=item.get('end_page_char',0),
+            article_id=meta.get('article_id') or item.get('article_id'),
+            article_title=meta.get('article_title') or item.get('article_title'),
+            section_id=meta.get('section_id'),
+            section_title=meta.get('section_title'),
+            subsection_id=meta.get('subsection_id'),
+            subsection_title=meta.get('subsection_title'),
+            clause_id=meta.get('clause_id'),
+            parent_clause_id=meta.get('parent_clause_id'),
+            paragraph_index=meta.get('paragraph_index'),
+            subclause_id=meta.get('subclause_id'),
+            chunk_type=meta.get('chunk_type') or 'clause',
+            continuation_index=meta.get('continuation_index',0),
+        )
+        # attach extra attrs used by metadata builder
+        for k in ['previous_chunk_id','next_chunk_id','parent_id','heading_ancestry','text_hash','chunking_version','embedding_text','continuation_count','source_page_start','source_page_end','start_char','end_char','references']:
+            v = item.get(k)
+            if v is None and k in meta:
+                v = meta.get(k)
+            if v is not None:
+                setattr(c, k, v)
+        if getattr(c, 'embedding_text', None) is None:
+            setattr(c, 'embedding_text', item.get('text',''))
+        if getattr(c, 'text_hash', None) is None:
+            setattr(c, 'text_hash', item.get('text_hash'))
+        if getattr(c, 'chunking_version', None) is None:
+            setattr(c, 'chunking_version', data.get('chunking_strategy'))
+        chunks.append(c)
+    audit = {
+        'ok': True,
+        'issues': [],
+        'source': 'manifest',
+        'manifest_path': str(manifest_path),
+        'manifest_chunk_count': data.get('chunk_count'),
+        'manifest_embedding_model': data.get('embedding_model'),
+    }
+    return chunks, audit
+
 def build_chunks(config: AppConfig):
     doc = extract_source_document(config.pdf_path)
     strategy = (config.chunk_strategy or "fixed_character").lower()
@@ -55,11 +119,17 @@ def build_chunks(config: AppConfig):
         chunker = StructureAwareChunker(max_chars=config.chunk_size)
         chunks = chunker.chunk(doc)
         # structure-aware chunks are exact slices; no overlap
-        audit = audit_source_coverage(doc, chunks, max_chars=config.chunk_size, allow_overlap=False)
+        audit = audit_source_coverage(
+            doc, chunks, max_chars=config.chunk_size, allow_overlap=False,
+            embedding_model_name=config.weaviate_embedding_model,
+        )
     else:
         chunker = FixedCharacterChunker(chunk_size=config.chunk_size, overlap=config.chunk_overlap)
         chunks = chunker.chunk(doc)
-        audit = audit_source_coverage(doc, chunks, max_chars=config.chunk_size, allow_overlap=True)
+        audit = audit_source_coverage(
+            doc, chunks, max_chars=config.chunk_size, allow_overlap=True,
+            embedding_model_name=config.weaviate_embedding_model,
+        )
     if not audit.get("ok"):
         raise SystemExit(f"Ingestion audit failed; refusing to ingest: {audit.get('issues')}")
     return doc, chunks, audit
@@ -281,6 +351,8 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--limit", type=int, default=0, help="Ingest only first N chunks (debug only; not for canonical eval)")
     ap.add_argument("--relationships-out", default="", help="Optional path to save relationship graph JSON")
+    ap.add_argument("--manifest-in", default="", help="Load chunks from an existing manifest JSON instead of regenerating from PDF")
+    ap.add_argument("--relationships-in", default="", help="Use an existing relationships JSON file (requires --manifest-in)")
     args = ap.parse_args()
 
     config = AppConfig.from_env()
@@ -295,7 +367,15 @@ def main() -> None:
     if args.limit and args.limit > 0:
         print("WARNING: --limit is debug-only and invalidates canonical 15-question comparison.")
 
-    doc, chunks, audit = build_chunks(config)
+    if args.manifest_in:
+        chunks, audit = load_chunks_from_manifest(args.manifest_in)
+        doc = None
+        print(f"MANIFEST INPUT: {args.manifest_in}")
+        print(f"MANIFEST CHUNKS: {len(chunks)}")
+        if args.relationships_in:
+            print(f"RELATIONSHIPS INPUT: {args.relationships_in}")
+    else:
+        doc, chunks, audit = build_chunks(config)
     if args.limit and args.limit > 0:
         chunks = chunks[: args.limit]
         print(f"DEBUG LIMIT: ingesting only {len(chunks)} chunks")
@@ -314,8 +394,17 @@ def main() -> None:
         # best-effort count
         count = _get_collection_count(collection)
         rel_path = args.relationships_out.strip() or str(ROOT / "data" / f"{collection_name}_relationships.json")
-        graph = build_relationship_graph(chunks)
-        save_relationship_graph(graph, rel_path)
+        if args.relationships_in:
+            import shutil
+            src = Path(args.relationships_in)
+            dst = Path(rel_path)
+            if src.resolve() != dst.resolve():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+            graph = json.loads(Path(rel_path).read_text(encoding='utf-8'))
+        else:
+            graph = build_relationship_graph(chunks)
+            save_relationship_graph(graph, rel_path)
         print({
             "status": "ok" if stats.get("failed_objects", 0) == 0 else "partial_failure",
             "chunks_selected": len(chunks),

@@ -38,7 +38,7 @@ Local Chroma persistence (`chroma_db_production`) and local model loading cannot
 
 ## Smoke tests (local/public)
 - `GET /` service info
-- `GET /health` lightweight config/gemini/langfuse status; does **not** trigger SentenceTransformer load, Chroma init, index recovery, or embedding generation. `index_status` is `unknown`/`available`/`unavailable`; `index_available` is true only when index already initialized and available, false otherwise; `index_initialized` reports whether deep index state was already initialized in-process.
+- `GET /health` lightweight config/gemini/observability status; does **not** trigger SentenceTransformer load, Chroma init, index recovery, or embedding generation. `index_status` is `unknown`/`available`/`unavailable`; `index_available` is true only when index already initialized and available, false otherwise; `index_initialized` reports whether deep index state was already initialized in-process.
 - `GET /metrics` live operational metrics
 - `GET /dashboard` project dashboard (live + offline artifacts)
 - `POST /query` extractive grounded answer with citations/abstention
@@ -88,7 +88,9 @@ Local Chroma persistence (`chroma_db_production`) and local model loading cannot
 | `RAG_GEMINI_MODEL` | optional | `gemini-flash-lite-latest` |
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | optional secret | Required only for Gemini generation path |
 | `RAG_CORS_ORIGINS` | yes before frontend integration | Actual Vercel frontend origin, e.g. `https://<app>.vercel.app` (no wildcard/placeholder in production) |
-| `LANGFUSE_*`, `LANGFUSE_ENABLED` | optional | Observability; keep disabled if not needed |
+| `OBSERVABILITY_STORE_BACKEND` | yes for prod | `cloudflare_d1` for Render+Cloudflare D1 production; `sqlite` local default |
+| `CLOUDFLARE_D1_API_URL` / `CLOUDFLARE_D1_API_TOKEN` | yes when cloudflare_d1 | Worker API URL + bearer token (secrets; never commit) |
+| `OBSERVABILITY_RETENTION_DAYS` | optional | `7` (trace retention; Worker cleanup cron configured in `cloudflare/trace_worker/wrangler.toml`) |
 | `RAG_INGEST_TOKEN` | optional secret | Keep unset/disabled; `/ingest` is Chroma-oriented and fail-closed by default |
 | `RAG_DEFINITION_INTENT_BOOST` | optional | `false` (default) |
 
@@ -398,3 +400,18 @@ Local Chroma persistence (`chroma_db_production`) and local model loading cannot
 
 ### Blockers unchanged
 - Owner approval for exact file-by-file staging; Vercel origin for `RAG_CORS_ORIGINS`; Render/Vercel secrets/access; keep `RAG_INGEST_TOKEN` unset; Render Free 512MB and Weaviate gRPC reliability unverified until deploy smoke/memory evidence.
+
+## Security hardening (2026-12-08, local code changes; not deployed)
+
+See `docs/SECURITY_AUDIT_2026.md` and `docs/SECURITY_HARDENING_REPORT.md`.
+
+Required production settings/checks:
+- Set `ADMIN_COOKIE_SECURE=true` and configure `ADMIN_COOKIE_SAMESITE` for the real frontend/backend topology. Confirmed production frontend is `https://rag-alpha-seven.vercel.app` (Vercel) with backend on Render (cross-site): use `ADMIN_COOKIE_SAMESITE=none` + `ADMIN_COOKIE_SECURE=true`.
+- Set `RAG_CORS_ORIGINS` to exact frontend origin(s) only. Confirmed production frontend origin: `https://rag-alpha-seven.vercel.app` (do not add temporary Vercel preview URLs as production origins).
+- Keep `RAG_TRUST_PROXY_HEADERS=false` until trusted-proxy header handling is demonstrably safe for Render (current implementation trusts leftmost XFF when enabled; Render XFF semantics not verified). This is an outstanding deployment limitation (rate-limit IP may collapse to proxy IP).
+- Configure abuse limits: `QUERY_RATE_LIMIT_PER_MINUTE`, `QUERY_RATE_LIMIT_BURST`, `QUERY_DAILY_LIMIT_PER_IP`, `QUERY_MAX_CONCURRENT_GENERATIONS`, `QUERY_MAX_CHARS`, `RAG_MAX_REQUEST_BYTES`.
+- Keep admin credentials in env (`ADMIN_PASSWORD_HASH` preferred). Do not commit secrets.
+- **Pending manual action (NOT DONE):** invalidate/revoke existing admin sessions and rotate admin credentials after review. Existing sessions were intentionally not invalidated by this hardening pass.
+- Verify post-deploy: admin login/logout/cookie flags, CSRF rejection on cross-origin unsafe requests, rate limits (query+stream+login), and that errors/traces contain no secrets.
+
+Post-verification remediation (2026-12-08, local): actual body-byte limit enforced (ASGI, counts real bytes incl. chunked/missing/misleading Content-Length), CSRF referer/origin exact URL-origin comparison, env-style secret redaction broadened, admin-metrics errors generic, streaming concurrency slot held until background work completes on disconnect. Full deterministic tests: 477 passed, 1 deselected, 54 warnings. **Pending manual action still NOT DONE:** invalidate/revoke existing admin sessions and rotate admin credentials.
