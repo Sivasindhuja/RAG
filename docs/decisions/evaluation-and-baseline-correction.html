@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation Correction — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a class="active" href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Evaluation correction</div>
+        <div class="links"><span class="small">Decision record 6</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 2</p>
+          <h1>Correct the evaluation before trusting the baseline</h1>
+          <p class="lead">The first EXP-001 numbers looked bad. Instead of tuning retrieval immediately, we checked the evaluation ground truth. That was the right move: several expected answers/evidence spans were incomplete or misaligned.</p>
+        </section>
+
+        <div class="decision" id="d6">
+          <h3>Decision 6 — Treat evaluation as a possible failure point <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> EXP-001 initially reported Recall@5 0.3333 / Precision@5 0.0667 / MRR@5 0.3000. But poor metrics can mean two different things: the retriever missed evidence, or the evaluation was wrong.</p>
+          <p><strong>Decision.</strong> Review and correct the ground truth before changing retrieval. Keep the retrieval configuration fixed so any metric change could be attributed to the evaluation correction.</p>
+          <div class="callout warn">
+            <p><strong>Rule:</strong> if the expected evidence is wrong, the metric is wrong. Do not “fix retrieval” against a broken target.</p>
+          </div>
+        </div>
+
+        <h2>What was corrected</h2>
+
+        <div class="decision" id="d6-q13">
+          <h3>Q13 — Make evidence spans heading-anchored</h3>
+          <p><strong>Question area.</strong> Domestic communication services classification under Article 4.3 (Broadcasting 4.3.1, Public Switched Telephone Network 4.3.2, Value Added Services 4.3.3, Land Mobile Satellite Services 4.3.4).</p>
+          <p><strong>Problem.</strong> Some evidence spans started at the paragraph text but excluded the clause heading. The heading identifies what the paragraph is about, so it is part of the useful evidence.</p>
+          <p><strong>Correction.</strong> Evidence spans were made heading-anchored (the span starts at the relevant heading and includes its associated content). Exactly four evidence units were kept for Q13 — one per category. The heading and paragraph were not counted as separate units because they form one logical unit.</p>
+        </div>
+
+        <div class="decision" id="d6-q09">
+          <h3>Q09 — Fix the expected answer for SCC location</h3>
+          <p><strong>Question area.</strong> Permitted location of the Satellite Control Centre (SCC), Article 3.6.4.</p>
+          <p><strong>Problem.</strong> The expected answer did not capture both allowed possibilities.</p>
+          <p><strong>Correction.</strong> The expected answer was corrected to include both options:</p>
+          <ul>
+            <li>within the territory of India; or</li>
+            <li>at another location authorised by CAISS based on technical requirements.</li>
+          </ul>
+          <p><strong>Why it matters.</strong> A system that retrieved the right clause but mentioned only one allowed location would be unfairly judged as incomplete or wrong if the ground truth itself was incomplete.</p>
+        </div>
+
+        <div class="decision" id="d6-q10">
+          <h3>Q10 — Fix the expected answer for the multi-applicant procedure</h3>
+          <p><strong>Question area.</strong> Multiple applicants seeking the same orbit-spectrum resource, Article 3.6.8.</p>
+          <p><strong>Problem.</strong> The expected answer did not capture the full procedure.</p>
+          <p><strong>Correction.</strong> The expected answer was expanded to include the full sequence:</p>
+          <ol>
+            <li>First-come, first-served when other conditions are fulfilled.</li>
+            <li>If there is a conflict, government-owned systems get priority.</li>
+            <li>Non-governmental applicants and the Administration discuss the conflict.</li>
+            <li>If unresolved, a common API is filed.</li>
+            <li>Decision is made at the AP S4 filing stage or later, depending on progress.</li>
+          </ol>
+          <p><strong>Why it matters.</strong> A procedure question is not fully answered by one step. The evaluation needed to represent the complete policy path.</p>
+        </div>
+
+        <h2>How the correction was verified</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Check</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Exact character-offset verification</td><td><code>page_text[start:end] == exact_supporting_excerpt</code> passed for all evidence units</td></tr>
+              <tr><td>Questions checked</td><td>15</td></tr>
+              <tr><td>Evidence units checked</td><td>20</td></tr>
+              <tr><td>Semantic review</td><td>Question-to-clause mapping, excerpt support, heading inclusion, multi-part completeness, and no unsupported information introduced</td></tr>
+              <tr><td>Retrieval config during correction</td><td>Unchanged (same fixed-char 1000/200, MiniLM, dense top-5, Chroma)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Exact offset matching proves the excerpt exists at the recorded location in the extracted page text. Semantic review is still needed to prove the excerpt supports the intended answer. Both checks were used.</p>
+
+        <h2>Corrected baseline result (EXP-001 v3)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>First run (not accepted)</th><th>Corrected v3 (accepted baseline)</th></tr></thead>
+            <tbody>
+              <tr><td>Recall@5</td><td>0.3333</td><td>0.8889</td></tr>
+              <tr><td>Precision@5</td><td>0.0667</td><td>0.2533</td></tr>
+              <tr><td>MRR@5</td><td>0.3000</td><td>0.7944</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout good">
+          <p><strong>Important interpretation.</strong> The retrieval system did not suddenly become much better. The evaluation was corrected. The corrected v3 became the trustworthy baseline; the first run was not accepted as a valid measurement.</p>
+        </div>
+
+        <h3>Reproducibility controls</h3>
+        <ul>
+          <li>Two consecutive v3 runs produced byte-identical output hashes for chunks, dataset, ground truth, verification report, and retrieval results.</li>
+          <li>Regression tests were added for Q09, Q10, Q13, and all-units-validate behavior.</li>
+          <li>Test result recorded in the project history: <strong>22 passed</strong> (18 existing + 4 new).</li>
+          <li>Original first-run and earlier results were retained under experiment result folders rather than overwritten.</li>
+        </ul>
+
+        <h2>Decision takeaway</h2>
+        <p>This step established the project's measurement discipline:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Problem type</th><th>Meaning</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Measurement problem</td><td>Ground truth / expected evidence is wrong or incomplete</td><td>Fix and verify the evaluation first</td></tr>
+              <tr><td>Retrieval problem</td><td>Evaluation is correct but retriever misses evidence</td><td>Investigate chunking, embeddings, ranking, retrieval</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="evidence"><strong>Evidence:</strong> commit <code>14f4c03</code> <em>“EXP-001: finalise ground truth, verification and corrected fixed-character baseline run (v3)”</em>; <code>experiments/exp001_ground_truth.json</code>, <code>experiments/results/exp001_v3/*</code>, <code>tests/test_exp001.py</code>, <code>docs/PRODUCTION_SLICE.md</code> (reproduced accepted baseline metrics).</div>
+
+        <div class="pager">
+          <a href="corpus-and-baseline.html"><span class="label">Previous</span><span class="title">&larr; Corpus &amp; baseline</span></a>
+          <a href="experiments.html"><span class="label">Next</span><span class="title">Experiments &amp; acceptance &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

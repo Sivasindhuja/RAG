@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corpus &amp; Baseline — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a class="active" href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Corpus &amp; baseline</div>
+        <div class="links"><span class="small">Decision records 1–5</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 1</p>
+          <h1>Corpus and baseline</h1>
+          <p class="lead">The project started by fixing one source of truth: the SATCOM NGP policy PDF. Before adding advanced RAG components, we built a simple, measurable baseline so later changes could be judged against evidence.</p>
+        </section>
+
+        <div class="decision" id="d1">
+          <h3>Decision 1 — Choose one corpus and build around it <span class="badge info">Recorded decision</span></h3>
+          <p class="meta-line"><span><strong>Decision:</strong> Use the ISRO SATCOM NGP policy document as the only initial corpus.</span></p>
+          <p><strong>Context.</strong> The RAG system needed a real, bounded domain document. A policy document is a good test for grounded RAG because answers must be specific, citations matter, and small wording differences can change meaning.</p>
+          <p><strong>What was chosen.</strong></p>
+          <ul>
+            <li>Corpus: ISRO <em>Satellite Communications Norms, Guidelines and Procedures (SATCOM NGP)</em>.</li>
+            <li>Local source file: <code>data/satcom-ngp.pdf</code>.</li>
+            <li>Initial scope: one document only; no multi-PDF corpus and no arbitrary user uploads.</li>
+          </ul>
+          <p><strong>Why this mattered.</strong> Every later decision — chunking, question design, retrieval metrics, citation format, abstention, and deployment — depended on this fixed source. A stable corpus made experiments comparable.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>data/satcom-ngp.pdf</code>; <code>docs/PROJECT_BRIEF.md</code> (“Fixed project constraints” / corpus); <code>docs/PRODUCTION_SLICE.md</code> (source path and scope).</div>
+        </div>
+
+        <h2>Understanding the corpus</h2>
+        <p>The SATCOM NGP PDF is not just flat text. It is a policy document with articles, numbered sections, nested clauses, and lettered items. That structure affects how text should be chunked, retrieved, and cited.</p>
+
+        <h3>Simplified logical structure</h3>
+        <p class="small">This is a simplified map of the document hierarchy. It helps explain the chunking and evidence-selection decisions; it is not a claim that every heading is formatted consistently in the PDF.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Article / section</th><th>What it covers</th></tr></thead>
+            <tbody>
+              <tr><td>Article 1</td><td>Norms, guidelines and procedures for Indian parties providing services using Indian satellites.</td></tr>
+              <tr><td>Article 2</td><td>Use of INSAT capacity by non-governmental parties (policy framework, basic guidelines, classification of use, allocation, commercial/contractual factors, additional capacity).</td></tr>
+              <tr><td>Article 3</td><td>Establishment and operation of Indian satellite systems (policy framework, definitions, administrative ministry, licences, responsible authority, licensing norms 3.6.x, procedures 3.7.x).</td></tr>
+              <tr><td>Article 4</td><td>Use of foreign satellites (service classification, international communication services, domestic service classes 4.3.x, norms/procedures 4.4.x onward).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Why the hierarchy matters</h3>
+        <p>Policy questions often depend on the right clause boundary. For example:</p>
+        <ul>
+          <li><strong>Section 3.4 (Licences required)</strong> contains distinct requirements (3.4.1 Department of Space authorisation, 3.4.2 WPC authorisation, 3.4.3 service operating licences).</li>
+          <li><strong>Section 3.6.7</strong> contains lettered sub-items (a)–(e). Some questions need one sub-item; others need the parent clause and selected sub-items.</li>
+          <li><strong>Section 3.6.8</strong> refers back to 3.6.7(a)/(b), which matters when answering procedure questions.</li>
+        </ul>
+        <p>This is why chunking and evidence selection were treated as engineering decisions, not defaults.</p>
+
+        <div class="decision" id="d2">
+          <h3>Decision 2 — Use an engineering-decision approach, not component accumulation <span class="badge info">Recorded decision</span></h3>
+          <p><strong>Context.</strong> It is easy to keep adding RAG components (hybrid search, rerankers, query expansion, bigger models) without knowing what problem they solve.</p>
+          <p><strong>Decision.</strong> The project would be built by identifying actual problems, forming a hypothesis, making a controlled change, measuring the outcome, and accepting the change only when evidence justified it.</p>
+          <p><strong>Practical rules used.</strong></p>
+          <ul>
+            <li>Establish a baseline before “improving” the system.</li>
+            <li>Change one part at a time where possible.</li>
+            <li>Keep failed experiments documented.</li>
+            <li>Do not add BM25/reranking/LLM complexity just because it is fashionable.</li>
+          </ul>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/PROJECT_BRIEF.md</code> (objective, engineering philosophy, “not a collection of fashionable RAG techniques”); EXP-001/003/004/005 commit messages and experiment docs pattern.</div>
+        </div>
+
+        <div class="decision" id="d3">
+          <h3>Decision 3 — Build EXP-001 as the first measurable baseline <span class="badge accept">Accepted baseline</span></h3>
+          <p><strong>Context.</strong> There was no trustworthy measurement yet for retrieval quality on this corpus.</p>
+          <p><strong>Decision.</strong> Create a simple baseline experiment (EXP-001) before trying advanced retrieval. Keep it small, reproducible, and isolated from production app changes.</p>
+
+          <h4>Configuration</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Component</th><th>EXP-001 baseline choice</th></tr></thead>
+              <tbody>
+                <tr><td>Corpus</td><td><code>data/satcom-ngp.pdf</code> (15 pages)</td></tr>
+                <tr><td>Chunking</td><td>Fixed-character sliding window: 1000 chars, 200 overlap, step 800</td></tr>
+                <tr><td>Page handling</td><td>Each page processed separately; no cross-page chunks</td></tr>
+                <tr><td>Offsets</td><td>Page-relative character offsets preserved</td></tr>
+                <tr><td>Embedding model</td><td><code>sentence-transformers/all-MiniLM-L6-v2</code></td></tr>
+                <tr><td>Vector store</td><td>ChromaDB (isolated EXP-001 collection)</td></tr>
+                <tr><td>Retrieval</td><td>Dense-only similarity search, top-k = 5</td></tr>
+                <tr><td>Evaluation</td><td>15 manually prepared questions (EXP001-Q01 to Q15), evidence-overlap based metrics</td></tr>
+                <tr><td>Metrics</td><td>Recall@5, Precision@5, MRR@5</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>Why this configuration</h4>
+          <ul>
+            <li><strong>Fixed-character chunking</strong> was easy to understand and reproduce. It gave a baseline, even though it does not understand policy structure.</li>
+            <li><strong>Dense-only retrieval</strong> avoided mixing variables (no BM25/hybrid/reranker yet).</li>
+            <li><strong>Top-k = 5</strong> made manual inspection manageable and matched the evaluation metrics.</li>
+            <li><strong>Page-relative offsets</strong> kept evidence traceable back to the extracted page text.</li>
+          </ul>
+
+          <h4>Initial run (not accepted as final baseline)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Metric</th><th>First-run result</th></tr></thead>
+              <tbody>
+                <tr><td>Chunks</td><td>49 chunks across 15 pages</td></tr>
+                <tr><td>Recall@5</td><td>0.3333</td></tr>
+                <tr><td>Precision@5</td><td>0.0667</td></tr>
+                <tr><td>MRR@5</td><td>0.3000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>These numbers looked poor, but the next step was not to tune retrieval. The next step was to check whether the evaluation itself was correct.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>14f4c03</code> <em>“EXP-001: finalise ground truth, verification and corrected fixed-character baseline run (v3)”</em>; files recorded in commit: <code>experiments/exp001.py</code>, <code>experiments/exp001_questions.csv</code>, <code>experiments/exp001_ground_truth.json</code>, <code>experiments/results/exp001*</code>, <code>tests/test_exp001.py</code>, <code>docs/EXP-001.md</code> (as referenced by project brief/commit message).</div>
+        </div>
+
+        <div class="decision" id="d4">
+          <h3>Decision 4 — Investigate structure-aware chunking, but do not adopt it as default yet <span class="badge partial">Planned / not adopted as default</span></h3>
+          <p><strong>Context.</strong> The fixed-character baseline ignores document structure. It can split a heading from its clause body or break related policy text in awkward places. Because SATCOM NGP has a clear hierarchy, structure-aware chunking was a reasonable candidate.</p>
+          <p><strong>Plan considered.</strong></p>
+          <ul>
+            <li>Detect article/section/clause boundaries.</li>
+            <li>Use numbered clauses as primary units where appropriate.</li>
+            <li>Keep headings attached to the content they describe.</li>
+            <li>Handle cross-page clauses and preserve metadata/offsets.</li>
+          </ul>
+          <p><strong>Decision.</strong> Structure-aware chunking was investigated, but it was <strong>not accepted as the default production chunking strategy</strong>. The project kept the fixed-character 1000/200 baseline as the reference/production base while other problems were measured.</p>
+          <p><strong>Why this was reasonable.</strong> A more “logical” chunker is not automatically better for retrieval. The project needed measured evidence and a stable baseline before changing the core chunking strategy.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>ce01b20</code> <em>“Phase 2-3: canonical RAG core, strict integrity, EXP-002”</em>; later experiments continue to use the fixed 49-chunk 1000/200 baseline (EXP-003/004/005 records in commit messages and project docs). The status in this page is intentionally conservative: structure-aware chunking was not adopted as the default baseline.</div>
+        </div>
+
+        <div class="decision" id="d5">
+          <h3>Decision 5 — Freeze the baseline in Git before refactoring <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> Once EXP-001 existed, the next risk was losing the baseline while cleaning up or refactoring the codebase.</p>
+          <p><strong>Decision.</strong> Commit the EXP-001 baseline artifacts and tests as a reproducible checkpoint. Do not commit runtime DB binaries or secrets. Leave unrelated working-tree changes untouched.</p>
+          <p><strong>Why this mattered.</strong> It created a safe point to return to. Later architecture and experiment work could be compared against a known baseline instead of memory.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>14f4c03</code> (EXP-001 baseline committed; runtime Chroma DB not committed; unrelated modified/deleted working-tree items left unstaged as recorded in project notes).</div>
+        </div>
+
+        <div class="pager">
+          <a href="../index.html"><span class="label">Previous</span><span class="title">&larr; Overview</span></a>
+          <a href="evaluation-and-baseline-correction.html"><span class="label">Next</span><span class="title">Evaluation correction &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

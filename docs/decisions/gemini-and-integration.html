@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini &amp; Integration — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a class="active" href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Gemini &amp; integration</div>
+        <div class="links"><span class="small">Decision records 19–24</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 5</p>
+          <h1>Gemini answer path and end-to-end integration</h1>
+          <p class="lead">The next step was to turn the grounded baseline into a real application path: Gemini-backed answers, API/service integration, UI evidence inspection, and evaluation workflows. The key rule was to measure the path, not just wire it up.</p>
+        </section>
+
+        <div class="decision" id="d19">
+          <h3>Decision 19 — Implement the Gemini answer path as an explicit M1 milestone <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> The production constraint selected Gemini for the answer path, while local generation experiments were only experimental.</p>
+          <p><strong>Decision.</strong> Implement a Gemini-backed answer path and evaluation harness (M1) instead of treating “LLM integration” as an untested checkbox.</p>
+          <p><strong>What this included.</strong></p>
+          <ul>
+            <li>Gemini model/config wiring in app config.</li>
+            <li>Retrieval context &rarr; prompt/answer path.</li>
+            <li>Citation/abstention-aware answer handling.</li>
+            <li>Evaluation harness/scripts for repeatable runs.</li>
+          </ul>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>1b9a4ec</code> <em>“M1: implement Gemini answer path and evaluation harness (live run blocked)”</em>; <code>src/rag_app/service.py</code>, <code>src/rag_app/config.py</code>, <code>backend/main.py</code>, <code>scripts/evaluate.py</code>, <code>docs/PROJECT_BRIEF.md</code> (M1 objective).</div>
+        </div>
+
+        <div class="decision" id="d20">
+          <h3>Decision 20 — Do not claim Gemini validation success without exit criteria <span class="badge partial">Measured / not fully passed</span></h3>
+          <p><strong>Context.</strong> A live Gemini validation run was completed, but passing integration is different from passing quality/exit criteria.</p>
+          <p><strong>Decision.</strong> Record the live run honestly. The run was completed, but the M1 exit criteria were not met.</p>
+          <p><strong>Why this matters.</strong> It prevented a common failure mode: “the model responded” being mistaken for “the answer path is production-ready”.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>fa5fc0d</code> <em>“M1: complete live Gemini validation run (exit criteria not met)”</em>.</div>
+        </div>
+
+        <div class="decision" id="d21">
+          <h3>Decision 21 — Integrate service, evaluation harness, and observability as one app surface <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> The project needed to behave like an application: API endpoints, service layer, metrics, and a reproducible evaluation workflow.</p>
+          <p><strong>Decision.</strong> Integrate the RAG app service, M4 evaluation harness baseline, and M5 observability into the application flow.</p>
+          <p><strong>Practical effect.</strong></p>
+          <ul>
+            <li>Backend API surface in <code>backend/main.py</code>.</li>
+            <li>Service/config/schema separation under <code>src/rag_app/</code>.</li>
+            <li>Evaluation scripts/results workflow under <code>scripts/</code> and <code>evaluation/</code>.</li>
+            <li>Observability hooks/metrics/trace storage integrated into request handling.</li>
+          </ul>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>03c79d4</code> <em>“Integrate RAG app service, M4 eval harness baseline, and M5 observability”</em>; <code>backend/main.py</code>, <code>src/rag_app/service.py</code>, <code>src/rag_app/metrics.py</code>, <code>src/rag_app/observability.py</code>.</div>
+        </div>
+
+        <div class="decision" id="d22">
+          <h3>Decision 22 — Fix CI/evaluation workflow issues before trusting automation <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> Deployment/evaluation automation exposed real workflow issues (dependencies, PDF extraction consistency, index setup/selection behavior).</p>
+          <p><strong>Decision.</strong> Fix the CI and evaluation workflow issues directly.</p>
+          <ul>
+            <li>Fix GitHub Actions dependency/evaluation workflow problems (<code>2c3003b</code>).</li>
+            <li>Pin <code>pypdf</code> for consistent PDF extraction in CI (<code>5f77f7a</code>).</li>
+            <li>Fix CI index setup and definition-evidence selection (<code>d850fee</code>).</li>
+          </ul>
+          <p><strong>Why.</strong> CI is only useful when failures mean something. Inconsistent extraction or broken setup makes evaluation noisy and untrustworthy.</p>
+          <div class="evidence"><strong>Evidence:</strong> commits <code>2c3003b</code>, <code>5f77f7a</code>, <code>d850fee</code>; <code>.github/workflows/*</code>; <code>docs/CI_EVALUATION.md</code>.</div>
+        </div>
+
+        <div class="decision" id="d23">
+          <h3>Decision 23 — Keep Gemini production issues visible <span class="badge partial">Open / not fully verified</span></h3>
+          <p><strong>Observed issue.</strong> A production Gemini 401 <code>ACCESS_TOKEN_TYPE_UNSUPPORTED</code> generation failure was reported in project review notes.</p>
+          <p><strong>Decision.</strong> Treat this as an unresolved production configuration/credential issue, not as a code-path success. Do not expose or inspect secrets in source control. The likely direction was invalid/wrong-type deployed key, but this is not claimed as a verified root cause from repo code alone.</p>
+          <div class="evidence"><strong>Evidence:</strong> project review/status notes from the latest audit; <code>docs/DEPLOYMENT.md</code> (Gemini env vars / secrets guidance); <code>render.yaml</code> config shape. No secret values are stored in repo evidence.</div>
+        </div>
+
+        <div class="decision" id="d24">
+          <h3>Decision 24 — Keep evaluation artifacts and command provenance <span class="badge info">Recorded decision</span></h3>
+          <p><strong>Decision.</strong> Store evaluation outputs and record command/test context so quality claims can be traced.</p>
+          <p><strong>Examples recorded in repo history.</strong></p>
+          <ul>
+            <li>Evaluation run result folders under <code>evaluation/results/</code>.</li>
+            <li>Focused Gemini and final evaluation run folders present in the workspace.</li>
+            <li>Final Dense eval (Phase 2 guarded dense, 15Q, k=5) was recorded with Recall@5 0.9028 / Precision@5 0.2333 / MRR@5 0.7639 / Evidence coverage 0.9028 / Supported answer rate 0.8333 / Citation support rate 0.4688 / Abstention accuracy 1.0; report JSON path noted as missing in that run record.</li>
+          </ul>
+          <div class="callout warn">
+            <p><strong>Transparency note:</strong> the missing <code>evaluation/results/ci_phase2_dense_guarded/report.json</code> is recorded as a missing artifact in the project notes, not hidden.</p>
+          </div>
+          <div class="evidence"><strong>Evidence:</strong> <code>evaluation/results/*</code> folders; evaluation scripts (<code>scripts/evaluate.py</code>, <code>scripts/benchmark_track_a.py</code>); recorded test/eval commands in project status notes.</div>
+        </div>
+
+        <div class="pager">
+          <a href="product-architecture.html"><span class="label">Previous</span><span class="title">&larr; Product &amp; architecture</span></a>
+          <a href="deployment-and-retrieval.html"><span class="label">Next</span><span class="title">Deployment &amp; retrieval &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment &amp; Retrieval — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a class="active" href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Deployment &amp; retrieval</div>
+        <div class="links"><span class="small">Decision records 25–31</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 6</p>
+          <h1>Deployment and retrieval decisions</h1>
+          <p class="lead">Deployment forced real constraints: free-tier memory limits, cold starts, secret handling, and the need for a persistent vector store. The project adapted the runtime without pretending the constraints did not exist.</p>
+        </section>
+
+        <div class="decision" id="d25">
+          <h3>Decision 25 — Prepare Render + Vercel as the deployment shape <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> The frontend is a Vite/React app; the backend is a Python/FastAPI RAG service. The original target considered Vercel Hobby constraints, but the backend also needed a realistic runtime for model/index dependencies.</p>
+          <p><strong>Decision.</strong> Use a split deployment: backend on Render (web service) and frontend on Vercel. Configure frontend API base URL via <code>VITE_API_BASE_URL</code> and backend CORS via <code>RAG_CORS_ORIGINS</code>.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>ef2b86b</code> <em>“Prepare SATCOM NGP RAG for Render and Vercel deployment”</em>; <code>render.yaml</code>; <code>frontend/vercel.json</code>; <code>docs/DEPLOYMENT.md</code>; merge commit <code>4187f4d</code>.</div>
+        </div>
+
+        <div class="decision" id="d26">
+          <h3>Decision 26 — Harden deployment surface before exposing it <span class="badge accept">Accepted</span></h3>
+          <p><strong>Problem.</strong> Public deployment increases risk: unwanted ingest calls, overly broad CORS, and unsafe defaults.</p>
+          <p><strong>Decision.</strong> Harden the deployment path:</p>
+          <ul>
+            <li>Protect <code>POST /ingest</code> with token auth and fail closed by default.</li>
+            <li>Do not expose internal automatic index recovery as an unauthenticated public action.</li>
+            <li>Make CORS explicit (configured origins; no accidental wildcard in production).</li>
+            <li>Expose the retrieval boost/selection flags deliberately through config where needed.</li>
+          </ul>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>e478a1b</code> <em>“Harden deployment: protect ingest, expose boost flag, lock down CORS”</em>; <code>backend/main.py</code>; <code>docs/DEPLOYMENT.md</code> (“Ingestion/index management”, CORS section).</div>
+        </div>
+
+        <div class="decision" id="d27">
+          <h3>Decision 27 — Select Weaviate Cloud for production retrieval on Render Free 512 MB <span class="badge partial">Accepted with trade-off</span></h3>
+          <p><strong>Context.</strong> The local/experimental stack used Chroma and local embedding models. Render Free has a 512 MB memory limit and ephemeral filesystem; loading heavy local embedding/runtime dependencies in the production web service is risky.</p>
+          <p><strong>Decision.</strong> Use Weaviate Cloud for production vector storage/retrieval and a lightweight backend runtime for Render. Keep Chroma local artifacts and historical evaluation results for comparison; do not delete them.</p>
+          <p><strong>Explicit trade-off.</strong> Chroma had better results in some offline quality metrics, but Weaviate was selected for production because the Render Free memory constraint made external vector storage + hosted embeddings necessary for a deployable path. Retrieval quality trade-off is acknowledged and should be improved by targeted post-deployment experiments.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>e8c0ebe</code> <em>“Prepare Weaviate production deploy: Gemini default, runtime, docs, tests”</em>; <code>docs/DEPLOYMENT.md</code> (“Production migration: Weaviate selected…”); <code>render.yaml</code>; <code>Dockerfile</code>.</div>
+        </div>
+
+        <div class="decision" id="d28">
+          <h3>Decision 28 — Use a lightweight production runtime image <span class="badge accept">Accepted</span></h3>
+          <p><strong>Decision.</strong> Keep a separate Weaviate runtime dependency set and install lightweight deps for the production image (no torch/sentence-transformers/chromadb/rank_bm25 in that runtime path).</p>
+          <p><strong>Why.</strong> This reduces memory pressure and startup risk on Render Free and aligns the runtime with the selected Weaviate + hosted embedding architecture.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>requirements.weaviate.runtime.txt</code>; <code>render.yaml</code> (<code>RAG_REQUIREMENTS_FILE=requirements.weaviate.runtime.txt</code>); <code>Dockerfile</code>; <code>docs/DEPLOYMENT.md</code>.</div>
+        </div>
+
+        <div class="decision" id="d29">
+          <h3>Decision 29 — Fail clearly when Weaviate is unavailable (no silent fallback) <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> A silent fallback from Weaviate to Chroma would make production behavior ambiguous and could hide misconfiguration.</p>
+          <p><strong>Decision.</strong> If Weaviate is the selected backend and it is unavailable/misconfigured, fail clearly. Do not silently fall back to Chroma.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/DEPLOYMENT.md</code> (“No silent fallback”); <code>src/rag_app/service.py</code> / backend startup behavior; <code>render.yaml</code> (<code>RAG_RETRIEVER_BACKEND=weaviate</code>).</div>
+        </div>
+
+        <div class="decision" id="d30">
+          <h3>Decision 30 — Make health checks lightweight and deployment-safe <span class="badge accept">Accepted</span></h3>
+          <p><strong>Problem.</strong> Health endpoints that load models or rebuild indexes can cause slow starts, timeouts, and misleading deploy failures.</p>
+          <p><strong>Decision.</strong> Keep <code>/healthz</code> as liveness and keep <code>/health</code> lightweight. Health checks must not trigger SentenceTransformer load, Chroma init, index recovery, or embedding generation.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/DEPLOYMENT.md</code> (smoke tests / health section); <code>backend/main.py</code>; <code>render.yaml</code> (<code>healthCheckPath: /healthz</code>).</div>
+        </div>
+
+        <div class="decision" id="d31">
+          <h3>Decision 31 — Verify Weaviate preflight read-only before production cutover <span class="badge accept">Accepted</span></h3>
+          <p><strong>Decision.</strong> Perform a read-only preflight before cutover: confirm collection exists, object count is expected, and a smoke retrieve returns a hit. Do not create/delete/reset/re-ingest during that check.</p>
+          <p><strong>Recorded preflight (project notes).</strong> Weaviate Cloud connection ready; collection <code>SatcomNgpExp800160</code> exists; object count 61; read-only smoke retrieve returned 1 hit with text.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/DEPLOYMENT.md</code> (Weaviate preflight); <code>scripts/weaviate_readonly_audit.py</code>; <code>scripts/weaviate_ingest.py</code> (exists for controlled ingest path); <code>render.yaml</code> collection/model settings.</div>
+        </div>
+
+        <div class="callout warn">
+          <p><strong>Deployment status note.</strong> The repo contains deployment preparation and runtime decisions. A public deployment requires external account/access and should be verified with live smoke tests. This docs site does not claim a live Render/Vercel commit identity from repo evidence alone.</p>
+        </div>
+
+        <div class="pager">
+          <a href="gemini-and-integration.html"><span class="label">Previous</span><span class="title">&larr; Gemini &amp; integration</span></a>
+          <a href="observability-security-release.html"><span class="label">Next</span><span class="title">Observability, security &amp; release &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

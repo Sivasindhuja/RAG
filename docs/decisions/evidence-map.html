@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence Map — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a class="active" href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Reference / Evidence map</div>
+        <div class="links"><span class="small">Commits, files, and docs</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Reference</p>
+          <h1>Evidence map</h1>
+          <p class="lead">This page links the decision narrative to concrete repository evidence: commits, files, docs, and the corpus. It is meant to make the journey inspectable, not just descriptive.</p>
+        </section>
+
+        <h2>Primary source of truth</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Evidence</th><th>Location</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td>Corpus</td><td><code>data/satcom-ngp.pdf</code></td><td>The fixed policy document the whole RAG system is built around.</td></tr>
+              <tr><td>Project brief</td><td><code>docs/PROJECT_BRIEF.md</code></td><td>Authoritative objective, constraints, roadmap, and engineering philosophy.</td></tr>
+              <tr><td>Production slice</td><td><code>docs/PRODUCTION_SLICE.md</code></td><td>Accepted baseline production behavior: ingestion, audit, retrieval, extractive answers, abstention.</td></tr>
+              <tr><td>Deployment notes</td><td><code>docs/DEPLOYMENT.md</code></td><td>Render/Vercel/Weaviate deployment decisions, constraints, and smoke-test checklist.</td></tr>
+              <tr><td>Observability notes</td><td><code>docs/M5_OBSERVABILITY.md</code></td><td>Observability model, metrics/traces/feedback, and privacy/retention considerations.</td></tr>
+              <tr><td>Runbook</td><td><code>docs/RUN_LOCAL.md</code>, <code>README.md</code></td><td>How to run and understand the project locally.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Key commit evidence</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Commit</th><th>What it records</th><th>Related decisions</th></tr></thead>
+            <tbody>
+              <tr><td><code>14f4c03</code></td><td>EXP-001 baseline finalised (ground truth, verification, corrected v3, tests)</td><td>Baseline, evaluation correction</td></tr>
+              <tr><td><code>ce01b20</code></td><td>Canonical RAG core / strict integrity / EXP-002 work</td><td>Structure-aware investigated; canonical core direction</td></tr>
+              <tr><td><code>9c4fa85</code></td><td>Accepted baseline production slice with cited extractive answers</td><td>Production slice</td></tr>
+              <tr><td><code>726b135</code></td><td>EXP-003 accepted sibling-clause selection</td><td>Answer selection improvement</td></tr>
+              <tr><td><code>56f86b5</code></td><td>EXP-004 constrained local generator rejected</td><td>Generation kept experimental</td></tr>
+              <tr><td><code>c66e994</code></td><td>EXP-005 clause-body units rejected</td><td>Q10 selection experiment rejected</td></tr>
+              <tr><td><code>3cb38df</code></td><td>M0 direction/backlog established</td><td>Roadmap and constraints</td></tr>
+              <tr><td><code>1b9a4ec</code></td><td>M1 Gemini answer path and evaluation harness implemented</td><td>Gemini path</td></tr>
+              <tr><td><code>fa5fc0d</code></td><td>M1 live Gemini validation run completed (exit criteria not met)</td><td>Honest validation status</td></tr>
+              <tr><td><code>03c79d4</code></td><td>RAG app service + M4 eval harness baseline + M5 observability integrated</td><td>End-to-end integration</td></tr>
+              <tr><td><code>ef2b86b</code></td><td>Render/Vercel deployment preparation</td><td>Deployment shape</td></tr>
+              <tr><td><code>2c3003b</code>, <code>5f77f7a</code>, <code>d850fee</code></td><td>CI/evaluation workflow fixes</td><td>Automation reliability</td></tr>
+              <tr><td><code>e478a1b</code></td><td>Deployment hardening (protect ingest, CORS, config)</td><td>Deployment security</td></tr>
+              <tr><td><code>e8c0ebe</code></td><td>Weaviate production deploy prep; lightweight runtime; Gemini default/docs/tests</td><td>Production retrieval/runtime choice</td></tr>
+              <tr><td><code>e5be7ac</code></td><td>Explicit headers for Cloudflare D1 requests</td><td>D1 trace-store reliability fix</td></tr>
+              <tr><td><code>88b4112</code></td><td>Scheduled D1 observability retention</td><td>Trace retention</td></tr>
+              <tr><td><code>f2d48d1</code></td><td>Finalized RAG security, observability and quality improvements</td><td>Security hardening / cleanup-safe config</td></tr>
+              <tr><td><code>81d0d40</code></td><td>README updated</td><td>Public project entry point</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Code areas to inspect</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Area</th><th>Files</th><th>What to look for</th></tr></thead>
+            <tbody>
+              <tr><td>API surface</td><td><code>backend/main.py</code></td><td>Routes, auth/rate-limit hooks, health/query/metrics/admin behavior.</td></tr>
+              <tr><td>Core RAG</td><td><code>src/rag_core/</code></td><td>Ingestion/chunking/retrieval/generation primitives and production-slice logic.</td></tr>
+              <tr><td>App service</td><td><code>src/rag_app/service.py</code>, <code>src/rag_app/config.py</code></td><td>Runtime config, retriever selection, generation modes, answer flow.</td></tr>
+              <tr><td>Security</td><td><code>src/rag_app/auth.py</code>, <code>src/rag_app/rate_limit.py</code>, <code>src/rag_app/redaction.py</code></td><td>Admin auth/cookies/CSRF, rate limiting, redaction.</td></tr>
+              <tr><td>Observability</td><td><code>src/rag_app/observability.py</code>, <code>src/rag_app/metrics.py</code>, <code>src/rag_app/trace_store.py</code></td><td>Traces, metrics, D1 adapter, feedback/trace persistence.</td></tr>
+              <tr><td>Worker</td><td><code>cloudflare/trace_worker/*</code></td><td>D1 schema, Worker API, cron retention, worker tests/config.</td></tr>
+              <tr><td>Deployment</td><td><code>render.yaml</code>, <code>Dockerfile</code>, <code>frontend/vercel.json</code>, <code>requirements.weaviate.runtime.txt</code></td><td>Runtime/deploy configuration and production constraints.</td></tr>
+              <tr><td>Evaluation</td><td><code>scripts/evaluate.py</code>, <code>scripts/benchmark_track_a.py</code>, <code>evaluation/</code>, <code>tests/</code></td><td>How quality is measured and guarded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Status notes (kept explicit)</h2>
+        <div class="callout warn">
+          <ul>
+            <li>Authenticated live Worker/Render admin read checks were not rerun in the latest audit because credentials were unavailable.</li>
+            <li>End-to-end D1 trace write persistence was not proven by a live approved query in that audit.</li>
+            <li>Render/Vercel deployed commit identity was not independently verified from accessible metadata alone.</li>
+            <li>Production Gemini 401 <code>ACCESS_TOKEN_TYPE_UNSUPPORTED</code> was recorded as unresolved; do not treat it as fixed without production verification.</li>
+          </ul>
+        </div>
+
+        <h2>How to use this site on GitHub Pages</h2>
+        <p>This docs site is plain static HTML/CSS (no build step, no external assets). Publish the repository’s <code>/docs</code> folder with GitHub Pages to serve <code>docs/index.html</code> as the entry page.</p>
+
+        <div class="pager">
+          <a href="observability-security-release.html"><span class="label">Previous</span><span class="title">&larr; Observability, security &amp; release</span></a>
+          <a href="../index.html"><span class="label">Back to start</span><span class="title">Overview &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

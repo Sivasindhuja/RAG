@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product &amp; Architecture — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a class="active" href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Product &amp; architecture</div>
+        <div class="links"><span class="small">Decision records 13–18</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 4</p>
+          <h1>Product and architecture decisions</h1>
+          <p class="lead">After the baseline and early experiments, the project needed a clear destination: a usable, deployable, policy-grounded RAG application with fixed constraints, not an endless experiment notebook.</p>
+        </section>
+
+        <div class="decision" id="d13">
+          <h3>Decision 13 — Define the canonical application direction <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> The codebase had multiple/legacy paths and experiment artifacts. Continuing to build on drift would make behavior hard to trust.</p>
+          <p><strong>Decision.</strong> Move toward one canonical application path:</p>
+          <ul>
+            <li>One FastAPI backend and one React frontend.</li>
+            <li>One ingestion path, one chunking strategy, one embedding/retriever configuration, one generation path, one citation mechanism.</li>
+            <li>Shared core modules instead of parallel “demo” and “experiment” implementations.</li>
+            <li>No destructive cleanup during the stabilization phase; preserve useful parts and migrate deliberately.</li>
+          </ul>
+          <p><strong>Why.</strong> A single path makes evaluation, debugging, and deployment meaningful. “It works in one script” is not enough for a product.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/PROJECT_BRIEF.md</code> (objective, source-of-truth/integrity rules, clean frontend/backend separation); <code>src/rag_core/</code>, <code>src/rag_app/</code>, <code>backend/main.py</code>, <code>frontend/</code>; commit <code>ce01b20</code> (canonical RAG core) and <code>9c4fa85</code> (production slice).</div>
+        </div>
+
+        <div class="decision" id="d14">
+          <h3>Decision 14 — Lock fixed project constraints <span class="badge info">Recorded decision</span></h3>
+          <p><strong>Context.</strong> Without constraints, scope can expand into “support any PDF, any model, any infra”. That would hide the real engineering work.</p>
+          <p><strong>Decision.</strong> Fix the initial project constraints:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Constraint</th><th>Decision</th></tr></thead>
+              <tbody>
+                <tr><td>Corpus</td><td>Exactly one initial source: <code>data/satcom-ngp.pdf</code> (SATCOM NGP). No multi-PDF / arbitrary upload in initial scope.</td></tr>
+                <tr><td>Production LLM</td><td>Google Gemini API for production answer path. Local Qwen/Ollama remains experimental only (EXP-004 rejected as production default).</td></tr>
+                <tr><td>Deployment target</td><td>Vercel Hobby-compatible public application target; account for serverless limits, cold starts, bundle size, and no persistent local filesystem/vector DB across invocations.</td></tr>
+                <tr><td>Cost</td><td>Prefer free/free-tier services; track actual usage/costs; do not compromise correctness just to stay free; document trade-offs.</td></tr>
+                <tr><td>App shape</td><td>Clean frontend/backend separation; reuse React frontend + Python/FastAPI RAG core where appropriate.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/PROJECT_BRIEF.md</code> (“Fixed project constraints”); <code>docs/DEPLOYMENT.md</code>.</div>
+        </div>
+
+        <div class="decision" id="d15">
+          <h3>Decision 15 — Adopt the milestone roadmap (M0–M6) <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> The project had experiments but needed an execution order for turning them into a reliable product.</p>
+          <p><strong>Decision.</strong> Use milestones as the control mechanism:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Milestone</th><th>Objective</th></tr></thead>
+              <tbody>
+                <tr><td>M0</td><td>Direction, backlog, reconciled status.</td></tr>
+                <tr><td>M1</td><td>Validated Gemini answer path (prompt contract, citations, abstention, faithfulness checks on current set).</td></tr>
+                <tr><td>M2</td><td>End-to-end integration (clean API, UI evidence/citation inspection, local reproducible run, legacy path handling).</td></tr>
+                <tr><td>M3</td><td>Deployment-ready for Vercel Hobby constraints (storage/index strategy, env/secrets, cold-start/latency/cost measurement, runbook).</td></tr>
+                <tr><td>M4</td><td>Golden dataset and offline evaluation (retrieval/answer/faithfulness/completeness/citation/abstention).</td></tr>
+                <tr><td>M5</td><td>Quality gates and observability (CI regression gates, tracing, latency/cost/failure instrumentation).</td></tr>
+                <tr><td>M6</td><td>Targeted quality improvements only when evidence-driven.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Rule.</strong> No new RAG technique just because it is interesting. Add it only when a measured problem justifies it.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>3cb38df</code> <em>“M0: establish authoritative project direction and backlog”</em>; <code>docs/PROJECT_BRIEF.md</code>; <code>docs/BACKLOG.md</code>.</div>
+        </div>
+
+        <div class="decision" id="d16">
+          <h3>Decision 16 — Define “done” as grounded, cited, inspectable, and deployable <span class="badge info">Recorded decision</span></h3>
+          <p><strong>Decision.</strong> The system is not “done” when it can chat. It is done when a user can ask a SATCOM NGP question and:</p>
+          <ul>
+            <li>get an answer grounded in retrieved evidence;</li>
+            <li>see citations/evidence linked to the source;</li>
+            <li>get an abstention when evidence is insufficient;</li>
+            <li>run the flow through a real frontend/backend deployment path;</li>
+            <li>be evaluated and observed with recorded metrics/traces.</li>
+          </ul>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/PROJECT_BRIEF.md</code> objective/observability sections; <code>docs/PRODUCTION_SLICE.md</code>; <code>README.md</code>.</div>
+        </div>
+
+        <div class="decision" id="d17">
+          <h3>Decision 17 — Keep the extractive grounded path as the safety baseline <span class="badge accept">Accepted</span></h3>
+          <p><strong>Context.</strong> EXP-004 showed that generation can sound better while still failing completeness/grounding gates.</p>
+          <p><strong>Decision.</strong> Preserve an extractive, evidence-traceable path as a reliable baseline/fallback behavior. Generation can be added, but not by replacing traceability with fluent unchecked text.</p>
+          <div class="evidence"><strong>Evidence:</strong> commit <code>56f86b5</code> (generator rejected as production default); <code>docs/PRODUCTION_SLICE.md</code>; <code>src/rag_app/config.py</code> / <code>render.yaml</code> (generation mode configurable; extractive/gemini controlled by config).</div>
+        </div>
+
+        <div class="decision" id="d18">
+          <h3>Decision 18 — Prefer problem-driven improvements over technique-driven complexity <span class="badge info">Recorded decision</span></h3>
+          <p><strong>Decision.</strong> Use the problem-to-solution mapping:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Observed problem</th><th>Investigate</th></tr></thead>
+              <tbody>
+                <tr><td>Exact terminology missed</td><td>Sparse retrieval / BM25</td></tr>
+                <tr><td>Semantically relevant evidence missed</td><td>Embedding/dense retrieval changes</td></tr>
+                <tr><td>Irrelevant chunks rank too highly</td><td>Reranking</td></tr>
+                <tr><td>Correct evidence retrieved but omitted</td><td>Evidence selection/context construction</td></tr>
+                <tr><td>Unsupported claims</td><td>Generation constraints/citation enforcement</td></tr>
+                <tr><td>Quality degrades silently</td><td>Evaluation gates and monitoring</td></tr>
+                <tr><td>Failures hard to diagnose</td><td>Tracing/observability</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>This was a decision rule, not a promise to implement every technique.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>docs/PROJECT_BRIEF.md</code> (“Engineering philosophy”).</div>
+        </div>
+
+        <div class="pager">
+          <a href="experiments.html"><span class="label">Previous</span><span class="title">&larr; Experiments &amp; acceptance</span></a>
+          <a href="gemini-and-integration.html"><span class="label">Next</span><span class="title">Gemini &amp; integration &rarr;</span></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

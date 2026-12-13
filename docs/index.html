@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SATCOM NGP RAG — Engineering Decisions</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group">
+          <h3>Start here</h3>
+          <a class="active" href="index.html">Overview</a>
+        </div>
+        <div class="nav-group">
+          <h3>Journey</h3>
+          <a href="decisions/corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="decisions/evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="decisions/experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="decisions/product-architecture.html">4. Product &amp; architecture</a>
+          <a href="decisions/gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="decisions/deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="decisions/observability-security-release.html">7. Observability, security &amp; release</a>
+        </div>
+        <div class="nav-group">
+          <h3>Reference</h3>
+          <a href="decisions/evidence-map.html">Evidence map</a>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Overview</div>
+        <div class="links">
+          <span class="small">Static docs for GitHub Pages</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Project documentation</p>
+          <h1>SATCOM NGP RAG — Engineering Decisions and Project Journey</h1>
+          <p class="lead">This site records how the SATCOM NGP RAG project evolved: what problem was being solved, what was tried, what was measured, what was accepted or rejected, and how the prototype became a deployable, observable application.</p>
+          <p class="meta">Corpus: ISRO Satellite Communications Norms, Guidelines and Procedures (SATCOM NGP), <code>data/satcom-ngp.pdf</code>. Scope: project decisions from corpus selection through the latest cleanup/release-preparation work recorded in this repository.</p>
+        </section>
+
+        <div class="callout">
+          <p><strong>How to read this.</strong> The project follows an engineering-decision approach: start from a real problem, establish a baseline, change one thing at a time where possible, measure the result, and keep both successful and unsuccessful decisions documented. A “rejected” experiment is still useful evidence.</p>
+        </div>
+
+        <h2>What this project is</h2>
+        <p>The goal was to build a policy-grounded RAG application for the SATCOM NGP document. A user should be able to ask a question, receive an answer grounded in retrieved policy evidence, inspect citations, and get a clear abstention when the evidence is insufficient.</p>
+        <p>The project was not treated as a demo where components are added because they are popular. Retrieval, chunking, generation, deployment, observability, and security changes were evaluated against observed problems and project constraints.</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Fixed corpus</h3>
+            <p>One source document: <code>data/satcom-ngp.pdf</code> (SATCOM NGP). No multi-PDF or arbitrary upload scope in the initial application.</p>
+          </div>
+          <div class="card">
+            <h3>Measured changes</h3>
+            <p>Experiments kept the setup controlled where possible (same corpus, questions, metrics, retrieval/config as noted) so outcomes could be attributed.</p>
+          </div>
+          <div class="card">
+            <h3>Grounded answers</h3>
+            <p>The system prefers traceable evidence, citations, and abstention over fluent but unsupported answers.</p>
+          </div>
+          <div class="card">
+            <h3>Production constraints</h3>
+            <p>Deployment decisions were shaped by free-tier limits (Vercel Hobby / Render Free 512 MB), cost, and operational simplicity.</p>
+          </div>
+        </div>
+
+        <h2>Journey at a glance</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Phase</th><th>Main question</th><th>Outcome</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Corpus &amp; baseline</td>
+                <td>What are we building on, and how good is naive retrieval?</td>
+                <td>Chose SATCOM NGP as the single corpus; built EXP-001 baseline with fixed-char chunking + dense retrieval.</td>
+              </tr>
+              <tr>
+                <td>Evaluation correction</td>
+                <td>Are we measuring the right thing?</td>
+                <td>Corrected and verified ground truth (Q09/Q10/Q13), reran EXP-001 v3, and kept the corrected baseline.</td>
+              </tr>
+              <tr>
+                <td>Experiments</td>
+                <td>Which changes actually improve evidence/answers?</td>
+                <td>Accepted sibling-clause selection (EXP-003). Rejected structure-aware default (EXP-002), local generator default (EXP-004), and clause-body candidate selection (EXP-005).</td>
+              </tr>
+              <tr>
+                <td>Product &amp; architecture</td>
+                <td>How do we turn experiments into an app?</td>
+                <td>Defined canonical architecture, fixed constraints, roadmap (M0–M6), and production-slice behavior (citations + abstention).</td>
+              </tr>
+              <tr>
+                <td>Gemini &amp; integration</td>
+                <td>Can the app produce a real grounded answer path end to end?</td>
+                <td>Implemented Gemini answer path/eval harness; integrated API/service/UI observability and evaluation workflow; kept evidence gates explicit.</td>
+              </tr>
+              <tr>
+                <td>Deployment &amp; retrieval</td>
+                <td>How do we run this within free-tier constraints?</td>
+                <td>Prepared Render+Vercel deployment; moved production retrieval to Weaviate Cloud path for Render Free 512 MB constraint; kept Chroma for local/historical comparison.</td>
+              </tr>
+              <tr>
+                <td>Observability, security &amp; release</td>
+                <td>Can we operate and review it safely?</td>
+                <td>Added tracing/metrics/feedback, Cloudflare D1 trace store + retention, security hardening, and a cleanup/release branch workflow.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Decision status legend</h2>
+        <p>
+          <span class="badge accept">Accepted</span>
+          <span class="badge reject">Rejected</span>
+          <span class="badge partial">Partial / constrained</span>
+          <span class="badge info">Recorded decision</span>
+        </p>
+
+        <h2>Current status (honest snapshot)</h2>
+        <div class="callout warn">
+          <p><strong>What is verified in repo evidence:</strong> code/docs/tests/commits record the decisions below, including the Render+Vercel/Weaviate deployment direction, observability and security hardening, and cleanup branch work.</p>
+          <p><strong>What is not claimed as fully production-verified here:</strong> authenticated Cloudflare Worker trace-read checks, end-to-end D1 write persistence proof from a live query, deployed commit identity on Render/Vercel, and the production Gemini 401 root cause. Those items are documented as blocked/unverified where relevant.</p>
+        </div>
+
+        <h2>Read the journey</h2>
+        <div class="grid">
+          <a class="card" href="decisions/corpus-and-baseline.html">
+            <h3>1. Corpus &amp; baseline</h3>
+            <p>Why SATCOM NGP was chosen, how the corpus was understood, and how EXP-001 established the first baseline.</p>
+          </a>
+          <a class="card" href="decisions/evaluation-and-baseline-correction.html">
+            <h3>2. Evaluation correction</h3>
+            <p>How the ground truth was corrected and verified before trusting retrieval metrics.</p>
+          </a>
+          <a class="card" href="decisions/experiments.html">
+            <h3>3. Experiments &amp; acceptance</h3>
+            <p>EXP-002 through EXP-005: what changed, what stayed fixed, and why decisions were accepted or rejected.</p>
+          </a>
+          <a class="card" href="decisions/product-architecture.html">
+            <h3>4. Product &amp; architecture</h3>
+            <p>The canonical app direction, fixed constraints, roadmap, and production-slice behavior.</p>
+          </a>
+          <a class="card" href="decisions/gemini-and-integration.html">
+            <h3>5. Gemini &amp; integration</h3>
+            <p>Gemini answer path, evaluation harness, and end-to-end integration decisions.</p>
+          </a>
+          <a class="card" href="decisions/deployment-and-retrieval.html">
+            <h3>6. Deployment &amp; retrieval</h3>
+            <p>Render/Vercel deployment, Weaviate production path, and CI/runtime hardening choices.</p>
+          </a>
+          <a class="card" href="decisions/observability-security-release.html">
+            <h3>7. Observability, security &amp; release</h3>
+            <p>Tracing/metrics, D1 Worker, security hardening, and final cleanup/release workflow.</p>
+          </a>
+        </div>
+
+        <div class="pager">
+          <span></span>
+          <a href="decisions/corpus-and-baseline.html">
+            <span class="label">Next</span>
+            <span class="title">Corpus &amp; baseline &rarr;</span>
+          </a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
