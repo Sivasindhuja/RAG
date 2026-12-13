@@ -288,12 +288,10 @@ Deployment configuration is maintained in the repository, including `render.yaml
 
 ## 7. Documentation and Question & Answers
 
-Detailed project documentation and a question-and-answer reference will be made available here.
+Detailed project documentation, decisions made and a question-and-answer reference is available here.
 
-- **Technical documentation:** [Coming soon]
-- **Architecture and implementation documentation:** [Coming soon]
-- **Frequently asked questions (FAQ):** [Coming soon]
-- **Project question-and-answer reference:** [Coming soon]
+https://sivasindhuja.github.io/RAG/
+
 
 ## 8. Evaluation and Testing
 
