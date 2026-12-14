@@ -22,11 +22,14 @@ def test_manifest_fallback_expands_parent_intro_to_children_when_graph_missing(t
     svc.config = cfg
     svc._relationship_graph = None
     svc._relationship_adjacency = None
-    # point to non-existent graph so loader fails; manifest still exists in data/
-    svc.config = cfg.__class__(**{**cfg.__dict__, 'relationship_graph_path': str(tmp_path / 'missing_relationships.json'), 'enable_context_expansion': True})
+    # point to non-existent graph so loader fails; provide manifest as sibling in tmp for cwd-independent CI
+    manifest_src = json.load(open('data/SatcomNgpClauseRefExpV1_corpus_manifest.json', encoding='utf-8'))
+    manifest_path = tmp_path / 'SatcomNgpClauseRefExpV1_corpus_manifest.json'
+    manifest_path.write_text(json.dumps(manifest_src), encoding='utf-8')
+    svc.config = cfg.__class__(**{**cfg.__dict__, 'relationship_graph_path': str(tmp_path / 'SatcomNgpClauseRefExpV1_relationships.json'), 'enable_context_expansion': True})
 
     doc = extract_source_document(cfg.pdf_path)
-    manifest = json.load(open('data/SatcomNgpClauseRefExpV1_corpus_manifest.json', encoding='utf-8'))
+    manifest = manifest_src
     by_id = {x['chunk_id']: x for x in manifest['chunks']}
 
     class FakeWeaviate:

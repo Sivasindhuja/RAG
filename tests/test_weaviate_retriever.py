@@ -426,7 +426,7 @@ def test_weaviate_connect_uses_default_timeout_values(monkeypatch):
 
 
 def test_weaviate_connect_retries_once_on_transient_init_deadline(monkeypatch):
-    import weaviate
+    weaviate = pytest.importorskip("weaviate")
 
     calls = {"n": 0}
 
@@ -449,7 +449,7 @@ def test_weaviate_connect_retries_once_on_transient_init_deadline(monkeypatch):
 
 
 def test_weaviate_connect_error_propagates_as_retrieval_error(monkeypatch):
-    import weaviate
+    weaviate = pytest.importorskip("weaviate")
 
     def boom(**kwargs):
         raise RuntimeError("grpc deadline")
