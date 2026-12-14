@@ -420,9 +420,10 @@ def _abstention_diagnostics(resp) -> Dict[str, Any]:
     }
 
 
-def run_mode(service: RAGService, dataset: Dict[str, Any], doc, retrieval_mode: str, k: int, generation_mode: str = "extractive") -> Dict[str, Any]:
+def run_mode(service: RAGService, dataset: Dict[str, Any], doc, retrieval_mode: str, k: int, generation_mode: str = "extractive", sleep_ms: int = 0) -> Dict[str, Any]:
     results = []
-    for q in dataset["questions"]:
+    questions = dataset["questions"]
+    for i, q in enumerate(questions):
         resp = service.query(q["question"], mode=generation_mode, top_k=k, retrieval_mode=retrieval_mode)
         eval_started = time.perf_counter()
         if q["type"] == "answerable":
@@ -473,6 +474,8 @@ def run_mode(service: RAGService, dataset: Dict[str, Any], doc, retrieval_mode: 
             },
         }
         results.append(row)
+        if sleep_ms > 0 and i < len(questions) - 1:
+            time.sleep(sleep_ms / 1000.0)
     summary = aggregate_mode(results, k)
     return {"retrieval_mode": retrieval_mode, "summary": summary, "results": results}
 
@@ -626,14 +629,32 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "evaluation" / "results" / "ci")
     ap.add_argument("--retrieval-modes", default="dense,hybrid")
     ap.add_argument("--generation-mode", default="extractive", choices=["extractive", "gemini"])
+    ap.add_argument("--retriever-backend", default=None, help="Override RAG_RETRIEVER_BACKEND (e.g. chroma, weaviate).")
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--baseline", type=Path, default=ROOT / "evaluation" / "baseline_metrics.json")
     ap.add_argument("--check-regression", action="store_true")
     ap.add_argument("--enable-ragas", action="store_true")
     ap.add_argument("--write-baseline", action="store_true", help="Write current dense-mode summary as baseline (use only with measured results)")
+    ap.add_argument("--limit", type=int, default=None, help="Run only first N questions (after filtering).")
+    ap.add_argument("--offset", type=int, default=0, help="Skip first N questions (after filtering).")
+    ap.add_argument("--ids", default=None, help="Comma-separated question IDs to run.")
+    ap.add_argument("--sleep-ms", type=int, default=0, help="Sleep between questions (helps Gemini rate limits).")
     args = ap.parse_args()
 
+    if args.retriever_backend:
+        os.environ["RAG_RETRIEVER_BACKEND"] = args.retriever_backend
+
     dataset = load_ci_dataset(args.dataset)
+    questions = list(dataset.get("questions") or [])
+    if args.ids:
+        wanted = {x.strip() for x in args.ids.split(",") if x.strip()}
+        questions = [q for q in questions if q.get("id") in wanted]
+    if args.offset:
+        questions = questions[args.offset:]
+    if args.limit is not None:
+        questions = questions[: args.limit]
+    dataset = dict(dataset)
+    dataset["questions"] = questions
     doc = extract_source_document(ROOT / "data" / "satcom-ngp.pdf")
     modes = [m.strip() for m in args.retrieval_modes.split(",") if m.strip()]
     config = AppConfig.from_env()
@@ -641,7 +662,7 @@ def main() -> None:
 
     mode_runs = []
     for mode in modes:
-        mode_runs.append(run_mode(service, dataset, doc, mode, args.k, generation_mode=args.generation_mode))
+        mode_runs.append(run_mode(service, dataset, doc, mode, args.k, generation_mode=args.generation_mode, sleep_ms=args.sleep_ms))
     comparison = compare_modes(mode_runs, args.k)
 
     payload: Dict[str, Any] = {
@@ -650,6 +671,9 @@ def main() -> None:
         "dataset_id": dataset.get("dataset_id"),
         "verification_status": dataset.get("verification_status"),
         "generation_mode": args.generation_mode,
+        "retriever_backend": getattr(config, "retriever_backend", None),
+        "collection_name": getattr(config, "collection_name", None),
+        "embedding_model": getattr(config, "embedding_model", None),
         "k": args.k,
         "retrieval_modes": modes,
         "comparison": comparison,

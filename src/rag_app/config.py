@@ -41,7 +41,9 @@ class AppConfig:
     collection_name: str = "satcom_ngp_production_fixed_char_800_160"
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
     top_k: int = 5
-    # Defaults: EXP-003 production behavior, no opt-in experimental candidates.
+    # Defaults: EXP-003 sibling selection retained. Definition-intent boost is opt-in
+    # (EXP-008 showed Q12 improvement on fixed CI set, but can regress other queries);
+    # keep env-overridable and enable explicitly where measured.
     sibling_score_ratio: Optional[float] = 0.5
     cross_reference_selection: bool = False
     associated_heading_units: bool = False
@@ -86,6 +88,9 @@ class AppConfig:
     gemini_max_output_tokens: int = 1024
     gemini_sufficiency_threshold: float = 0.5
     allow_gemini: bool = True
+    # Optional cost estimation (USD per 1M tokens). When unset, cost is reported as unknown.
+    input_cost_per_1m_tokens: Optional[float] = None
+    output_cost_per_1m_tokens: Optional[float] = None
     # Observability
     langfuse_enabled: bool = False
     langfuse_host: Optional[str] = None
@@ -154,6 +159,16 @@ class AppConfig:
             gemini_max_output_tokens=int(os.getenv("RAG_GEMINI_MAX_OUTPUT_TOKENS", "1024")),
             gemini_sufficiency_threshold=float(os.getenv("RAG_GEMINI_SUFFICIENCY_THRESHOLD", "0.5")),
             allow_gemini=_env_bool("RAG_ALLOW_GEMINI", True),
+            input_cost_per_1m_tokens=(
+                float(os.getenv("RAG_INPUT_COST_PER_1M_TOKENS"))
+                if (os.getenv("RAG_INPUT_COST_PER_1M_TOKENS") or "").strip() != ""
+                else None
+            ),
+            output_cost_per_1m_tokens=(
+                float(os.getenv("RAG_OUTPUT_COST_PER_1M_TOKENS"))
+                if (os.getenv("RAG_OUTPUT_COST_PER_1M_TOKENS") or "").strip() != ""
+                else None
+            ),
             langfuse_enabled=_env_bool("LANGFUSE_ENABLED", False),
             langfuse_host=os.getenv("LANGFUSE_HOST"),
             langfuse_public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
