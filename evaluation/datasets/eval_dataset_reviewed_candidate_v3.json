@@ -1,0 +1,2446 @@
+{
+  "dataset_id": "satcom_ngp_eval_candidate_v3",
+  "version": "3.0-candidate",
+  "verification_status": "candidate_v3_needs_human_approval",
+  "description": "Reviewed candidate v3. Applies user gate review to candidate v2: 41 answerable questions revised (expected points/evidence/question alignment), 18 answerables + 5 unanswerables kept. Evidence spans for changed/added evidence were programmatically validated against source PDF in this generation; unchanged evidence retained from prior validated candidates. Not a golden/verified dataset until human sign-off confirms evidence relevance/completeness and per-question verdicts.",
+  "source_pdf": "data/satcom-ngp.pdf",
+  "based_on": "evaluation/eval_dataset_reviewed_candidate_v2.json (candidate v2) + user gate review 2026-12-14",
+  "review_notes": "evaluation/EVAL_DATASET_HUMAN_REVIEW_50Q.md; user semantic/gate review 2026-12-14",
+  "questions": [
+    {
+      "id": "CAND-001",
+      "question_id": "CAND-001",
+      "type": "answerable",
+      "question": "What are the two policy directions stated in section 2.1 of the SATCOM NGP framework?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.1"
+      ],
+      "relevant_source_pages": [
+        1
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-001",
+          "evidence_id": "CAND-001-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 1,
+          "clause_id": "2.1",
+          "start_char": 1524,
+          "end_char": 1926,
+          "exact_supporting_excerpt": "2.1 The Satellite Communications Policy Frame-work for India as approved by the \nGovernment states: \n \n(i) “Authorise INSAT capacity to be  leased to non-government (Indian \nand foreign) parties following certain well defined norms \n \n(ii) “Allow Indian parties to provide  services including TV uplinking \nthrough Indian Satellites, subject to certain terms and conditions \nwhich are to be spelt out;”",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Rewrite of DRAFT-001: tests both policy directions (leasing INSAT capacity; Indian parties providing services through Indian satellites). Kept after semantic review.",
+      "replaces_draft_ids": [
+        "DRAFT-001"
+      ],
+      "expected_answer_points": [
+        "Lease INSAT capacity to non-government (Indian and foreign) parties following well-defined norms",
+        "Allow Indian parties to provide services including TV uplinking through Indian satellites subject to specified terms/conditions"
+      ]
+    },
+    {
+      "id": "CAND-002",
+      "question_id": "CAND-002",
+      "type": "answerable",
+      "question": "Under section 2.3.1, on what basis should INSAT capacity be made available to the commercial sector?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.3.1"
+      ],
+      "relevant_source_pages": [
+        2
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-002",
+          "evidence_id": "CAND-002-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 2,
+          "clause_id": "2.3.1",
+          "start_char": 1713,
+          "end_char": 1985,
+          "exact_supporting_excerpt": "2.3.1 As a baseline making the INSAT capacity  available to the Commercial Sector \nshould be based on sound business lines, i.e.., this activity should be on a ‘for profit’ \nbasis and at the same time consistent with the Government policies in the concerned user \nsectors.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.3.1::off4230",
+      "replaces_draft_ids": [
+        "DRAFT-002"
+      ],
+      "expected_answer_points": [
+        "Available to commercial sector on sound business lines / for-profit basis",
+        "Consistent with Government policies in concerned user sectors"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-003",
+      "question_id": "CAND-003",
+      "type": "answerable",
+      "question": "Who determines policies regarding the INSAT system, and within what framework?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.3.2"
+      ],
+      "relevant_source_pages": [
+        2
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-003",
+          "evidence_id": "CAND-003-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 2,
+          "clause_id": "2.3.2",
+          "start_char": 1989,
+          "end_char": 2182,
+          "exact_supporting_excerpt": "2.3.2 All the policies regarding INSAT syst em shall be determined by the INSAT \nCoordination Committee(ICC)  keeping in view Policy Frame-work for Satellite \nCommunications in India. \n \n \n \n 2",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.3.2::off4506",
+      "replaces_draft_ids": [
+        "DRAFT-003"
+      ],
+      "expected_answer_points": [
+        "INSAT Coordination Committee (ICC) determines policies",
+        "Keeping in view Policy Frame-work for Satellite Communications in India"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-004",
+      "question_id": "CAND-004",
+      "type": "answerable",
+      "question": "What are the broad classifications of INSAT user sectors listed in section 2.4.1?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.4.1"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-004",
+          "evidence_id": "CAND-004-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.4.1",
+          "start_char": 35,
+          "end_char": 238,
+          "exact_supporting_excerpt": "2.4.1 The user sectors can be broadly classified as: \n \n(a) Telecommunications \n(b) Broadcasting \n(c) Education and developmental communications \n(d) Security Communications for Defence Ministry/Services",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.4.1::off4734",
+      "replaces_draft_ids": [
+        "DRAFT-004"
+      ],
+      "expected_answer_points": [
+        "Telecommunications",
+        "Broadcasting",
+        "Education and developmental communications",
+        "Security communications for Defence Ministry/Services"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-005",
+      "question_id": "CAND-005",
+      "type": "answerable",
+      "question": "Why are education and security communications treated separately under section 2.4.2?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.4.2"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-005",
+          "evidence_id": "CAND-005-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.4.2",
+          "start_char": 242,
+          "end_char": 693,
+          "exact_supporting_excerpt": "2.4.2 Education has been separately identified since the future use by this sector is \nexpected to be considerable. Also Secu rity Communications is an area where the \ndemands are expected to grow rather rapidl y. In both these cases the normal licensing \nprocedures that may be adopted in the cas e of commercial comm unications may not be \napplicable. The financial arra ngements for INSAT system also may be different in the \ncase of these sectors.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.4.2::off4941",
+      "replaces_draft_ids": [
+        "DRAFT-005"
+      ],
+      "expected_answer_points": [
+        "Future use by the education sector is expected to be considerable",
+        "Security communications demands are expected to grow rather rapidly",
+        "Normal licensing procedures adopted for commercial communications may not be applicable in these cases",
+        "Financial arrangements for INSAT system also may be different for these sectors"
+      ],
+      "notes": "Revised in v3: expected points aligned to 2.4.2 evidence (education use, security demand growth, licensing procedure differences, different financial arrangements)."
+    },
+    {
+      "id": "CAND-006",
+      "question_id": "CAND-006",
+      "type": "answerable",
+      "question": "For DOT, Doordarshan and AIR, what existing allocation practice continues under section 2.5.1, and what does \"planned capacity\" mean?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.1"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-006",
+          "evidence_id": "CAND-006-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.1",
+          "start_char": 733,
+          "end_char": 1134,
+          "exact_supporting_excerpt": "2.5.1 As far as allocations to Department of Telecommunications, Doordarshan and All \nIndia Radio for their direct use on the exis ting and planned capacity on INSAT satellites \nare concerned the existing practice shall continue. Planned capacity means the capacity \nprojected by these agencies on a long term ba sis and included in the configuration of a \nparticular satellite or series of satellite.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported end-of-1997/funding-augmentation wording; uses actual 2.5.1 definition.",
+      "replaces_draft_ids": [
+        "DRAFT-006"
+      ],
+      "expected_answer_points": [
+        "Existing practice shall continue for allocations to DOT, Doordarshan and All India Radio for their direct use on existing and planned capacity on INSAT satellites",
+        "Planned capacity means capacity projected by these agencies on a long-term basis and included in the configuration of a particular satellite or series of satellite"
+      ]
+    },
+    {
+      "id": "CAND-007",
+      "question_id": "CAND-007",
+      "type": "answerable",
+      "question": "What is ICC required to do regarding INSAT capacity for authorised non-governmental users (section 2.5.2)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.2"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-007",
+          "evidence_id": "CAND-007-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.2",
+          "start_char": 1138,
+          "end_char": 1347,
+          "exact_supporting_excerpt": "2.5.2 ICC shall earmark at least a certain percentage of capacity for use by the non-\ngovernmental users who have been aut horized by law to provide various \ntelecommunications services including broadcasting.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.2::off5837",
+      "replaces_draft_ids": [
+        "DRAFT-007"
+      ],
+      "expected_answer_points": [
+        "ICC shall earmark at least a certain percentage of capacity for use by authorised non-governmental users"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-008",
+      "question_id": "CAND-008",
+      "type": "answerable",
+      "question": "Under section 2.5.3, how may ICC evolve procedures for other users?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.3"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-008",
+          "evidence_id": "CAND-008-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.3",
+          "start_char": 1351,
+          "end_char": 1553,
+          "exact_supporting_excerpt": "2.5.3 With reference to the other users ICC may evolve the procedures from time to \ntime taking into account the capacity available an d the prevailing situation in the satellite \ncommunications market.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.3::off6050",
+      "replaces_draft_ids": [
+        "DRAFT-008"
+      ],
+      "expected_answer_points": [
+        "ICC may evolve procedures for other users from time to time",
+        "Based on capacity available and the prevailing situation in the satellite communications market"
+      ],
+      "notes": "Revised in v3: points match 2.5.3 evidence (capacity available and prevailing market situation)."
+    },
+    {
+      "id": "CAND-009",
+      "question_id": "CAND-009",
+      "type": "answerable",
+      "question": "How does section 2.5.4 relate broadcasting use of INSAT capacity to the Broadcast Bill/Act?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.4"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-009",
+          "evidence_id": "CAND-009-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.4",
+          "start_char": 1557,
+          "end_char": 1730,
+          "exact_supporting_excerpt": "2.5.4 In so far as broadcasting is concerne d any use of INSAT capacity for serving \nIndia will be tailored to meet the provisions of the Broadcast Bill that may be enacted.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.4::off6256",
+      "replaces_draft_ids": [
+        "DRAFT-009"
+      ],
+      "expected_answer_points": [
+        "Broadcasting use of INSAT capacity for services in India shall be in accordance with the Broadcast Bill (draft 1997 as referenced)"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-010",
+      "question_id": "CAND-010",
+      "type": "answerable",
+      "question": "Under section 2.5.5, what existing arrangements continue for telecommunications use of INSAT capacity and what can ICC do?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.5"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-010",
+          "evidence_id": "CAND-010-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.5",
+          "start_char": 1734,
+          "end_char": 1944,
+          "exact_supporting_excerpt": "2.5.5 In so far as telecommunications is concerned any use of INSAT capacity for users \nin India will be based on the existing provi sions/arrangements. ICC may review this \narrangement at any time as required.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.5::off6433",
+      "replaces_draft_ids": [
+        "DRAFT-010"
+      ],
+      "expected_answer_points": [
+        "For telecommunications, any use of INSAT capacity for users in India will be based on existing provisions/arrangements",
+        "ICC may review this arrangement at any time as required"
+      ],
+      "notes": "Revised in v3: removed unsupported DOT-contracted-space-segment/fresh-terms wording; matches 2.5.5 evidence."
+    },
+    {
+      "id": "CAND-011",
+      "question_id": "CAND-011",
+      "type": "answerable",
+      "question": "Who is responsible for obtaining the necessary licences to offer a service in a territory (section 2.5.6)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.6"
+      ],
+      "relevant_source_pages": [
+        3
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-011",
+          "evidence_id": "CAND-011-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 3,
+          "clause_id": "2.5.6",
+          "start_char": 1948,
+          "end_char": 2166,
+          "exact_supporting_excerpt": "2.5.6 The responsibility for obtaining the necessary licenses to offer a service in a \nparticular territory (in India or in other coun tries) shall be that of the Party which has \ntaken the capacity on lease. \n \n \n \n 3",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.6::off6647",
+      "replaces_draft_ids": [
+        "DRAFT-011"
+      ],
+      "expected_answer_points": [
+        "Responsibility lies with the Party which has taken the capacity on lease"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-012",
+      "question_id": "CAND-012",
+      "type": "answerable",
+      "question": "What licences/clearances are required for operating INSAT and providing services in India under section 2.5.7?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.7"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-012",
+          "evidence_id": "CAND-012-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.5.7",
+          "start_char": 0,
+          "end_char": 190,
+          "exact_supporting_excerpt": "2.5.7 Operations with INSAT and providing the services in India w ill be subject to the \nParty obtaining the requisite operating and frequency/siting license from the concerned \nauthorities.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.7::off6865",
+      "replaces_draft_ids": [
+        "DRAFT-012"
+      ],
+      "expected_answer_points": [
+        "Operations with INSAT and providing services in India are subject to the Party obtaining the requisite operating and frequency/siting license from the concerned authorities"
+      ],
+      "notes": "Revised in v3: points limited to 2.5.7 evidence (general requisite operating and frequency/siting licences from concerned authorities)."
+    },
+    {
+      "id": "CAND-013",
+      "question_id": "CAND-013",
+      "type": "answerable",
+      "question": "What existing allocation practice continues for education, development and security communications under section 2.5.8?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.5.8"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-013",
+          "evidence_id": "CAND-013-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.5.8",
+          "start_char": 194,
+          "end_char": 433,
+          "exact_supporting_excerpt": "2.5.8 In so far as capacity allocation for (a) Education and Development \nCommunications and (b) Secur ity Communications for Defe nce Ministry/Services is \nconcerned, the existing practice of transponder allocations by ICC shall continue.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.5.8::off7059",
+      "replaces_draft_ids": [
+        "DRAFT-013"
+      ],
+      "expected_answer_points": [
+        "Existing practice of allocation continues for Education, Development and Security Communications"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-014",
+      "question_id": "CAND-014",
+      "type": "answerable",
+      "question": "Which organisation is to carry out all commercial activities of INSAT space-segment capacity under section 2.6.1?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.6.1"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-014",
+          "evidence_id": "CAND-014-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.6.1",
+          "start_char": 484,
+          "end_char": 804,
+          "exact_supporting_excerpt": "2.6.1 All the commercial activities of INSA T space-segment shall be carried out by the \nDepartment of Space/INSAT. Department of Space/INSAT means the organisation \ncreated in Department of Space for this pur pose or the corporate structure meant for \noperating INSAT system if and when such an organisation is created.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.6.1::off7349",
+      "replaces_draft_ids": [
+        "DRAFT-014"
+      ],
+      "expected_answer_points": [
+        "All commercial activities of INSAT space-segment shall be carried out by Department of Space/INSAT",
+        "Department of Space/INSAT means the organisation created in Department of Space for this purpose or the corporate structure meant for operating INSAT system if and when such an organisation is created"
+      ],
+      "notes": "Revised in v3: uses exact 2.6.1 meaning; removed unsupported \"suitable commercial arm\" phrasing."
+    },
+    {
+      "id": "CAND-015",
+      "question_id": "CAND-015",
+      "type": "answerable",
+      "question": "When demand for INSAT capacity exceeds availability for non-governmental users, how should capacity be allocated under section 2.6.2?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.6.2"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-015",
+          "evidence_id": "CAND-015-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.6.2",
+          "start_char": 808,
+          "end_char": 1633,
+          "exact_supporting_excerpt": "2.6.2 Once capacity is earmarked by ICC for non-governmental users, Department of \nSpace/INSAT is authorised to provide this  capacity to the non-governmental users for \nservices other than telecommunications, follo wing its own procedures . It may enter into \nbilateral agreements with othe r agencies for marketing this capacity. In case the demand \nis more than the available capacity, the Depa rtment of Space/INSAT may evolve suitable \ntransparent procedures for allo tting the capacity. This procedure may be in the form of \nauction, good faith negotiations, first come first served or any other equitable method. In \nso far as telecommunications is concerned an y use of INSAT capacity for users in India \nwill be based on the existing provisions/arrangements. ICC may review this arrangement \nat any time as required.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported \"all parties cannot be satisfied\" and \"choice depends on demand pattern\" points; matches 2.6.2 evidence.",
+      "replaces_draft_ids": [
+        "DRAFT-015"
+      ],
+      "expected_answer_points": [
+        "If demand is more than available capacity, Department of Space/INSAT may evolve suitable transparent procedures for allotting the capacity",
+        "Procedure may be in the form of auction, good faith negotiations, first come first served or any other equitable method"
+      ]
+    },
+    {
+      "id": "CAND-016",
+      "question_id": "CAND-016",
+      "type": "answerable",
+      "question": "What conditions apply when INSAT capacity is made available for operations from outside India (section 2.6.4)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.6.4"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-016",
+          "evidence_id": "CAND-016-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.6.4",
+          "start_char": 1747,
+          "end_char": 2049,
+          "exact_supporting_excerpt": "2.6.4 When INSAT capacity is made available for operations from outside India, the \nContract must ensure that such operations are carried out in conformity with the UN/ITU \nConstitution, Convention, Treaties, Agreements and Regulations and also consistent with \napplicable Government of India Policies.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.6.4::off8612",
+      "replaces_draft_ids": [
+        "DRAFT-016"
+      ],
+      "expected_answer_points": [
+        "Such operations must be carried out in conformity with UN/ITU Constitution, Convention, Treaties, Agreements and Regulations",
+        "Must also be consistent with applicable Government of India Policies"
+      ],
+      "notes": "Revised in v3: added explicit consistency with applicable Government of India Policies as stated in 2.6.4."
+    },
+    {
+      "id": "CAND-017",
+      "question_id": "CAND-017",
+      "type": "answerable",
+      "question": "What must the lease agreement for non-governmental use of INSAT capacity cover under section 2.6.5?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.6.5"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-017",
+          "evidence_id": "CAND-017-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.6.5",
+          "start_char": 2053,
+          "end_char": 2507,
+          "exact_supporting_excerpt": "2.6.5 The use of INSAT capacity by non-govern mental Parties will be based on a \nformal lease agreement signed between the Department of Space/INSAT and the Party \nwhich will spell out the technical, financial, contractual and management clauses. In so \nfar as Telecommunications is concerned the existing arrangement of providing the \ncapacity to non-governmental users through DOT will continue. ICC may review the \narrangement at any time as required.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-2::2.6.5::off8918",
+      "replaces_draft_ids": [
+        "DRAFT-017"
+      ],
+      "expected_answer_points": [
+        "Use of INSAT capacity by non-governmental Parties will be based on a formal lease agreement signed between Department of Space/INSAT and the Party",
+        "Lease agreement will spell out the technical, financial, contractual and management clauses",
+        "For telecommunications, existing arrangement of providing capacity to non-governmental users through DOT will continue; ICC may review arrangement at any time as required"
+      ],
+      "notes": "Revised in v3: replaced unsupported detailed clause list with actual 2.6.5 clause categories and telecom arrangement stated in evidence."
+    },
+    {
+      "id": "CAND-018",
+      "question_id": "CAND-018",
+      "type": "answerable",
+      "question": "What does section 3.1 state about the policy framework for authorising Indian satellite systems?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.1"
+      ],
+      "relevant_source_pages": [
+        5
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-018",
+          "evidence_id": "CAND-018-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.1",
+          "start_char": 724,
+          "end_char": 1207,
+          "exact_supporting_excerpt": "3.1 The Satellite Communications Policy Framework for India as approved by \nGovernment of India states: \n \n“Authorise Indian Administration in co nsultation with Department of Space \nand other concerned regulatory authorities to inform, notify, coordinate and \nregister satellite systems and networks  by and for Indian private parties \nfollowing certain well defined and transparent norms. The satellite systems \nof all Government Agencies to be established by Department of Space;”",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.1::off10312",
+      "replaces_draft_ids": [
+        "DRAFT-018"
+      ],
+      "expected_answer_points": [
+        "Authorise Indian Administration in consultation with Department of Space and other concerned regulatory authorities to inform, notify, coordinate and register satellite systems and networks by and for Indian private parties following certain well defined and transparent norms",
+        "Satellite systems of all Government Agencies to be established by Department of Space"
+      ],
+      "notes": "Revised in v3: points aligned to actual 3.1 excerpt (private-party authorisation/ITU actions and Government-agency systems established by DOS)."
+    },
+    {
+      "id": "CAND-019",
+      "question_id": "CAND-019",
+      "type": "answerable",
+      "question": "How does the SATCOM NGP policy define Indian Satellites (section 3.2)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.2"
+      ],
+      "relevant_source_pages": [
+        5
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-019",
+          "evidence_id": "CAND-019-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.2",
+          "start_char": 1212,
+          "end_char": 1697,
+          "exact_supporting_excerpt": "3.2 DEFINITION OF INDIAN SATELLITES \n \n“Indian Satellites” shall be defined as  the satellites which are part of a \nsatellite network or system which are informed, Co-ordinated, Registered and \nNotified by the Indian Administration following the International \nTelecommunications Union (ITU) Radio Regu lations (RR) and for the actions of \nwhich Government of India shall be intern ationally responsible.  Indian Satellites \nare a subset of the broader concept of Indian Space Objects.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.2::off10800",
+      "replaces_draft_ids": [
+        "DRAFT-019"
+      ],
+      "expected_answer_points": [
+        "Satellites informed, coordinated, registered and notified by Indian Administration following ITU Radio Regulations",
+        "Government of India internationally responsible for their actions"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-020",
+      "question_id": "CAND-020",
+      "type": "answerable",
+      "question": "Which administrative ministry/department is responsible for Indian Satellite Systems under section 3.3?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.3"
+      ],
+      "relevant_source_pages": [
+        5
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-020",
+          "evidence_id": "CAND-020-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.3",
+          "start_char": 1702,
+          "end_char": 2067,
+          "exact_supporting_excerpt": "3.3 ADMINISTRATIVE MINISTRY/DEPARTMENT \n \nThe Department of Space shall be the Admi nistrative Ministry in respect of the \nsatellite systems as per the Government’s Allocation of Business. Rules .The satellite \nsystems of all Government Ag encies shall be established by Department of Space. The \nassociated ground segment could be established by the User Agencies.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.3::off11290",
+      "replaces_draft_ids": [
+        "DRAFT-020"
+      ],
+      "expected_answer_points": [
+        "Department of Space shall be the Administrative Ministry in respect of satellite systems as per Government Allocation of Business Rules",
+        "Satellite systems of all Government Agencies shall be established by Department of Space",
+        "Associated ground segment could be established by the User Agencies"
+      ],
+      "notes": "Revised in v3: points aligned to 3.3 evidence; removed unsupported exception and added government-agency/ground-segment points stated in clause."
+    },
+    {
+      "id": "CAND-021",
+      "question_id": "CAND-021",
+      "type": "answerable",
+      "question": "What are the three distinct authorisations/licences required to establish an Indian Satellite System under section 3.4?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.4",
+        "3.4.1",
+        "3.4.2",
+        "3.4.3"
+      ],
+      "relevant_source_pages": [
+        5,
+        6
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-021",
+          "evidence_id": "CAND-021-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.4",
+          "start_char": 2073,
+          "end_char": 2208,
+          "exact_supporting_excerpt": "3.4 LICENSES REQUIRED \n \nFor establishing Indian Satellite Systems three distinct authorisations/licenses will \nbe required. These are:",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-021",
+          "evidence_id": "CAND-021-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.4.1",
+          "start_char": 2212,
+          "end_char": 2746,
+          "exact_supporting_excerpt": "3.4.1 Authorisation from Department of Space to own and operate an Indian registered \nsatellite system, including the spacecraft control centre. \n 5 \nThis authorisation is from the point of view  of ensuring that the system will operate in \naccordance with the UN Outer Space Treaty a nd other associated treaties to which \nGovernment of India is a Signa tory. This authorisation shall also take into  account any \nsecurity related concerns and ensure that th e system is in conformity with the extant \nSpace Policy of the Government.",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-021",
+          "evidence_id": "CAND-021-E03",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.4.2",
+          "start_char": 388,
+          "end_char": 611,
+          "exact_supporting_excerpt": "3.4.2 Authorisation by the Wi reless Planning and Coordination Wing (WPC) of the \nMinistry of Communications, being the Indian Administration, to operate a Space Station \nin accordance with the extant ITU Radio Regulations.",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-021",
+          "evidence_id": "CAND-021-E04",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.4.3",
+          "start_char": 615,
+          "end_char": 1135,
+          "exact_supporting_excerpt": "3.4.3 Operating licenses for the se rvices to be provided by the system/network. In so far \nas India is concerned, these will be dealt wi th in accordance with the regulations in the \nparticular sector as defined in Article 1. Fo r instance, for broadcasting the Broadcast Act \nwill apply .and for telecommunications, the Telegraph Act will apply. The Administrative \nMinistry for Telecommunications is the De partment of Telecomm unications and for the \nBroadcasting, it is the Ministry of Information and Broadcasting.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Rewrite of DRAFT-021: asks for all three authorisations. Kept after semantic review.",
+      "replaces_draft_ids": [
+        "DRAFT-021"
+      ],
+      "expected_answer_points": [
+        "Authorisation from Department of Space to own/operate Indian registered satellite system including spacecraft control centre",
+        "Authorisation by WPC (Ministry of Communications/Indian Administration) to operate Space Station per ITU Radio Regulations",
+        "Operating licenses for services to be provided by system/network as per sector regulations (Broadcast Act/Telegraph Act etc.)"
+      ]
+    },
+    {
+      "id": "CAND-022",
+      "question_id": "CAND-022",
+      "type": "answerable",
+      "question": "What authorisation is required from WPC for an Indian Satellite System under section 3.4.2?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.4.2"
+      ],
+      "relevant_source_pages": [
+        6
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-022",
+          "evidence_id": "CAND-022-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.4.2",
+          "start_char": 388,
+          "end_char": 611,
+          "exact_supporting_excerpt": "3.4.2 Authorisation by the Wi reless Planning and Coordination Wing (WPC) of the \nMinistry of Communications, being the Indian Administration, to operate a Space Station \nin accordance with the extant ITU Radio Regulations.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.4.2::off12338",
+      "replaces_draft_ids": [
+        "DRAFT-022"
+      ],
+      "expected_answer_points": [
+        "Authorisation by WPC, Ministry of Communications (Indian Administration)",
+        "To operate a Space Station in accordance with extant ITU Radio Regulations"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-023",
+      "question_id": "CAND-023",
+      "type": "answerable",
+      "question": "Under section 3.4.3, what operating licences are required and which regulations apply?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.4.3"
+      ],
+      "relevant_source_pages": [
+        6
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-023",
+          "evidence_id": "CAND-023-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.4.3",
+          "start_char": 615,
+          "end_char": 1135,
+          "exact_supporting_excerpt": "3.4.3 Operating licenses for the se rvices to be provided by the system/network. In so far \nas India is concerned, these will be dealt wi th in accordance with the regulations in the \nparticular sector as defined in Article 1. Fo r instance, for broadcasting the Broadcast Act \nwill apply .and for telecommunications, the Telegraph Act will apply. The Administrative \nMinistry for Telecommunications is the De partment of Telecomm unications and for the \nBroadcasting, it is the Ministry of Information and Broadcasting.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.4.3::off12565",
+      "replaces_draft_ids": [
+        "DRAFT-023"
+      ],
+      "expected_answer_points": [
+        "Operating licenses for services to be provided by system/network",
+        "Dealt with in accordance with regulations in particular sector as defined in Article 1",
+        "Examples: Broadcast Act for broadcasting; Telegraph Act for telecommunications; administrative ministries DOT/MIB"
+      ],
+      "notes": "Kept after semantic review."
+    },
+    {
+      "id": "CAND-024",
+      "question_id": "CAND-024",
+      "type": "answerable",
+      "question": "What procedures, norms and guidelines does section 3.6 introduce, and which types of satellite-system applicants do they apply to?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6"
+      ],
+      "relevant_source_pages": [
+        6
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-024",
+          "evidence_id": "CAND-024-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.6",
+          "start_char": 2218,
+          "end_char": 2437,
+          "exact_supporting_excerpt": "3.6 NORMS, GUIDELINES AND PROCEDURES TO BE FOLLOWED IN \nISSUING THE LICENSES \n \nIn case of satellite systems of Privat e Parties and Public Sector Units, the \nfollowing procedures, norms and guidelines shall be adopted:",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised per semantic review: removed unsupported claim about who sets norms; kept applicability to Private Parties and Public Sector Units.",
+      "replaces_draft_ids": [
+        "DRAFT-024"
+      ],
+      "expected_answer_points": [
+        "Applies to satellite systems of Private Parties and Public Sector Units",
+        "Procedures, norms and guidelines shall be adopted for issuing licenses"
+      ]
+    },
+    {
+      "id": "CAND-025",
+      "question_id": "CAND-025",
+      "type": "answerable",
+      "question": "Under section 3.6.1, who may be allowed to establish and operate an Indian Satellite System, and what FDI/ownership conditions apply (including any exceptions)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.1"
+      ],
+      "relevant_source_pages": [
+        6,
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-025",
+          "evidence_id": "CAND-025-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.6.1",
+          "start_char": 2441,
+          "end_char": 3627,
+          "exact_supporting_excerpt": "3.6.1 Only Indian registered Companies may be allowed to establish and operate an \nIndian Satellite System. The application for notifying, registering and operating an Indian \nSatellite System/Network must be on behalf of a company registered in India (Applicant). \nThe Foreign Direct Investment (FDI) in su ch a Company shall not exceed 74 per cent. \nNRI/OCB equity will be treated at  par with FDI. In the intere st of facilitating investment \nby Indian Companies, only the direct foreign investment in the licensee Company (i.e. the \n 6Applicant) shall be considered for the cap of 74 per cent and the FDI in the investing \ncompany. If any, shall not be set off against this cap pr ovided the FDI in such an \ninvesting company does not exceed 49 per cent and the management of the investing \ncompany is with Indian owners. However, CAISS may license Indian registered \ncompanies with 100 per cent foreign direct i nvestment to establish Indian Satellite \nSystems with the condition that over a period of  five years after the issue of license for \nthe establishment of the Satellite System  the foreign direct investment should be brought \ndown to the extent of 74 per cent or less. ",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-025",
+          "evidence_id": "CAND-025-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.1",
+          "start_char": 647,
+          "end_char": 1048,
+          "exact_supporting_excerpt": "In view of the complexities and sensitivity \ninvolved, the FDI in this sect or would have to be approve d by the Government and no \ncompany would be eligible for automatic  approval from RBI. The CAISS may also \nconsider authorizing the registration of systems /networks of foreign companies as Indian \nSatellite Systems/Networks in the interest of attracting advanced services or foreign \ninvestment.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported FIPB/land-border/inter-governmental-agreement/5-year-divestment claims; points aligned to actual 3.6.1 evidence.",
+      "replaces_draft_ids": [
+        "DRAFT-025"
+      ],
+      "expected_answer_points": [
+        "Only Indian registered Companies may be allowed to establish and operate an Indian Satellite System",
+        "Applicant must be a company registered in India; FDI in such company shall not exceed 74 per cent; NRI/OCB equity treated at par with FDI",
+        "Only direct foreign investment in the licensee (applicant) company considered for 74% cap; FDI in investing company, if any, not set off provided FDI in investing company does not exceed 49%",
+        "Proposals envisaging more than 49% FDI in investing company are considered on case-to-case basis",
+        "Holding company route is not permitted",
+        "FDI in this sector would have to be approved by the Government and no company would be eligible for automatic approval from RBI",
+        "CAISS may also consider authorizing registration of systems/networks of foreign companies as Indian Satellite Systems/Networks in interest of attracting advanced services or foreign investment"
+      ]
+    },
+    {
+      "id": "CAND-026",
+      "question_id": "CAND-026",
+      "type": "answerable",
+      "question": "What technical, financial and legal credentials must an applicant establish under section 3.6.2?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.2"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-026",
+          "evidence_id": "CAND-026-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.2",
+          "start_char": 1053,
+          "end_char": 1328,
+          "exact_supporting_excerpt": "3.6.2 The applicant must establish to the sa tisfaction of CAISS th at they have the \nrequired technical, financial a nd legal credentials to constr uct, launch and operate the \nproposed satellite system in conformity with the time-scales contained within its business \nplan.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.2::off15983",
+      "replaces_draft_ids": [
+        "DRAFT-026"
+      ],
+      "expected_answer_points": [
+        "Applicant must establish to the satisfaction of CAISS that they have the required technical, financial and legal credentials",
+        "Credentials must cover ability to construct, launch and operate the proposed satellite system in conformity with the time-scales contained within its business plan"
+      ],
+      "notes": "Revised in v3: points aligned to 3.6.2 evidence (construct/launch/operate and time-scales/business plan); removed unsupported \"credibility\" wording."
+    },
+    {
+      "id": "CAND-027",
+      "question_id": "CAND-027",
+      "type": "answerable",
+      "question": "What international treaties/obligations must a notified/registered satellite system comply with under section 3.6.3?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.3"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-027",
+          "evidence_id": "CAND-027-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.3",
+          "start_char": 1332,
+          "end_char": 1495,
+          "exact_supporting_excerpt": "3.6.3 The Satellite System/Network notified or registered shal l be operated in \nconformity with the relevant international treaties to which India is a Signatory.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.3::off16262",
+      "replaces_draft_ids": [
+        "DRAFT-027"
+      ],
+      "expected_answer_points": [
+        "Satellite System/Network notified or registered shall be operated in conformity with the relevant international treaties to which India is a Signatory"
+      ],
+      "notes": "Revised in v3: removed unsupported specific treaty/ITU-regulation additions; matches 3.6.3 evidence."
+    },
+    {
+      "id": "CAND-028",
+      "question_id": "CAND-028",
+      "type": "answerable",
+      "question": "Where should the Satellite Control Centre be located under section 3.6.4, and when may CAISS authorise a different location?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.4"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-028",
+          "evidence_id": "CAND-028-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.4",
+          "start_char": 1499,
+          "end_char": 1879,
+          "exact_supporting_excerpt": "3.6.4 The Satellite Control Centre/s (SCC), i. e., the facility that monitors correct \nfunctioning of the key technica l parameters and controls the movements of the satellite \nwith the ability to partially or complete ly close down the network, should be located \nwithin the territory of the Union of India, or at a place authorised by CAISS based on the \ntechnical requirements.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.4::off16429",
+      "replaces_draft_ids": [
+        "DRAFT-028"
+      ],
+      "expected_answer_points": [
+        "Satellite Control Centre/s (SCC) should be located within the territory of the Union of India",
+        "Alternatively may be located at a place authorised by CAISS based on the technical requirements"
+      ],
+      "notes": "Revised in v3: removed unsupported special-case/WPC/DOT-clearance conditions; matches 3.6.4 evidence."
+    },
+    {
+      "id": "CAND-029",
+      "question_id": "CAND-029",
+      "type": "answerable",
+      "question": "What does section 3.6.5 require when a satellite system's SCC is located outside India?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.5"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-029",
+          "evidence_id": "CAND-029-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.5",
+          "start_char": 1883,
+          "end_char": 2256,
+          "exact_supporting_excerpt": "3.6.5 The Satellite Systems, whose SCC is loca ted in a territory ot her than India shall \nbe required to shift the SCC to a location insi de the territory of the Union of India within \na reasonable period as determined by CAI SS but not exceeding two years from the time \nthe license is granted. After the SCC is shif ted within India there shall be no other SCC \noutside.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.5::off16813",
+      "replaces_draft_ids": [
+        "DRAFT-029"
+      ],
+      "notes": "Revised in v3: corrected to mandatory shift requirement and added no-other-SCC-outside condition per 3.6.5.",
+      "expected_answer_points": [
+        "Satellite systems whose SCC is located in a territory other than India shall be required to shift the SCC to a location inside the territory of the Union of India within a reasonable period as determined by CAISS but not exceeding two years from the time the license is granted",
+        "After the SCC is shifted within India there shall be no other SCC outside"
+      ]
+    },
+    {
+      "id": "CAND-030",
+      "question_id": "CAND-030",
+      "type": "answerable",
+      "question": "What regulatory control does WPC/MOC have over the SCC in the event of harmful interference under section 3.6.6?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.6"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-030",
+          "evidence_id": "CAND-030-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.6",
+          "start_char": 2260,
+          "end_char": 2381,
+          "exact_supporting_excerpt": "3.6.6 WPC/MOC shall have regulatory control over the SCC f acility in the event of \ninterference to other radio services.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.6::off17190",
+      "replaces_draft_ids": [
+        "DRAFT-030"
+      ],
+      "expected_answer_points": [
+        "WPC/MOC shall have regulatory control over the SCC facility in the event of interference to other radio services"
+      ],
+      "notes": "Revised in v3: removed unsupported closure/safety-service powers; matches 3.6.6 evidence."
+    },
+    {
+      "id": "CAND-031",
+      "question_id": "CAND-031",
+      "type": "answerable",
+      "question": "What categories of orbit-spectrum authorisation/notification are covered by section 3.6.7 (a)-(e)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.7"
+      ],
+      "relevant_source_pages": [
+        7
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-031",
+          "evidence_id": "CAND-031-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 7,
+          "clause_id": "3.6.7",
+          "start_char": 2385,
+          "end_char": 2864,
+          "exact_supporting_excerpt": "3.6.7 The authorisation to operate and the or bit-spectrum notification/registration may \nbe done for all satellite communications services: \n \n(a) for new orbit-spectrum as per requirements \n(b) in the unplanned bands \n(c) in the planned bands as per the ITU established Plans \n(d) for the allotted orbital slot s as per ITU established Plans \n(e) at frequency bands and orbita l slots for which India has set up \ncoordination process already in anticipation of requirements \n 7",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: corrected categories to match 3.6.7 evidence.",
+      "replaces_draft_ids": [
+        "DRAFT-031"
+      ],
+      "expected_answer_points": [
+        "(a) for new orbit-spectrum as per requirements",
+        "(b) in the unplanned bands",
+        "(c) in the planned bands as per the ITU established Plans",
+        "(d) for the allotted orbital slots as per ITU established Plans",
+        "(e) at frequency bands and orbital slots for which India has set up coordination process already in anticipation of requirements"
+      ]
+    },
+    {
+      "id": "CAND-032",
+      "question_id": "CAND-032",
+      "type": "answerable",
+      "question": "For competing applications under sections 3.6.7(a) and 3.6.7(b), how does section 3.6.8 determine priority and what happens if applicants cannot resolve the conflict?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.8",
+        "3.6.7"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-032",
+          "evidence_id": "CAND-032-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.8",
+          "start_char": 0,
+          "end_char": 725,
+          "exact_supporting_excerpt": "3.6.8 For 3.6.7(a) and 3.6.7(b) other conditions  being fulfilled, authorisation and \nnotification/co-ordination/registration shall be done on a first come first served basis. In \ncase of a conflict, Government owned system shall have prio rity. In case two or more \nnon-governmental systems ask for the same or bit spectrum the Administration shall hold \ndiscussions with the Applicants and try to fulfill all the requirements. In case such a \nsolution is not possible, the Administartion may file a common Advanced Publication of \nInformation (API) and take a decision on the choice of the Applicant at the stage of AP \nS4 filing (Appendix 3) of ITU Radio Regulatio ns or later depending upon the progress of \ncoordination.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: points aligned to 3.6.8 evidence; removed unsupported commercial-interest/coordination-deadline phrasing.",
+      "replaces_draft_ids": [
+        "DRAFT-032"
+      ],
+      "expected_answer_points": [
+        "For 3.6.7(a) and 3.6.7(b), other conditions being fulfilled, authorisation and notification/co-ordination/registration shall be done on a first come first served basis",
+        "In case of a conflict, Government owned system shall have priority",
+        "If two or more non-governmental systems ask for same orbit spectrum, Administration shall hold discussions with Applicants and try to fulfill all requirements",
+        "If such a solution is not possible, Administration may file a common Advanced Publication of Information (API) and take a decision on the choice of Applicant at the stage of AP S4 filing (Appendix 3) of ITU Radio Regulations or later depending upon the progress of coordination"
+      ]
+    },
+    {
+      "id": "CAND-033",
+      "question_id": "CAND-033",
+      "type": "answerable",
+      "question": "Under section 3.6.9, which applicant can be considered for authorisation in cases 3.6.7(c) and 3.6.7(d), and what additional licences/clearances are required?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.9"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-033",
+          "evidence_id": "CAND-033-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.9",
+          "start_char": 729,
+          "end_char": 1194,
+          "exact_supporting_excerpt": "3.6.9 For 3.6.7(c) and 3.6.7(d) above, where these are linked to particular service (e.g., \nDirect Broadcast Satellite Service (DBS)), only the Licensee for the service could be \nconsidered as the Applicant. In this case a service operating license is not adequate and \nthe Licensee shall apply for th e satellite operating license a nd appropriate orbit spectrum \nlicense as well following the procedure for establishment and operation of Indian Satellite \nSystem.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: points aligned to actual 3.6.9 meaning.",
+      "replaces_draft_ids": [
+        "DRAFT-033"
+      ],
+      "expected_answer_points": [
+        "For 3.6.7(c) and 3.6.7(d), where linked to a particular service (e.g., DBS), only the Licensee for the service could be considered as the Applicant",
+        "In this case a service operating license is not adequate and the Licensee shall apply for the satellite operating license and appropriate orbit spectrum license as well following the procedure for establishment and operation of Indian Satellite System"
+      ]
+    },
+    {
+      "id": "CAND-034",
+      "question_id": "CAND-034",
+      "type": "answerable",
+      "question": "How does ICC make orbit-spectrum available to non-governmental applicants under section 3.6.10?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.10"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-034",
+          "evidence_id": "CAND-034-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.10",
+          "start_char": 1198,
+          "end_char": 1546,
+          "exact_supporting_excerpt": "3.6.10 For 3.6.7(e) above, INSAT Coordination Committee (ICC), through its Secretariat \nresident in DOS, shall announce its intention to make the orbit spectrum available for \nnon-governmental applicants and invite ap plications giving a fixed closing date. \nFollowing this, the procedure described for 3.6.7(a) and 3.6.7(b) above shall be adopted.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.10::off18994",
+      "replaces_draft_ids": [
+        "DRAFT-034"
+      ],
+      "expected_answer_points": [
+        "For 3.6.7(e), ICC through its Secretariat resident in DOS shall announce its intention to make the orbit spectrum available for non-governmental applicants and invite applications giving a fixed closing date",
+        "Following this, the procedure described for 3.6.7(a) and 3.6.7(b) above shall be adopted"
+      ],
+      "notes": "Revised in v3: removed unsupported shortlisting/3.7.1 process; matches 3.6.10 evidence."
+    },
+    {
+      "id": "CAND-035",
+      "question_id": "CAND-035",
+      "type": "answerable",
+      "question": "When conflicting demands for orbit-spectrum cannot be resolved technically under section 3.6.11, which system gets preference?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.11"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-035",
+          "evidence_id": "CAND-035-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.11",
+          "start_char": 1550,
+          "end_char": 1844,
+          "exact_supporting_excerpt": "3.6.11 In all the above cases, in the event of conflicting demands from two or more \napplicants which could not be resolved satisfactorily by adjusting the technical \nparameters, preference shall be given to the systems that propose to use satellites built in \nIndia and/or launched from India.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.11::off19346",
+      "replaces_draft_ids": [
+        "DRAFT-035"
+      ],
+      "expected_answer_points": [
+        "In event of conflicting demands from two or more applicants which could not be resolved satisfactorily by adjusting technical parameters, preference shall be given to systems that propose to use satellites built in India and/or launched from India"
+      ],
+      "notes": "Revised in v3: corrected preference to built-in-India and/or launched-from-India per 3.6.11."
+    },
+    {
+      "id": "CAND-036",
+      "question_id": "CAND-036",
+      "type": "answerable",
+      "question": "Before authorising satellite systems and ITU filings under section 3.6.12, what compatibility must DOS/Administration ensure?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.12"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-036",
+          "evidence_id": "CAND-036-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.12",
+          "start_char": 1848,
+          "end_char": 2142,
+          "exact_supporting_excerpt": "3.6.12 Before authorising the establishment of  satellite systems and ITU filings for \nApplicants, DOS and the Administration sha ll ensure that the proposed system is \ncompatible with other existing and planned In dian Satellite Systems including Satellite \nSystems of the Government of India.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.12::off19644",
+      "replaces_draft_ids": [
+        "DRAFT-036"
+      ],
+      "expected_answer_points": [
+        "Before authorising establishment of satellite systems and ITU filings for Applicants, DOS and Administration shall ensure proposed system is compatible with other existing and planned Indian Satellite Systems including Satellite Systems of the Government of India"
+      ],
+      "notes": "Revised in v3: removed unsupported expansion/harmful-interference points; matches 3.6.12 evidence."
+    },
+    {
+      "id": "CAND-037",
+      "question_id": "CAND-037",
+      "type": "answerable",
+      "question": "Who bears the costs incurred by DOS and Administration in processing applications and ITU filings under section 3.6.13?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.6.13"
+      ],
+      "relevant_source_pages": [
+        8
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-037",
+          "evidence_id": "CAND-037-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 8,
+          "clause_id": "3.6.13",
+          "start_char": 2146,
+          "end_char": 2387,
+          "exact_supporting_excerpt": "3.6.13 Any costs incurred by DOS and Administra tion in carrying out these procedures \nshall be recovered from the applicant/s. The cost towards filing th e API and subsequent \ncoordination, notification etc. shall be borne by the Applicant.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.6.13::off19942",
+      "replaces_draft_ids": [
+        "DRAFT-037"
+      ],
+      "expected_answer_points": [
+        "Any costs incurred by DOS and Administration in carrying out these procedures shall be recovered from the applicant/s",
+        "Cost towards filing the API and subsequent coordination, notification etc. shall be borne by the Applicant"
+      ],
+      "notes": "Revised in v3: distinguishes DOS/Administration procedure costs recovered from applicant(s) vs API/coordination/notification costs borne by Applicant (3.6.13)."
+    },
+    {
+      "id": "CAND-038",
+      "question_id": "CAND-038",
+      "type": "answerable",
+      "question": "What must the process of giving an operating licence ensure under section 4.4.6?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "4.4.6"
+      ],
+      "relevant_source_pages": [
+        15
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-038",
+          "evidence_id": "CAND-038-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 15,
+          "clause_id": "4.4.6",
+          "start_char": 5,
+          "end_char": 219,
+          "exact_supporting_excerpt": "4.4.6 The process of giving operating license  must ensure that the system is \ninternationally coordinated for frequency and orb it. It should also ensure that the security \nconcerns are fully addressed. \n \n \n*****",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Replaced per semantic review: original 3.7 intro question not supported by cited evidence; replaced with valid 4.4.6 question.",
+      "replaces_draft_ids": [
+        "DRAFT-038"
+      ],
+      "expected_answer_points": [
+        "Process must ensure system is internationally coordinated for frequency and orbit",
+        "Must ensure security concerns are fully addressed"
+      ]
+    },
+    {
+      "id": "CAND-039",
+      "question_id": "CAND-039",
+      "type": "answerable",
+      "question": "What information must an applicant submit to CAISS for a new Indian Satellite System proposal under section 3.7.1?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.1"
+      ],
+      "relevant_source_pages": [
+        9
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1",
+          "start_char": 0,
+          "end_char": 548,
+          "exact_supporting_excerpt": "3.7.1 INFORMATION TO BE PROVIDED BY THE APPLICANT \n \nThe Applicant shall make an application for Operating an Indian Satellite \nSystem/Network to CAISS (addressed to the CAISS Secretariat resident at Department of \nSpace) giving the following information: \n \n(i) Technical description of the proposed system including information on: \n(ii) Intended service, service area; \n(iii) Network descripti on and characteristics; \n(iv) Spacecraft description, including na ture and capabilitie s of all payloads \nand systems; \n(ii) Spacecraft Launch Vehicle",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.2",
+          "start_char": 552,
+          "end_char": 611,
+          "exact_supporting_excerpt": "3.7.1.2 Project Plan with key milestones clearly identified",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E03",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.3",
+          "start_char": 615,
+          "end_char": 825,
+          "exact_supporting_excerpt": "3.7.1.3 Management Information including \n \n(i) Methodology and source of selection of spacecraft and launch; \n(ii) Arrangements for third party liability insurance \n(iii) Management plan and control mechanisms",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E04",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.4",
+          "start_char": 829,
+          "end_char": 919,
+          "exact_supporting_excerpt": "3.7.1.4 Licensing information including operating license obtained already or applied for.",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E05",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.5",
+          "start_char": 923,
+          "end_char": 1255,
+          "exact_supporting_excerpt": "3.7.1.5 Evidence that the Applicant has current financial ability to meet the cost of \nconstruction and launch of the proposed sate llite(s) and that it has the financial \nresources to operate the system. A broad business plan of th e Applicant showing \nthe intended sources of funding and estimated revenues shall also be provided.",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-039",
+          "evidence_id": "CAND-039-E06",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.6",
+          "start_char": 1259,
+          "end_char": 1555,
+          "exact_supporting_excerpt": "3.7.1.6 Orbit-spectrum requirements including al ternate choices indicating priority. The \ninformation on the proposed system al ong with data required for Advanced \nPublication Information (API) of Radio Regulations and Interference Analysis \nincluding frequency sharing with terrestrial system.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: added complete 3.7.1 evidence spans (3.7.1, 3.7.1.2-3.7.1.6) so evidence supports full question; points aligned to those excerpts.",
+      "replaces_draft_ids": [
+        "DRAFT-039"
+      ],
+      "expected_answer_points": [
+        "Technical description of proposed system including spacecraft/payload/systems and launch vehicle",
+        "Intended service, service area, and network description/characteristics",
+        "Project plan with key milestones clearly identified",
+        "Management information including methodology/source of spacecraft and launch selection, arrangements for third party liability insurance, and management plan/control mechanisms",
+        "Licensing information including operating license obtained already or applied for",
+        "Evidence of current financial ability to meet construction and launch costs and financial resources to operate system; broad business plan showing intended sources of funding and estimated revenues",
+        "Orbit-spectrum requirements including alternate choices indicating priority, with API data and interference analysis including frequency sharing with terrestrial system"
+      ]
+    },
+    {
+      "id": "CAND-040",
+      "question_id": "CAND-040",
+      "type": "answerable",
+      "question": "What management information must an applicant provide under section 3.7.1.3?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.1.3"
+      ],
+      "relevant_source_pages": [
+        9
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-040",
+          "evidence_id": "CAND-040-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.3",
+          "start_char": 615,
+          "end_char": 825,
+          "exact_supporting_excerpt": "3.7.1.3 Management Information including \n \n(i) Methodology and source of selection of spacecraft and launch; \n(ii) Arrangements for third party liability insurance \n(iii) Management plan and control mechanisms",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.7.1.3::off21018",
+      "replaces_draft_ids": [
+        "DRAFT-040"
+      ],
+      "expected_answer_points": [
+        "Methodology and source of selection of spacecraft and launch",
+        "Arrangements for third party liability insurance",
+        "Management plan and control mechanisms"
+      ],
+      "notes": "Revised in v3: corrected points to actual 3.7.1.3 management information (not general applicant/ownership details)."
+    },
+    {
+      "id": "CAND-041",
+      "question_id": "CAND-041",
+      "type": "answerable",
+      "question": "What evidence of financial ability and business plan details must an applicant provide under section 3.7.1.5?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.1.5"
+      ],
+      "relevant_source_pages": [
+        9
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-041",
+          "evidence_id": "CAND-041-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.5",
+          "start_char": 923,
+          "end_char": 1255,
+          "exact_supporting_excerpt": "3.7.1.5 Evidence that the Applicant has current financial ability to meet the cost of \nconstruction and launch of the proposed sate llite(s) and that it has the financial \nresources to operate the system. A broad business plan of th e Applicant showing \nthe intended sources of funding and estimated revenues shall also be provided.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.7.1.5::off21326",
+      "replaces_draft_ids": [
+        "DRAFT-041"
+      ],
+      "expected_answer_points": [
+        "Evidence that Applicant has current financial ability to meet the cost of construction and launch of the proposed satellite(s) and has financial resources to operate the system",
+        "A broad business plan showing intended sources of funding and estimated revenues shall also be provided"
+      ],
+      "notes": "Revised in v3: aligned to 3.7.1.5 evidence (construction/launch/operation costs and funding/revenue business plan)."
+    },
+    {
+      "id": "CAND-042",
+      "question_id": "CAND-042",
+      "type": "answerable",
+      "question": "What orbit-spectrum and interference information must be submitted under section 3.7.1.6?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.1.6"
+      ],
+      "relevant_source_pages": [
+        9
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-042",
+          "evidence_id": "CAND-042-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.1.6",
+          "start_char": 1259,
+          "end_char": 1555,
+          "exact_supporting_excerpt": "3.7.1.6 Orbit-spectrum requirements including al ternate choices indicating priority. The \ninformation on the proposed system al ong with data required for Advanced \nPublication Information (API) of Radio Regulations and Interference Analysis \nincluding frequency sharing with terrestrial system.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.7.1.6::off21662",
+      "replaces_draft_ids": [
+        "DRAFT-042"
+      ],
+      "expected_answer_points": [
+        "Orbit-spectrum requirements including alternate choices indicating priority",
+        "Information on proposed system along with data required for Advanced Publication Information (API) of Radio Regulations and Interference Analysis including frequency sharing with terrestrial system"
+      ],
+      "notes": "Revised in v3: removed unsupported mitigation-plans point; matches 3.7.1.6 evidence."
+    },
+    {
+      "id": "CAND-043",
+      "question_id": "CAND-043",
+      "type": "answerable",
+      "question": "Under section 3.7.2.1, what are the CAISS Secretariat processing steps for an application, and what happens after CAISS approval?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.1"
+      ],
+      "relevant_source_pages": [
+        9,
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-043",
+          "evidence_id": "CAND-043-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 9,
+          "clause_id": "3.7.2.1",
+          "start_char": 1601,
+          "end_char": 2759,
+          "exact_supporting_excerpt": "3.7.2.1 Based on the above information the CAISS Secretariat shall process the \napplication of CAISS approval. CAISS Secret ariat may ask for additional information on \ntechnical details, equipment configuration/ specifications, the proposed locations, space \ncraft design details etc. for the purpose of evaluating the proposal. The approval may be \nprocessed through circulation of the docum ent. After the CAISS approval the Orbit-\nSpectrum requirements and the co-ordination information shall be passed on to the \nAdministration for ITU filings. The financial and other information shall also be passed \non to the Administration for meeting any due diligence requirements of ITU. The \nAdministration means the ‘Wireless Planning an d Coordination Wing’ of the Ministry of \nCommunications (WPC/MOC). Based on CAI SS approval, DOS shall also issue an \n 9authorisation for establishing and operating the space station subjec t to successful inter-\nsystem co-ordination of the proposed system. The authorisation shall also prescribe a \nreasonable time-limit (depending on the type of  system), but not less than three years for \nthe commencement of service. ",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-043",
+          "evidence_id": "CAND-043-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.1",
+          "start_char": 302,
+          "end_char": 481,
+          "exact_supporting_excerpt": "CAISS may, at its discretion grant relaxation of this limit \nfor reasons to be recorded. Department of  Space may also levy a reasonable processing \nfee for providing the license.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: points aligned to actual 3.7.2.1 evidence (both chunks) instead of prior mismatched workflow.",
+      "replaces_draft_ids": [
+        "DRAFT-043"
+      ],
+      "expected_answer_points": [
+        "CAISS Secretariat processes application for CAISS approval and may ask for additional information on technical details, equipment configuration/specifications, proposed locations, spacecraft design details etc. for evaluating proposal",
+        "Approval may be processed through circulation of document",
+        "After CAISS approval, orbit-spectrum requirements and coordination information passed to Administration for ITU filings; financial and other information also passed for any due diligence requirements of ITU",
+        "Administration may ask for more information; on receiving requested information Administration shall make filing and proceed with further coordination as necessary",
+        "Subject to successful inter-system coordination and other requirements, Department of Space shall authorise the Applicant to commission and own/operate the satellite system/network",
+        "Orbit-spectrum allotment/permission to operate satellite for Indian registered satellite system to commence within 5 years of end of API period; CAISS may grant relaxation for reasons to be recorded",
+        "Department of Space may also levy a reasonable processing fee for providing the license"
+      ]
+    },
+    {
+      "id": "CAND-044",
+      "question_id": "CAND-044",
+      "type": "answerable",
+      "question": "May Department of Space charge a fee for issuing a satellite system operating licence under section 3.7.2.2?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.2"
+      ],
+      "relevant_source_pages": [
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-044",
+          "evidence_id": "CAND-044-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.2",
+          "start_char": 485,
+          "end_char": 623,
+          "exact_supporting_excerpt": "3.7.2.2 Department of Space may charge a re asonable fee for issuing a license for \nestablishing and operating an Indian Satellite System.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.2::off23345",
+      "replaces_draft_ids": [
+        "DRAFT-044"
+      ],
+      "expected_answer_points": [
+        "Department of Space may charge a reasonable fee for issuing a license for establishing and operating an Indian Satellite System"
+      ],
+      "notes": "Revised in v3: wording aligned to 3.7.2.2 (establishing and operating an Indian Satellite System)."
+    },
+    {
+      "id": "CAND-045",
+      "question_id": "CAND-045",
+      "type": "answerable",
+      "question": "Does a Space Station Operating License imply clearance for satellite-delivered services or network operation under section 3.7.2.3?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.3"
+      ],
+      "relevant_source_pages": [
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-045",
+          "evidence_id": "CAND-045-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.3",
+          "start_char": 627,
+          "end_char": 927,
+          "exact_supporting_excerpt": "3.7.2.3 Issue of the above Space Station Oper ating License does not imply granting of \nservice Operating License or Frequency/Siting clearances for ground stations. These must \nbe obtained by the Applicant separately from th e appropriate authorities in India or other \ncountries as the case may be.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "source_chunk_id": "satcom-ngp::ARTICLE-3::3.7.2.3::off23487",
+      "replaces_draft_ids": [
+        "DRAFT-045"
+      ],
+      "expected_answer_points": [
+        "Issue of Space Station Operating License does not imply granting of service Operating License or Frequency/Siting clearances for ground stations",
+        "These must be obtained by the Applicant separately from the appropriate authorities in India or other countries as the case may be"
+      ],
+      "notes": "Revised in v3: explicitly names service Operating License and Frequency/Siting clearances for ground stations as in 3.7.2.3."
+    },
+    {
+      "id": "CAND-046",
+      "question_id": "CAND-046",
+      "type": "answerable",
+      "question": "Under Article 1 of the SATCOM NGP, how does the government treat proposals for operations from Indian soil using Indian satellites versus foreign satellites?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "ARTICLE-1"
+      ],
+      "relevant_source_pages": [
+        1
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-046",
+          "evidence_id": "CAND-046-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 1,
+          "clause_id": "",
+          "start_char": 175,
+          "end_char": 1076,
+          "exact_supporting_excerpt": "ARTICLE-1: NORMS, GUIDELINES AND PROCEDURES CONCERNING \nALLOWING INDIAN PARTIES TO PROVIDE SERVICES \nINCLUDING UPLINKING OF TV  SIGNALS WITH INDIAN \nSATELLITES \n \nGovernment of India has decided that the Satellite Communications  Policy should be \nimplemented in such a manner that while ope rations from Indian soil may be allowed \nwith both Indian and foreign Satellites, proposal s envisaging use of I ndian Satellites will \nbe accorded preferential treatment. The norms for  operating with satellites from Indian \nsoil shall be formulated by the respective Administrative Ministry/Department in \naccordance with the above directive and also in accordance with the Articles-2, 3 and 4 of \nthis Satellite Communications Norms, Guidelines and Procedures. For instance, in case of \nBroadcasting (TV and Sound) the conditions will be governed by the Broadcast Bill as \nmay be passed by the Parliament. ",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Adds missing Article 1 coverage (preferential treatment / operations from Indian soil). Kept after semantic review.",
+      "expected_answer_points": [
+        "Proposals envisaging use of Indian Satellites will be accorded preferential treatment",
+        "Operations from Indian soil may be allowed with both Indian and foreign satellites"
+      ]
+    },
+    {
+      "id": "CAND-047",
+      "question_id": "CAND-047",
+      "type": "answerable",
+      "question": "What factors led to the creation of specific norms for using INSAT capacity by non-government parties (section 2.2)?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.2"
+      ],
+      "relevant_source_pages": [
+        1,
+        2
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-047",
+          "evidence_id": "CAND-047-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 1,
+          "clause_id": "2.2",
+          "start_char": 1930,
+          "end_char": 2844,
+          "exact_supporting_excerpt": "2.2 FACTORS LEADING TO THE NORMS \n \nINSAT is a multi-agency, multi-purpose satellite system providing \nTelecommunications, Broadcasting and Meteorological services.  It is a joint venture \nof the Department of Space, Department of Telecommunications, Department of \nScience and Technology and the Ministry of Informa tion and Broadcasting.  The \nsatellite in the system are either built by DOS or procured.  It may also lease \ntransponders from other satellite systems to augment its capacity.  The ground system \nestablishment and operation is the responsibility of the respective \n 1Department/Ministry.  The INSAT Progr amme is managed by the INSAT Co-\nordination Committee (ICC) with the technical support of  its Technical Advisory \nGroup (TAG).  The predominant users of IN SAT communications capacity at present \nare the Department of Telecommunications (DOT), Doordarshan (DD) and All India \nRadio (AIR).  ",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-047",
+          "evidence_id": "CAND-047-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 2,
+          "clause_id": "2.2",
+          "start_char": 329,
+          "end_char": 1674,
+          "exact_supporting_excerpt": "The other major users are National Informatics Centre, Ministry of \nDefence, Security Agencies, Several Pub lic Sector Units, educational sector and \nVSAT operations.  Thus the use of IN SAT by non-governmental users is not an \nentirely new idea and there are existing pr ovisions and procedur es.  However, the \nnew developments or anticipated developments that have led to a need for drawing up \nspecific norms for the use of INSAT by non-governmental agencies are: \n \n(a) The formation of Prasar Bharati and imminent formation of a \ncorporate structure for DOT operations \n(b) The insistence of Planning Commis sion and Finance Ministry for the \ncreation of a corpus fund for INSA T System and the endorsement of \nthe same by the Cabinet \n(c) The entry of private sect or in both broadcasting and \ntelecommunications and the need to cater  to the needs of this sector in \nthe area of satellite communications \n(d) The need to operate, in the long term, the communications \ninfrastructure of India through Indian controlled systems \n(e) The steps taken to incorporate cap acity in the INSAT system for lease \nto private operators and for bulk lease. \n(f) Establishment of several Private Global Satellite Communication \nSystems and the imminent privatization of INTELSAT and \nINMARSAT \n(g) The commitments made by India in the WTO forums, etc.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: replaced generic market-growth points with factors actually listed in section 2.2 evidence.",
+      "expected_answer_points": [
+        "Formation of Prasar Bharati and imminent formation of a corporate structure for DOT operations",
+        "Insistence of Planning Commission and Finance Ministry for creation of a corpus fund for INSAT System and requirement that operation must be on sound commercial principles",
+        "Enabling of entry of private sector in telecommunication space services and proposed privatisation of certain INSAT space segment capacities (1997 budget speech reference as stated)",
+        "Proposals by private parties to lease INSAT transponders; recent practice of leasing in small quantities on experimental basis / in bulk to intermediaries",
+        "Global trend of several privately-owned international/national/domestic satellite communication systems",
+        "Convergence of broadcasting and telecommunications leading to overlap in use of transponders",
+        "Satellite as strong contender for last-mile connectivity and major medium for broadcasting to households; licensing of broadcasting and DTH services to private sector increasing demand",
+        "Expected entry of multi-media, large demand for digital connectivity, and high-power satellites making DTH/VSAT networks commercially viable",
+        "WTO commitments (as stated in section)"
+      ]
+    },
+    {
+      "id": "CAND-048",
+      "question_id": "CAND-048",
+      "type": "answerable",
+      "question": "Can INSAT capacity also be made available to foreign parties, and where may they operate?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep_with_wording_fix",
+      "relevant_clause_ids": [
+        "2.6.3"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-048",
+          "evidence_id": "CAND-048-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.6.3",
+          "start_char": 1637,
+          "end_char": 1743,
+          "exact_supporting_excerpt": "2.6.3 The INSAT capacity may also be made av ailable to foreign parties for operation \nin India or abroad.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported commercial-basis/Indian-demand-first claims; matches 2.6.3 evidence. Final gate wording fix: removed unsupported \"on what basis\" phrasing; evidence supports availability and operation in India or abroad.",
+      "expected_answer_points": [
+        "INSAT capacity may also be made available to foreign parties for operation in India or abroad"
+      ]
+    },
+    {
+      "id": "CAND-049",
+      "question_id": "CAND-049",
+      "type": "answerable",
+      "question": "Under section 2.7, under what conditions may Department of Space/INSAT build additional capacity at the request of a non-governmental party?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "2.7"
+      ],
+      "relevant_source_pages": [
+        4
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-049",
+          "evidence_id": "CAND-049-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 4,
+          "clause_id": "2.7",
+          "start_char": 2513,
+          "end_char": 3328,
+          "exact_supporting_excerpt": "2.7     ADDITIONAL CAPACITY ON INSAT \n \nDepartment of Space/INSAT may build in  capacity for a non-governmental Party \nat its request based on commercial considerat ions and if technical ly feasible without \n 4adversely affecting the capacity for already projected, accepted and funded Government \nneeds. The additional capacity could be for pr oviding services in India or abroad. Such \ncapacity shall not be deemed part of the IN SAT capacity from Indian Regulations point \nof view unless ICC specifically declares it to be so. However, Department of \nSpace/INSAT shall ensure that providing additional capacity to foreign agencies are in \naccordance with the Government of India policies. ICC shall be kept informed of such \nsteps. The commercial and other terms will be determined by Department of \nSpace/INSAT.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: added GoI-policy/ICC-informed/commercial-terms conditions present in 2.7 evidence.",
+      "expected_answer_points": [
+        "Department of Space/INSAT may build in capacity for a non-governmental Party at its request based on commercial considerations and if technically feasible",
+        "Must not adversely affect capacity for already projected, accepted and funded Government needs",
+        "Additional capacity could be for providing services in India or abroad; such capacity shall not be deemed part of INSAT capacity from Indian Regulations point of view unless ICC specifically declares it to be so",
+        "Department of Space/INSAT shall ensure that providing additional capacity to foreign agencies is in accordance with Government of India policies",
+        "ICC shall be kept informed of such steps",
+        "Commercial and other terms will be determined by Department of Space/INSAT"
+      ]
+    },
+    {
+      "id": "CAND-050",
+      "question_id": "CAND-050",
+      "type": "answerable",
+      "question": "What is the purpose of Department of Space authorisation for an Indian satellite system under section 3.4.1?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.4.1"
+      ],
+      "relevant_source_pages": [
+        5
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-050",
+          "evidence_id": "CAND-050-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 5,
+          "clause_id": "3.4.1",
+          "start_char": 2212,
+          "end_char": 2746,
+          "exact_supporting_excerpt": "3.4.1 Authorisation from Department of Space to own and operate an Indian registered \nsatellite system, including the spacecraft control centre. \n 5 \nThis authorisation is from the point of view  of ensuring that the system will operate in \naccordance with the UN Outer Space Treaty a nd other associated treaties to which \nGovernment of India is a Signa tory. This authorisation shall also take into  account any \nsecurity related concerns and ensure that th e system is in conformity with the extant \nSpace Policy of the Government.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: replaced frequency/orbit-spectrum-plan point with conformity to extant Space Policy as stated in 3.4.1.",
+      "expected_answer_points": [
+        "Authorisation from Department of Space to own and operate an Indian registered satellite system, including the spacecraft control centre",
+        "Ensures system will operate in accordance with UN Outer Space Treaty and other associated treaties to which Government of India is a Signatory",
+        "Takes into account any security related concerns and ensures system is in conformity with the extant Space Policy of the Government"
+      ]
+    },
+    {
+      "id": "CAND-051",
+      "question_id": "CAND-051",
+      "type": "answerable",
+      "question": "Under section 3.5, which committee acts as the single window for clearing the first two authorisations, and what roles do its CAISS Secretariat and WPC play?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.5"
+      ],
+      "relevant_source_pages": [
+        6
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-051",
+          "evidence_id": "CAND-051-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.5",
+          "start_char": 1139,
+          "end_char": 2130,
+          "exact_supporting_excerpt": "3.5 RESPONSIBLE AUTHORITY FOR ISSUE OF LICENSES \n \nIn so far as the first two authorisati ons/licenses of 3.4 a bove are concerned a \ncommittee consisting of Secretaries to the Go vernment of India in the Department of \nSpace, Department of Telecommunications, Ministry of Information and Broadcasting, \nMinistry of Home Affairs, Secretary (R), Ministry of Defence and Ministry of Industry \n(Department of Industrial Policy and Prom otion) with Wireless Advisor to the \nGovernment of India as a Permanent Invitee shall be the single window for clearing the \nsystems. The Committee shall be chaired by th e Secretary, Department of Space. The \nSecretariat of the Committee for authorising the Establishment and Operation of Indian \nSatellite Systems (CAISS) shall be resident in the Department of Space. After the CAISS \napproval the authorisations/licenses for the establishment and operation of the Satellite \nSystem shall be issued by Department of Space following its norm al procedures. ",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-051",
+          "evidence_id": "CAND-051-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 6,
+          "clause_id": "3.5",
+          "start_char": 2130,
+          "end_char": 2212,
+          "exact_supporting_excerpt": "WPC \nshall also indicate the intersystem and terrestrial coordination as required.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: trimmed overstated CAISS/WPC responsibilities to those supported by 3.5 evidence.",
+      "expected_answer_points": [
+        "Committee of Secretaries acts as single window for clearing the first two authorisations/licenses of 3.4 (a & b); chaired by Secretary, Department of Space with specified members and Wireless Advisor as permanent invitee; may co-opt others; quorum requires at least two members other than Chairman",
+        "Secretariat of the Committee (CAISS) is resident in Department of Space",
+        "On CAISS recommendations, Department of Space shall issue the authorisations after getting the approval of the Government (licensing authority)",
+        "Frequency coordination, issue of license and formal filing with ITU is by Wireless Planning & Coordination Wing (WPC); WPC shall also indicate intersystem and terrestrial coordination as required"
+      ]
+    },
+    {
+      "id": "CAND-052",
+      "question_id": "CAND-052",
+      "type": "answerable",
+      "question": "After the API stage, what updated information and coordination-related data must the Applicant provide under section 3.7.2.4?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.4"
+      ],
+      "relevant_source_pages": [
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-052",
+          "evidence_id": "CAND-052-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.4",
+          "start_char": 931,
+          "end_char": 1171,
+          "exact_supporting_excerpt": "3.7.2.4 After the API stage, th e Applicant shall provide updated and more detailed \ninformation on the items enumerated under 3.7.1 and coordination data as per APS4 \n(Appendix 3) as may be required by CAISS Secretariat and Administration.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported one-year-deadline/other requirements; matches 3.7.2.4 evidence.",
+      "expected_answer_points": [
+        "After the API stage, Applicant shall provide updated and more detailed information on items enumerated under 3.7.1",
+        "Shall provide coordination data as per APS4 (Appendix 3) as may be required by CAISS Secretariat and Administration"
+      ]
+    },
+    {
+      "id": "CAND-053",
+      "question_id": "CAND-053",
+      "type": "answerable",
+      "question": "If the applicant's information is satisfactory for proceeding with ITU coordination, what steps must the Indian Administration take under section 3.7.2.5?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.5"
+      ],
+      "relevant_source_pages": [
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-053",
+          "evidence_id": "CAND-053-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.5",
+          "start_char": 1175,
+          "end_char": 1594,
+          "exact_supporting_excerpt": "3.7.2.5 If the information provided by th e Applicant under 3.7.2.4 above is found \nsatisfactory for pursuing the coordination proc ess with ITU, the Indian Administration \nshall take all necessary steps to inform, c oordinate, notify and register the Satellite \nSystem/Network in an expeditious manner. The Administration shall prescribe a \nreasonable fee for making the filing and further processing the coordination.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised per semantic review: corrected responsible actor (Indian Administration) and includes fee point.",
+      "expected_answer_points": [
+        "Indian Administration shall take all necessary steps to inform, coordinate, notify and register the Satellite System/Network in an expeditious manner",
+        "Administration shall prescribe a reasonable fee for making the filing and further processing the coordination"
+      ]
+    },
+    {
+      "id": "CAND-054",
+      "question_id": "CAND-054",
+      "type": "answerable",
+      "question": "Under section 3.7.2.6, who bears the risk and cost if ITU coordination is unsuccessful, and is successful coordination guaranteed?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "3.7.2.6"
+      ],
+      "relevant_source_pages": [
+        10
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-054",
+          "evidence_id": "CAND-054-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 10,
+          "clause_id": "3.7.2.6",
+          "start_char": 1598,
+          "end_char": 1836,
+          "exact_supporting_excerpt": "3.7.2.6 Filing and initiation of the ITU coordination process does not guarantee \nsuccessful coordination and shall be done at th e sole risk and cost of the Applicant. \nCAISS/DOS/Administration shall not be held responsible for the same.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised per semantic review: corrected actor (Applicant) and includes no-guarantee condition.",
+      "expected_answer_points": [
+        "Filing/initiation of ITU coordination process does not guarantee successful coordination",
+        "Done at the sole risk and cost of the Applicant",
+        "CAISS/DOS/Administration shall not be held responsible for the same"
+      ]
+    },
+    {
+      "id": "CAND-055",
+      "question_id": "CAND-055",
+      "type": "answerable",
+      "question": "Under what special cases may operations from Indian soil with foreign satellites be allowed under Article 4?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep_with_wording_fix",
+      "relevant_clause_ids": [
+        "ARTICLE-4"
+      ],
+      "relevant_source_pages": [
+        12
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-055",
+          "evidence_id": "CAND-055-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 12,
+          "clause_id": "ARTICLE-4",
+          "start_char": 342,
+          "end_char": 1714,
+          "exact_supporting_excerpt": "ARTICLE-4: NORMS, GUIDELINES AN D PROCEDURES REGARDING USE \nOF FOREIGN SATELLITES \n \nIn regard to the use of foreign satellites for services in India, Government states \nthat: \n \n (a) Operation from Indian soil with foreign satellites may be \nallowed only in special cases to be notified. These may be in the case of \noverseas services using internatio nal inter-governmental systems, \nsystems owned and operated by Indian Parties but registered in other \ncountries before rules for registrations have been formulated in India, \ninternational private systems where there is a substantial Indian \nparticipation by way of equity or in kind contribution and where \nconsidered necessary reciprocal a rrangements could be worked out \nwith the country/countries of registration or ownership. \n \n(b)  While operations from Indian  soil may be allowed with both \nIndian and foreign Satellites, propos als envisaging use of the Indian \nsatellites will be accorded preferential treatment. \n \n(c) Satellite broadcasting includi ng Direct to Home (DTH) TV \nbroadcasting, may be licensed by the Licensing Authority  constituted \nunder the relevant statute, on Indian  Satellite Systems or any other \nsatellite system, excepting those pr ohibited for the purpose by the \ncompetent authority, notified by the Central Government in this \nregard, on technical or security  considerations. ",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: kept only examples actually stated in Article 4 introductory evidence; removed unsupported extra details. Final gate wording fix: broadened to match Article 4 evidence (includes overseas inter-governmental systems example).",
+      "expected_answer_points": [
+        "Operation from Indian soil with foreign satellites may be allowed only in special cases to be notified",
+        "Examples stated: overseas services using international inter-governmental systems; systems owned and operated by Indian Parties but registered in other countries before rules for registrations have been formulated in India; international private systems where there is a substantial Indian participation by way of equity or in kind contribution and where considered necessary reciprocal arrangements could be worked out"
+      ]
+    },
+    {
+      "id": "CAND-056",
+      "question_id": "CAND-056",
+      "type": "answerable",
+      "question": "How does section 4.2 address international communications using inter-governmental systems, private-sector offshoots, and Indian satellites?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "4.2"
+      ],
+      "relevant_source_pages": [
+        13
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-056",
+          "evidence_id": "CAND-056-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 13,
+          "clause_id": "4.2",
+          "start_char": 203,
+          "end_char": 1077,
+          "exact_supporting_excerpt": "4.2 INTERNATIONAL COMMUNICATION SERVICES \n \nIn so far as International communication is concerned the existing practice of \nusing International Inter-Governmental Systems shall continue.  Private sector off-shoots, \nwhich retain their international character and include Indian equity will also be eligible. \nHowever, wherever Indian Satellites provide capacity and capability for international \ncommunications, the use of the same sha ll be allowed subject to International \nAgreements. The International communications  provider shall actively promote this use \nin accordance with the applicable intern ational agreements. The International \nCommunications Services will include PSTN, GMPCS, Value Added Services, \nProgramme Exchange etc., where one end of th e link terminates in a foreign country i.e., \nthe ‘call’ either originates or terminates  in a foreign country. ",
+          "status": "programmatically_validated_against_pdf"
+        },
+        {
+          "question_id": "CAND-056",
+          "evidence_id": "CAND-056-E02",
+          "source": "satcom-ngp.pdf",
+          "page": 13,
+          "clause_id": "4.2",
+          "start_char": 1077,
+          "end_char": 1328,
+          "exact_supporting_excerpt": "The Maritime Mobile \nSatellite Service (MMSS) and Aeronautical Mobile Satellite Servie (AMSS) may be \ntreated as International communications, even though there may be an element of \ndomestic traffic, in respect for operations with foreign satellites.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed unsupported submarine-cable/fibre-optic point; added service examples and MMSS/AMSS treatment actually present in 4.2 evidence.",
+      "expected_answer_points": [
+        "Existing practice of using International Inter-Governmental Systems shall continue",
+        "Private sector off-shoots which retain their international character and include Indian equity will also be eligible",
+        "Wherever Indian Satellites provide capacity and capability for international communications, use of same shall be allowed subject to International Agreements; international communications provider shall actively promote this use in accordance with applicable international agreements",
+        "International Communications Services will include PSTN, GMPCS, Value Added Services, Programme Exchange etc., where one end of the link terminates in a foreign country",
+        "MMSS and AMSS may be treated as International communications, even though there may be an element of domestic traffic, in respect for operations with foreign satellites"
+      ]
+    },
+    {
+      "id": "CAND-057",
+      "question_id": "CAND-057",
+      "type": "answerable",
+      "question": "Under section 4.4.1, what must the Administrative Ministry do before authorising any operations with foreign satellites?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "4.4.1"
+      ],
+      "relevant_source_pages": [
+        14
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-057",
+          "evidence_id": "CAND-057-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 14,
+          "clause_id": "4.4.1",
+          "start_char": 928,
+          "end_char": 1195,
+          "exact_supporting_excerpt": "4.4.1 The Administrative Ministry shall consult the Department of Space, which is the \nAdministrative Department for dealing with  the subject on “Establishment, procurement \nand use of space based systems”, before authorising any operations with foreign \nsatellites.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised per semantic review: removed unsupported \"in the long term\" framing.",
+      "expected_answer_points": [
+        "Administrative Ministry shall consult Department of Space (administrative department for establishment/procurement/use of space based systems) before authorising any operations with foreign satellites"
+      ]
+    },
+    {
+      "id": "CAND-058",
+      "question_id": "CAND-058",
+      "type": "answerable",
+      "question": "Under section 4.4.2, which procedures apply for the services listed under item 4.4.1 and items 4.4.2 to 4.4.4?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "4.4.2"
+      ],
+      "relevant_source_pages": [
+        14
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-058",
+          "evidence_id": "CAND-058-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 14,
+          "clause_id": "4.4.2",
+          "start_char": 1199,
+          "end_char": 1447,
+          "exact_supporting_excerpt": "4.4.2 For services listed under item 4.4.1 a bove, the procedure prescribed in the \nBroadcast Bill shall apply. For services li sted under items 4.4.2 to  4.4.4 the procedures \nprescribed from time to time by Ministry of Communications shall apply.",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: kept source cross-reference wording/ambiguity visible; no silent correction.",
+      "expected_answer_points": [
+        "For services listed under item 4.4.1 above, the procedure prescribed in the Broadcast Bill shall apply",
+        "For services listed under items 4.4.2 to 4.4.4 the procedures prescribed from time to time by Ministry of Communications shall apply"
+      ]
+    },
+    {
+      "id": "CAND-059",
+      "question_id": "CAND-059",
+      "type": "answerable",
+      "question": "When authorising foreign satellite operations, which systems shall be given preference under section 4.4.5?",
+      "answerable": true,
+      "expected_behavior": "answer",
+      "review_status": "candidate_v3_final_gate_keep",
+      "relevant_clause_ids": [
+        "4.4.5"
+      ],
+      "relevant_source_pages": [
+        14
+      ],
+      "evidence_units": [
+        {
+          "question_id": "CAND-059",
+          "evidence_id": "CAND-059-E01",
+          "source": "satcom-ngp.pdf",
+          "page": 14,
+          "clause_id": "4.4.5",
+          "start_char": 2384,
+          "end_char": 2693,
+          "exact_supporting_excerpt": "4.4.5 While authorising foreign satellite op erations under 4.5.3 above, preference shall \nbe given to (a) Inter-Governmental Inte rnational Systems in which India is a \nSignatory/Party and (b) Other systems where there is a substantial Indi an participation by \nway of equity or in-kind contribution. \n 14 15",
+          "status": "programmatically_validated_against_pdf"
+        }
+      ],
+      "abstention_expected": false,
+      "notes": "Revised in v3: removed \"under 4.5.3 above\" from question text (source contains that reference but Article 4 has no section 4.5); kept original evidence excerpt unchanged and documented source inconsistency.",
+      "expected_answer_points": [
+        "Preference to (a) Inter-Governmental International Systems in which India is a Signatory/Party",
+        "(b) Other systems where there is a substantial Indian participation by way of equity or in-kind contribution"
+      ]
+    },
+    {
+      "id": "CAND-UNANS-01",
+      "type": "unanswerable_out_of_scope",
+      "category": "spectrum_pricing",
+      "question": "What is the current auction reserve price for Ka-band spectrum in India?",
+      "answerable": false,
+      "expected_abstention": true,
+      "notes": "Retained unanswerable (per human review). Outside SATCOM NGP scope.",
+      "question_id": "CAND-UNANS-01",
+      "replaces_draft_ids": [
+        "DRAFT-UNANS-01"
+      ],
+      "review_status": "candidate_v3_final_gate_keep"
+    },
+    {
+      "id": "CAND-UNANS-02",
+      "type": "unanswerable_out_of_scope",
+      "category": "foreign_regulation",
+      "question": "What are the FCC licensing requirements for satellite operators in the United States?",
+      "answerable": false,
+      "expected_abstention": true,
+      "notes": "Retained unanswerable (per human review). Outside SATCOM NGP scope.",
+      "question_id": "CAND-UNANS-02",
+      "replaces_draft_ids": [
+        "DRAFT-UNANS-02"
+      ],
+      "review_status": "candidate_v3_final_gate_keep"
+    },
+    {
+      "id": "CAND-UNANS-03",
+      "type": "unanswerable_out_of_scope",
+      "category": "launch_vehicle",
+      "question": "Which launch vehicle is used by ISRO for GSAT satellites?",
+      "answerable": false,
+      "expected_abstention": true,
+      "notes": "Retained unanswerable (per human review). Outside SATCOM NGP scope.",
+      "question_id": "CAND-UNANS-03",
+      "replaces_draft_ids": [
+        "DRAFT-UNANS-03"
+      ],
+      "review_status": "candidate_v3_final_gate_keep"
+    },
+    {
+      "id": "CAND-UNANS-04",
+      "type": "unanswerable_out_of_scope",
+      "category": "tax",
+      "question": "What GST rate applies to satellite communication services in India?",
+      "answerable": false,
+      "expected_abstention": true,
+      "notes": "Retained unanswerable (per human review). Outside SATCOM NGP scope.",
+      "question_id": "CAND-UNANS-04",
+      "replaces_draft_ids": [
+        "DRAFT-UNANS-04"
+      ],
+      "review_status": "candidate_v3_final_gate_keep"
+    },
+    {
+      "id": "CAND-UNANS-05",
+      "type": "unanswerable_out_of_scope",
+      "category": "consumer_internet",
+      "question": "How much does Starlink charge for residential internet service in India?",
+      "answerable": false,
+      "expected_abstention": true,
+      "notes": "Retained unanswerable (per human review). Outside SATCOM NGP scope.",
+      "question_id": "CAND-UNANS-05",
+      "replaces_draft_ids": [
+        "DRAFT-UNANS-05"
+      ],
+      "review_status": "candidate_v3_final_gate_keep"
+    }
+  ],
+  "counts": {
+    "total": 64,
+    "answerable": 59,
+    "unanswerable": 5
+  }
+}
