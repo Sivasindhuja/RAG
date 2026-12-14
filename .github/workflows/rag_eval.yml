@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 30
     env:
       PYTHONPATH: ${{ github.workspace }}
+      RAG_RETRIEVER_BACKEND: chroma
       RAG_GENERATION_MODE: extractive
       RAG_RETRIEVAL_MODE: dense
       TOKENIZERS_PARALLELISM: "false"

@@ -307,33 +307,80 @@ Evaluation metrics include:
 - Citation support rate
 - Abstention accuracy
 
+### Evaluation datasets (explicit)
+
+- **Verified CI gate (small, curated):** `evaluation/ci_golden_dataset.json` — 15 questions (12 answerable + 3 unanswerable). This is the deterministic regression gate used in CI. It is intentionally small and is labeled `draft_not_independently_verified` in metadata; treat it as a smoke/regression signal, not proof of broad generalization.
+- **Draft coverage set (larger, evidence-backed):** `evaluation/eval_dataset_draft_50.json` — 50 questions (45 answerable + 5 unanswerable) generated from the corpus manifest with **programmatically validated evidence spans** against `data/satcom-ngp.pdf`. This set is labeled `draft_generated_needs_human_review` and should be human-reviewed before promotion to a verified quality gate.
+
 Run the deterministic test suite:
 
 ```bash
 PYTHONPATH=. python -m pytest tests -q -k "not real_index"
 ```
 
-Run the CI evaluation:
+Run the CI evaluation (verified gate, deterministic extractive/dense):
 
 ```bash
+RAG_RETRIEVER_BACKEND=chroma RAG_GENERATION_MODE=extractive RAG_RETRIEVAL_MODE=dense \
 PYTHONPATH=. python -m evaluation.ci_eval \
   --dataset evaluation/ci_golden_dataset.json \
   --baseline evaluation/baseline_metrics.json \
+  --retriever-backend chroma \
+  --retrieval-modes dense \
+  --generation-mode extractive \
+  --k 5 \
   --check-regression
+```
+
+Run the larger draft coverage eval in batches (useful for Gemini rate limits):
+
+```bash
+# extractive/dense smoke or full run
+PYTHONPATH=. python -m evaluation.ci_eval --dataset evaluation/eval_dataset_draft_50.json --out evaluation/results/draft50 --retrieval-modes dense --generation-mode extractive --retriever-backend chroma --k 5
+
+# Gemini in rate-limited batches (example: 10 questions, 2s sleep)
+PYTHONPATH=. python -m evaluation.ci_eval --dataset evaluation/eval_dataset_draft_50.json --out evaluation/results/draft50_gemini_batch1 --retrieval-modes dense --generation-mode gemini --retriever-backend weaviate --k 5 --limit 10 --offset 0 --sleep-ms 2000
 ```
 
 Evaluation results depend on the dataset, configuration, and test conditions. They should not be interpreted as a guarantee of correctness for every possible question.
 
+### Latest iteration (measured, local deterministic CI gate)
+
+Baseline for comparison: `evaluation/baseline_metrics.json` (dense, extractive, k=5, 800/160 fixed-char Chroma index, 15-question CI gate).
+
+Current default run (deterministic, `RAG_RETRIEVER_BACKEND=chroma`, `definition_intent_boost=false`):
+
+| Metric | Baseline file | Current default | Change |
+|---|---:|---:|---:|
+| Supported answer rate | 0.5833 | 0.7500 | +16.67 pp (+28.6% relative) |
+| Statement support rate | 0.2500 | 0.3784 | +12.84 pp |
+| Citation support rate | 0.4828 | 0.5357 | +5.29 pp |
+| Recall@5 | 0.9236 | 0.9236 | no regression |
+| MRR@5 | 0.8611 | 0.8611 | no regression |
+| Abstention accuracy | 1.0000 | 1.0000 | no regression |
+| Invalid citations | 0 | 0 | no regression |
+
+Measured opt-in improvement (same gate, `RAG_DEFINITION_INTENT_BOOST=true`): supported answer rate **0.8333** (+25.0 pp vs baseline, +8.33 pp vs current default), statement support **0.4595**, citation support **0.5926**, no retrieval/abstention regressions.
+
+Changes made in this iteration:
+- Fixed evaluation/config mismatch by making retriever backend explicit in CI/eval (`RAG_RETRIEVER_BACKEND=chroma` / `--retriever-backend`) so deterministic gates evaluate the intended local index.
+- Added a larger evidence-backed draft evaluation dataset (`evaluation/eval_dataset_draft_50.json`, 50 questions, programmatically validated evidence spans) and eval harness batching controls (`--limit`, `--offset`, `--ids`, `--sleep-ms`) for Gemini rate-limit-safe runs.
+- Added cost-metric estimation from token usage when pricing is configured (`RAG_INPUT_COST_PER_1M_TOKENS`, `RAG_OUTPUT_COST_PER_1M_TOKENS`); when pricing/usage is unavailable, cost is reported as unknown (not zero).
+- Wired Langfuse tracing to runtime config (disabled by default unless enabled/configured).
+- Kept definition-intent boost opt-in by default (`RAG_DEFINITION_INTENT_BOOST`) because it improves measured definition questions (e.g., Q12) but can regress some non-definition cases; enable it explicitly for measured runs.
+
+> Note: the 15-question gate is still small. The draft 50-question set improves coverage but requires human review before being used as a verified quality gate.
+
 ## 9. Known Limitations
 
-- **Limited corpus:** The current application is restricted to one SATCOM NGP policy document. It cannot reliably answer questions requiring information from other policies or external sources.
-- **Answer completeness:** Question-level completeness gaps have been observed in evaluation. Retrieval and evidence selection may not identify all relevant provisions for certain complex questions.
+- **Intentional narrow scope:** The application is intentionally restricted to one corpus (`data/satcom-ngp.pdf`, SATCOM NGP). This was a deliberate choice to focus on grounded RAG quality, citations, and evaluation discipline over broad multi-document coverage.
+- **Small verified evaluation set:** The verified CI regression gate currently contains only 15 questions. A larger 50-question draft set exists, but it is template-generated and still needs human review before it can be treated as a verified quality gate.
+- **Answer completeness:** Some complex questions can still produce partial answers (e.g., multi-clause/procedural questions). Retrieval and evidence selection are improved but not perfect.
 - **External service dependency:** Retrieval and generation depend on the availability and configuration of Weaviate Cloud and Google Gemini.
 - **Generation variability:** Gemini-generated responses may vary. Evidence selection and citation validation reduce unsupported claims but do not guarantee perfect answers.
-- **Cost visibility:** Actual token usage and estimated generation cost may be unavailable when the model provider does not return the required usage metadata.
+- **Cost visibility:** Token usage is recorded when the provider returns it. Estimated USD cost is computed only when pricing is configured (`RAG_INPUT_COST_PER_1M_TOKENS` / `RAG_OUTPUT_COST_PER_1M_TOKENS`); otherwise cost is reported as unknown (never silently treated as free).
 - **Cold starts:** Free-tier hosting may introduce delays after periods of inactivity.
-- **Evaluation scope:** Automated evaluation results apply to the available datasets and test conditions; broader real-world generalization requires additional testing.
-- **Production verification:** Local tests do not independently establish every production security, infrastructure, and operational behavior.
+- **Production verification:** Local tests do not independently establish every production security, infrastructure, and operational behavior. Deployed URL parity with a specific commit should be verified during deployment.
 
 ## 10. Future Scope
 

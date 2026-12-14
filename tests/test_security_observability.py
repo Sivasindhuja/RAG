@@ -90,7 +90,7 @@ def test_sqlite_cleanup_retains_feedback_longer_than_traces(tmp_path):
     assert {item["request_id"] for item in store.list_feedback()} == {"feedback-recent"}
 
 
-def test_service_disables_external_langfuse_even_if_environment_requests_it(monkeypatch):
+def test_service_langfuse_follows_config_and_defaults_off(monkeypatch):
     from src.rag_app.config import AppConfig
     from src.rag_app.service import RAGService
 
@@ -98,12 +98,17 @@ def test_service_disables_external_langfuse_even_if_environment_requests_it(monk
         def count(self):
             return 1
 
+    # default: off
+    monkeypatch.delenv("LANGFUSE_ENABLED", raising=False)
+    service = RAGService(config=AppConfig.from_env(), index=FakeIndex())
+    assert service._langfuse.status()["enabled"] is False
+
+    # explicit opt-in: service respects config (actual client still no-ops if creds invalid)
     monkeypatch.setenv("LANGFUSE_ENABLED", "true")
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "not-a-real-key")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "not-a-real-secret")
-    service = RAGService(config=AppConfig.from_env(), index=FakeIndex())
-
-    assert service._langfuse.status()["enabled"] is False
+    service2 = RAGService(config=AppConfig.from_env(), index=FakeIndex())
+    assert service2._langfuse.status()["enabled"] is True
 
 
 def test_d1_trace_store_metrics_uses_authenticated_worker_endpoint(monkeypatch):

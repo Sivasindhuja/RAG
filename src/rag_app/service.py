@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     )
 
 from .config import AppConfig
-from .langfuse_tracing import get_langfuse_tracer
+from .langfuse_tracing import LangfuseTracer
 from .metrics import RequestRecord, get_metrics_collector
 from .observability import RequestTrace
 from .prompts import get_prompt_registry
@@ -243,7 +243,12 @@ class RAGService:
         # The project specification requires application-owned observability.
         # Keep the no-op compatibility adapter for historical call sites, but
         # never initialize or transmit data to an external tracing vendor.
-        self._langfuse = get_langfuse_tracer(enabled=False)
+        self._langfuse = LangfuseTracer(
+            enabled=bool(getattr(config, "langfuse_enabled", False)),
+            public_key=getattr(config, "langfuse_public_key", None),
+            secret_key=getattr(config, "langfuse_secret_key", None),
+            host=getattr(config, "langfuse_host", None),
+        )
 
     def close(self) -> None:
         """Release service-owned external resources (safe to call repeatedly)."""
@@ -1216,9 +1221,35 @@ class RAGService:
         response.abstained = grounded.status == ABSTAINED
         response.abstention_reason = grounded.reason
 
+    def _estimate_cost_usd(self, prompt_tokens: Any, completion_tokens: Any, metadata: Dict[str, Any]) -> tuple[Optional[float], str]:
+        # Explicit provider-reported cost wins.
+        for key in ("estimated_cost_usd", "cost_usd"):
+            if metadata.get(key) is not None:
+                try:
+                    return float(metadata[key]), "provider_reported"
+                except Exception:
+                    break
+        in_rate = getattr(self.config, "input_cost_per_1m_tokens", None)
+        out_rate = getattr(self.config, "output_cost_per_1m_tokens", None)
+        if in_rate is None and out_rate is None:
+            return None, "unconfigured"
+        try:
+            pt = float(prompt_tokens) if prompt_tokens is not None else 0.0
+            ct = float(completion_tokens) if completion_tokens is not None else 0.0
+        except Exception:
+            return None, "token_usage_unavailable"
+        if prompt_tokens is None and completion_tokens is None:
+            return None, "token_usage_unavailable"
+        cost = 0.0
+        if in_rate is not None:
+            cost += pt * (float(in_rate) / 1_000_000.0)
+        if out_rate is not None:
+            cost += ct * (float(out_rate) / 1_000_000.0)
+        return round(cost, 8), "estimated_from_configured_rates"
+
     def _record_metrics(self, response: QueryResponse, trace: RequestTrace) -> None:
         try:
-            gen_meta = response.generation.metadata or {}
+            gen_meta = dict(response.generation.metadata or {})
             prompt_tokens = gen_meta.get("prompt_token_count") or gen_meta.get("input_tokens")
             completion_tokens = gen_meta.get("candidates_token_count") or gen_meta.get("output_tokens")
             total_tokens = gen_meta.get("total_token_count")
@@ -1227,6 +1258,13 @@ class RAGService:
                     total_tokens = int(prompt_tokens) + int(completion_tokens)
                 except Exception:
                     total_tokens = None
+            estimated_cost_usd, cost_source = self._estimate_cost_usd(prompt_tokens, completion_tokens, gen_meta)
+            # Make cost visible in stored traces/response metadata without overriding explicit provider values.
+            if gen_meta.get("estimated_cost_usd") is None and estimated_cost_usd is not None:
+                gen_meta["estimated_cost_usd"] = estimated_cost_usd
+            gen_meta.setdefault("cost_source", cost_source)
+            if response.generation is not None:
+                response.generation.metadata = gen_meta
             rec = RequestRecord(
                 request_id=response.request_id,
                 ts=time.time(),
@@ -1247,7 +1285,7 @@ class RAGService:
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
                 total_tokens=total_tokens,
-                estimated_cost_usd=gen_meta.get("estimated_cost_usd"),
+                estimated_cost_usd=estimated_cost_usd,
             )
             get_metrics_collector().record(rec)
         except Exception:

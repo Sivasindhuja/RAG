@@ -8,13 +8,39 @@ const API_BASE = (
   import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:8000" : "")
 ).replace(/\/$/, "");
 
+async function fetchWithTimeout(url, opts = {}, timeoutMs = 90000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("timeout")), timeoutMs);
+  try {
+    return await fetch(url, { ...opts, signal: opts.signal || controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function friendlyFetchError(err) {
+  const msg = String(err?.message || err || "");
+  if (msg.includes("timeout") || err?.name === "AbortError") {
+    return "Request timed out. The backend may be waking up (Render free tier can take ~50s after inactivity). Please retry in a moment.";
+  }
+  if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("Load failed")) {
+    return "Cannot reach backend right now. If this is a free-tier deployment, it may be waking up (can take ~50s). Please retry shortly.";
+  }
+  return msg || "Request failed.";
+}
+
 async function apiFetch(path, opts = {}) {
   if (!API_BASE) throw new Error("VITE_API_BASE_URL is not configured. Set it at build time for production deployments.");
-  const res = await fetch(`${API_BASE}${path}`, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
-    ...opts,
-  });
+  let res;
+  try {
+    res = await fetchWithTimeout(`${API_BASE}${path}`, {
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+      ...opts,
+    }, opts.timeoutMs || 90000);
+  } catch (err) {
+    throw new Error(friendlyFetchError(err));
+  }
   let data = null;
   try { data = await res.json(); } catch { data = null; }
   if (!res.ok) {
@@ -42,13 +68,18 @@ function parseSseBlock(block) {
 
 async function queryRagStream(question, mode = "gemini", sessionId = null, handlers = {}, signal) {
   if (!API_BASE) throw new Error("VITE_API_BASE_URL is not configured. Set it at build time for production deployments.");
-  const res = await fetch(`${API_BASE}/query/stream`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-    body: JSON.stringify({ question, mode, session_id: sessionId }),
-    signal,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/query/stream`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      body: JSON.stringify({ question, mode, session_id: sessionId }),
+      signal,
+    });
+  } catch (err) {
+    throw new Error(friendlyFetchError(err));
+  }
   if (!res.ok) {
     let data = null;
     try { data = await res.json(); } catch { data = null; }
@@ -196,8 +227,26 @@ function ChatPage() {
   const [history, setHistory] = useState([]);
   const [sessionId, setSessionId] = useState(() => `sess-${Math.random().toString(36).slice(2, 10)}`);
   const [feedbackNote, setFeedbackNote] = useState({});
+  const [backendStatus, setBackendStatus] = useState({ state: "checking", message: "Checking backend..." });
   const abortRef = React.useRef(null);
   const activeIdRef = React.useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function ping() {
+      setBackendStatus({ state: "checking", message: "Checking backend..." });
+      try {
+        const res = await fetchWithTimeout(`${API_BASE}/healthz`, { method: "GET" }, 70000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!cancelled) setBackendStatus({ state: "ready", message: "Backend connected." });
+      } catch (e) {
+        if (!cancelled) setBackendStatus({ state: "waking", message: friendlyFetchError(e) });
+      }
+    }
+    if (API_BASE) ping();
+    else setBackendStatus({ state: "error", message: "VITE_API_BASE_URL is not configured." });
+    return () => { cancelled = true; };
+  }, []);
 
   async function submitQuestion(rawQuestion) {
     const q = (rawQuestion || "").trim();
@@ -300,6 +349,8 @@ function ChatPage() {
             {history.length > 0 ? <Button variant="outline" onClick={startFreshSession} disabled={loading}>New chat</Button> : null}
           </div>
           {loading ? <div className="text-xs text-slate-500" aria-live="polite">{streamPhase === "connecting" ? "Connecting to stream..." : streamPhase === "receiving" ? "Receiving answer..." : "Working..."}</div> : null}
+          {backendStatus.state === "checking" ? <div className="text-xs text-slate-500" aria-live="polite">Checking backend connection (free tier may take ~50s to wake up)...</div> : null}
+          {backendStatus.state === "waking" ? <Alert className="bg-amber-50 border-amber-200"><AlertTitle className="text-amber-800">Backend is waking up</AlertTitle><AlertDescription className="text-amber-900 text-sm whitespace-pre-wrap">{backendStatus.message}</AlertDescription></Alert> : null}
           {error ? <Alert className="bg-red-50 border-red-200"><AlertTitle className="text-red-800">Request failed</AlertTitle><AlertDescription className="text-red-700 text-sm whitespace-pre-wrap">{error}</AlertDescription></Alert> : null}
           <div className="text-xs text-slate-500">Session: {sessionId} (session-only, not used as evidence). Fresh retrieval runs for every question.</div>
         </CardContent>
