@@ -76,9 +76,10 @@ class AppConfig:
     weaviate_abstention_experimental: bool = False
     weaviate_abstention_missing_distance_behavior: str = "skip"  # skip|reject|score
     weaviate_abstention_min_retrieval_score: Optional[float] = None
-    # Hierarchical/reference-aware expansion (Weaviate experimental path)
+    # Hierarchical/reference-aware expansion (Weaviate path). Enabled by default to
+    # recover child clauses / cross-references when a parent section is retrieved.
     relationship_graph_path: Optional[str] = None
-    enable_context_expansion: bool = False
+    enable_context_expansion: bool = True
     expansion_max_hops: int = 1
     expansion_max_extra_chunks: int = 8
     # Generation (M1 path, not accepted for quality; optional).
@@ -150,7 +151,7 @@ class AppConfig:
                 else None
             ),
             relationship_graph_path=os.getenv("RAG_RELATIONSHIP_GRAPH_PATH") or os.getenv("WEAVIATE_RELATIONSHIP_GRAPH_PATH"),
-            enable_context_expansion=_env_bool("RAG_ENABLE_CONTEXT_EXPANSION", False),
+            enable_context_expansion=_env_bool("RAG_ENABLE_CONTEXT_EXPANSION", True),
             expansion_max_hops=int(os.getenv("RAG_EXPANSION_MAX_HOPS", "1")),
             expansion_max_extra_chunks=int(os.getenv("RAG_EXPANSION_MAX_EXTRA_CHUNKS", "8")),
             default_generation_mode=os.getenv("RAG_GENERATION_MODE", "gemini"),
