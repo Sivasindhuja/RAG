@@ -85,7 +85,7 @@ class AppConfig:
     default_generation_mode: str = "gemini"  # extractive|gemini
     gemini_model: str = "gemini-flash-lite-latest"
     gemini_temperature: float = 0.0
-    gemini_max_output_tokens: int = 1024
+    gemini_max_output_tokens: int = 2048
     gemini_sufficiency_threshold: float = 0.5
     allow_gemini: bool = True
     # Optional cost estimation (USD per 1M tokens). When unset, cost is reported as unknown.
@@ -156,7 +156,7 @@ class AppConfig:
             default_generation_mode=os.getenv("RAG_GENERATION_MODE", "gemini"),
             gemini_model=os.getenv("RAG_GEMINI_MODEL", "gemini-flash-lite-latest"),
             gemini_temperature=float(os.getenv("RAG_GEMINI_TEMPERATURE", "0.0")),
-            gemini_max_output_tokens=int(os.getenv("RAG_GEMINI_MAX_OUTPUT_TOKENS", "1024")),
+            gemini_max_output_tokens=int(os.getenv("RAG_GEMINI_MAX_OUTPUT_TOKENS", "2048")),
             gemini_sufficiency_threshold=float(os.getenv("RAG_GEMINI_SUFFICIENCY_THRESHOLD", "0.5")),
             allow_gemini=_env_bool("RAG_ALLOW_GEMINI", True),
             input_cost_per_1m_tokens=(
