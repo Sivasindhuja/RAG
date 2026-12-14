@@ -23,7 +23,7 @@ def test_manifest_fallback_expands_parent_intro_to_children_when_graph_missing(t
     svc._relationship_graph = None
     svc._relationship_adjacency = None
     # point to non-existent graph so loader fails; manifest still exists in data/
-    svc.config = cfg.__class__(**{**cfg.__dict__, 'relationship_graph_path': str(tmp_path / 'missing_relationships.json')})
+    svc.config = cfg.__class__(**{**cfg.__dict__, 'relationship_graph_path': str(tmp_path / 'missing_relationships.json'), 'enable_context_expansion': True})
 
     doc = extract_source_document(cfg.pdf_path)
     manifest = json.load(open('data/SatcomNgpClauseRefExpV1_corpus_manifest.json', encoding='utf-8'))

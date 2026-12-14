@@ -59,7 +59,9 @@ class FakeWeaviateClient:
         self.closed = True
 
 
-def test_default_backend_is_weaviate():
+def test_default_backend_is_weaviate(monkeypatch):
+    monkeypatch.delenv('RAG_RETRIEVER_BACKEND', raising=False)
+    monkeypatch.delenv('RETRIEVER_BACKEND', raising=False)
     cfg = AppConfig.from_env()
     assert cfg.retriever_backend == "weaviate"
 
@@ -163,8 +165,11 @@ def test_ingestion_script_does_not_reference_production_chroma_write():
     assert "chromadb" not in text
 
 
-def test_active_backend_defaults_to_weaviate():
+def test_active_backend_defaults_to_weaviate(monkeypatch):
     from src.rag_app.config import AppConfig
+    monkeypatch.delenv('RAG_RETRIEVER_BACKEND', raising=False)
+    monkeypatch.delenv('RETRIEVER_BACKEND', raising=False)
+    monkeypatch.delenv('RAG_RETRIEVAL_MODE', raising=False)
     cfg = AppConfig.from_env()
     assert cfg.retriever_backend == "weaviate"
     assert cfg.retrieval_mode == "hybrid"
@@ -223,10 +228,12 @@ print(json.dumps({m:(m in sys.modules) for m in mods}))
         print('AUDIT_NOTE: numpy imported on Weaviate path (likely third-party dep such as langfuse)', file=sys.stderr)
 
 
-def test_legacy_chroma_imports_remain_available_for_historical_tools():
+def test_legacy_chroma_imports_remain_available_for_historical_tools(monkeypatch):
     # Chroma imports remain available for legacy tooling, but are not the active backend.
     from src.rag_app.config import AppConfig
     from src.rag_core import DenseIndex, HybridRetriever, RetrievalResult, RetrievedChunk
+    monkeypatch.delenv('RAG_RETRIEVER_BACKEND', raising=False)
+    monkeypatch.delenv('RETRIEVER_BACKEND', raising=False)
     cfg = AppConfig.from_env()
     assert cfg.retriever_backend == "weaviate"
     assert DenseIndex is not None
@@ -376,7 +383,7 @@ def test_weaviate_connect_passes_timeout_config(monkeypatch):
         captured.update(kwargs)
         return FakeClient()
 
-    import weaviate
+    weaviate = pytest.importorskip("weaviate")
     from weaviate.classes.init import AdditionalConfig, Timeout
 
     monkeypatch.setattr(weaviate, "connect_to_weaviate_cloud", fake_connect)
@@ -408,7 +415,8 @@ def test_weaviate_connect_uses_default_timeout_values(monkeypatch):
         def close(self):
             pass
 
-    monkeypatch.setattr(__import__("weaviate"), "connect_to_weaviate_cloud", lambda **kw: captured.update(kw) or FakeClient())
+    weaviate = pytest.importorskip("weaviate")
+    monkeypatch.setattr(weaviate, "connect_to_weaviate_cloud", lambda **kw: captured.update(kw) or FakeClient())
     cfg = WeaviateRetrieverConfig(url="https://example", api_key="k", collection_name="Col")
     WeaviateRetriever(cfg)._connect()
     ac = captured.get("additional_config")
@@ -583,7 +591,7 @@ def test_weaviate_default_config_unchanged():
 def test_app_config_weaviate_retrieval_defaults_unchanged(monkeypatch):
     """Default is dense (evidence-based): approved 15Q CI showed dense recall@5 0.9028/mrr 0.7639/abst_acc 1.0
     vs hybrid alpha0.5 recall@5 0.875/mrr 0.743/abst_acc 0.6667 (UNANS-11 false non-abstention)."""
-    for k in ["WEAVIATE_ALPHA", "RAG_WEAVIATE_ALPHA", "WEAVIATE_SEARCH_MODE", "RAG_WEAVIATE_SEARCH_MODE"]:
+    for k in ["WEAVIATE_ALPHA", "RAG_WEAVIATE_ALPHA", "WEAVIATE_SEARCH_MODE", "RAG_WEAVIATE_SEARCH_MODE", "RAG_RETRIEVER_BACKEND", "RETRIEVER_BACKEND"]:
         monkeypatch.delenv(k, raising=False)
     cfg = AppConfig.from_env()
     assert cfg.weaviate_alpha == 0.75
