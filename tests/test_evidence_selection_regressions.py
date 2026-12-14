@@ -1,15 +1,28 @@
 import os, json
 from pathlib import Path
 
+import pytest
+
+
 def _load_env():
-    for line in Path('.env').read_text(encoding='utf-8').splitlines():
+    env_path = Path('.env')
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding='utf-8').splitlines():
         line=line.strip()
         if not line or line.startswith('#') or '=' not in line: continue
         k,v=line.split('=',1); k=k.strip(); v=v.strip().strip('"').strip("'")
         if k and k not in os.environ: os.environ[k]=v
 
-def _run(question):
+
+def _require_weaviate_env():
     _load_env()
+    if not (os.getenv('WEAVIATE_URL') and os.getenv('WEAVIATE_API_KEY')):
+        pytest.skip('Live Weaviate credentials not configured (set WEAVIATE_URL/WEAVIATE_API_KEY or .env).')
+
+
+def _run(question):
+    _require_weaviate_env()
     from src.rag_app.config import AppConfig
     from src.rag_app.service import RAGService
     config=AppConfig.from_env()
