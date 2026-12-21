@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quality Closeout &amp; Failure Analysis — SATCOM NGP RAG</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <span class="name">SATCOM NGP RAG</span>
+        <span class="tag">Engineering decisions &amp; project journey</span>
+      </a>
+      <nav>
+        <div class="nav-group"><h3>Start here</h3><a href="../index.html">Overview</a></div>
+        <div class="nav-group"><h3>Journey</h3>
+          <a href="corpus-and-baseline.html">1. Corpus &amp; baseline</a>
+          <a href="evaluation-and-baseline-correction.html">2. Evaluation correction</a>
+          <a href="experiments.html">3. Experiments &amp; acceptance</a>
+          <a href="product-architecture.html">4. Product &amp; architecture</a>
+          <a href="gemini-and-integration.html">5. Gemini &amp; integration</a>
+          <a href="deployment-and-retrieval.html">6. Deployment &amp; retrieval</a>
+          <a href="observability-security-release.html">7. Observability, security &amp; release</a>
+          <a class="active" href="quality-closeout.html">8. Quality closeout &amp; failure analysis</a>
+        </div>
+        <div class="nav-group"><h3>Reference</h3><a href="evidence-map.html">Evidence map</a></div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="path">Docs / Journey / Quality closeout &amp; failure analysis</div>
+        <div class="links"><span class="small">Diagnostic + final quality iteration (2026-12-07)</span></div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <p class="eyebrow">Phase 8</p>
+          <h1>Quality closeout and failure analysis</h1>
+          <p class="lead">After deployment and observability work, the project ran a focused diagnostic pass on real failures: chunking constraints, retrieval misses, evidence-selection errors, false abstentions, and unsupported unanswerable responses. This page records the verified findings, fixes, measured before/after results, and remaining limitations.</p>
+        </section>
+
+        <div class="callout">
+          <p><strong>Scope.</strong> Evidence-backed diagnostics and minimal fixes only. No corpus/ground-truth redefinition, no Weaviate reindex, no blind threshold tuning. The goal was to understand why failures happened and fix the smallest confirmed cause.</p>
+          <p><strong>Primary evidence (internal docs):</strong> <code>CHUNK_SIZE_LIMIT_INVESTIGATION.md</code>, <code>RETRIEVAL_PRECISION_DIAGNOSIS.md</code>, <code>EVIDENCE_SELECTION_DIAGNOSIS.md</code>, <code>GENERATION_AND_CITATION_DIAGNOSIS.md</code>, <code>RAG_DIAGNOSTIC_AUDIT.md</code>, <code>FINAL_RAG_QUALITY_CLOSEOUT.md</code>.</p>
+        </div>
+
+        <div class="decision" id="d17">
+          <h3>Decision 17 — Treat the 1,000-character limit as a config artifact, not a model limit <span class="badge accept">Accepted</span></h3>
+          <p><strong>Problem.</strong> Chunking/audit/ingest logic enforced a 1,000-character limit and flagged or blocked oversized chunks.</p>
+          <p><strong>Finding.</strong> The 1,000-character limit was a repository/config choice (EXP-001 fixed-window baseline, <code>MAX_CHUNK_CHARS=1000</code>), <strong>not</strong> a Weaviate <code>text</code> property limit and <strong>not</strong> a Snowflake Arctic Embed L v2.0 hard limit.</p>
+          <p><strong>Model evidence.</strong> Arctic Embed L v2.0 supports an 8,192-token context window (model card/docs). 1,200–1,500 characters are typically far below that window.</p>
+          <p><strong>Decision.</strong> Keep structure-aware semantic boundaries as the primary rule; treat size as a soft packing/technical concern rather than an arbitrary hard failure. Keep source-text fidelity/coverage checks as hard failures.</p>
+          <p><strong>Why.</strong> Prevented valid semantic chunks from being blocked by an arbitrary cap while keeping the real integrity constraints.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>CHUNK_SIZE_LIMIT_INVESTIGATION.md</code>, <code>src/rag_core/chunker.py</code>, <code>scripts/weaviate_ingest.py</code>, <code>src/rag_app/config.py</code>.</div>
+        </div>
+
+        <div class="decision" id="d18">
+          <h3>Decision 18 — Interpret low Precision@5 correctly; fix real misses, not metric artifacts <span class="badge partial">Partial / measured</span></h3>
+          <p><strong>Problem.</strong> Precision@5 looked poor (0.2133) despite high Recall@5 (0.9056), Hit@5 (1.0), and MRR@5 (0.8100).</p>
+          <p><strong>Diagnosis (15-question benchmark, 102-chunk corpus, hybrid alpha 0.75, top-k 5).</strong></p>
+          <ul>
+            <li><strong>Metric artifact (systemic):</strong> 13/15 questions had 1 required evidence unit; with k=5, max precision is 0.2 when the correct chunk is found. Q12 returned 2 relevant chunks over the same unit (0.4). Aggregate 3.2/15 = 0.2133.</li>
+            <li><strong>Real retrieval misses/ranking issues (specific):</strong> Q08 missed 3.4.2/3.4.3 and ranked 3.4.1 low (coverage 1/3). Q13 missed 4.3.1–4.3.3 and ranked 4.3.4 low (coverage 1/4). Q10 ranked 3.6.8 at rank 4 behind related neighbors.</li>
+            <li><strong>Expansion helped:</strong> parent-child expansion recovered Q08/Q13 child clauses in service-path context (not credited by the retrieval-only metric).</li>
+          </ul>
+          <p><strong>Decision.</strong> Do not “fix precision” by chasing the denominator artifact. Treat Recall/MRR/Hit/Evidence Coverage as primary for this setup; keep precision reported with denominator context. Focus on real multi-part and ranking misses.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Question</th><th>Recall@5</th><th>Precision@5</th><th>MRR@5</th><th>Observed issue</th></tr></thead>
+              <tbody>
+                <tr><td>Q08</td><td>0.3333</td><td>0.2</td><td>0.2</td><td>3.4.1 ranked 5th; 3.4.2/3.4.3 missing in initial top-5 (recovered by expansion)</td></tr>
+                <tr><td>Q10</td><td>1.0</td><td>0.2</td><td>0.25</td><td>3.6.8 ranked 4th behind neighbor clauses</td></tr>
+                <tr><td>Q13</td><td>0.25</td><td>0.2</td><td>0.2</td><td>4.3.4 ranked 5th; 4.3.1–4.3.3 missing in initial top-5 (recovered by expansion)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="evidence"><strong>Evidence:</strong> <code>RETRIEVAL_PRECISION_DIAGNOSIS.md</code>, <code>data/observability/chunk_fix/benchmark_102_hybrid75/report.json</code>, <code>evaluation/benchmark/metrics.py</code>.</div>
+        </div>
+
+        <div class="decision" id="d19">
+          <h3>Decision 19 — Fix false abstention caused by statement-only lexical guard <span class="badge accept">Accepted</span></h3>
+          <p><strong>Problem.</strong> Q B (“What are the different categories of domestic satellite communication services in India?”) retrieved and assembled the right evidence (4.3 + 4.3.1–4.3.4), but the answer was abstained.</p>
+          <p><strong>Root cause (confirmed).</strong> The answerability guard computed lexical overlap against <strong>short selected statement texts only</strong>, not full selected evidence/chunk text. Query terms like “categories/different/communication/india” were missing from short child titles but present in assembled context (e.g., 4.3 intro).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Signal</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Query tokens</td><td><code>categories, communication, different, domestic, india, satellite, services</code> (7)</td></tr>
+                <tr><td>Selected-statement overlap</td><td><code>domestic, satellite, services</code> = 3/7 = <strong>0.4286</strong> (&lt; 0.5 threshold)</td></tr>
+                <tr><td>Full assembled-context support</td><td><strong>0.7143</strong></td></tr>
+                <tr><td>Guard outcome before fix</td><td>False abstention: <code>insufficient_selected_evidence:selected_lexical_support=0.4286&lt;threshold=0.5</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Change.</strong> Guard support calculation used selected evidence text/context (and normalization) rather than only short statement text. No threshold change.</p>
+          <p><strong>Why.</strong> This was a “correct evidence, wrong refusal” failure; the fix targeted the confirmed root cause.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>RAG_DIAGNOSTIC_AUDIT.md</code>, <code>GENERATION_AND_CITATION_DIAGNOSIS.md</code>, <code>src/rag_app/service.py</code>, <code>tests/test_answerability_guard_regression.py</code>.</div>
+        </div>
+
+        <div class="decision" id="d20">
+          <h3>Decision 20 — Fix evidence-selection failures (Q04/Q10/Q12) with minimal deterministic rules <span class="badge partial">Partial / improved</span></h3>
+          <p><strong>Problem.</strong> Retrieval assembled relevant chunks, but selection chose the wrong or incomplete statements.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Case</th><th>Expected evidence</th><th>What went wrong</th><th>Fix</th><th>Outcome</th></tr></thead>
+              <tbody>
+                <tr><td>Q04 (INSAT user sectors)</td><td>2.4.1 full list (a)-(d)</td><td>Intro line selected (“broadly classified as:”) but list items not attached/selected.</td><td>Preserve contiguous list block with intro heading.</td><td>Improved (list included in focused validation).</td></tr>
+                <tr><td>Q12 (international satellite communication services defined)</td><td>4.2 (international services)</td><td>Definition-intent heuristic selected 3.2 (“Indian Satellites shall be defined as…”) because it looked like a definition.</td><td>Subject-aware definition selection; keep subject-matched section (4.2 part_0 + part_1) together.</td><td>Improved but still incomplete (3.2 no longer used; some 4.2 details still omitted by generation).</td></tr>
+                <tr><td>Q10 (multiple applicants, same orbit-spectrum, new/unplanned bands)</td><td>3.6.8 procedure (FCFS, Govt priority, discussion, API/AP S4 fallback)</td><td>Neighbor clauses (3.6.7/3.6.9/3.6.10) outranked/selected over 3.6.8; later only partial 3.6.8 sentences selected.</td><td>Conflict-procedure detection/boost + keep full 3.6.8 procedure sentences when matched.</td><td>Improved but still incomplete (all 3.6.8 selected; generation still omitted FCFS/Govt priority).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Why minimal rules.</strong> The failures were specific and diagnosable; the project avoided adding a heavyweight reranker or broad prompt changes without measured evidence.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>EVIDENCE_SELECTION_DIAGNOSIS.md</code>, <code>FINAL_RAG_QUALITY_CLOSEOUT.md</code>, <code>src/rag_core/pipeline.py</code>, <code>tests/test_evidence_selection_regressions.py</code>.</div>
+        </div>
+
+        <div class="decision" id="d21">
+          <h3>Decision 21 — Add specific-fact sufficiency guard for unanswerable exact-value/entity questions <span class="badge accept">Accepted</span></h3>
+          <p><strong>Problem.</strong> Two unanswerable cases produced confident but unsupported answers because topical lexical overlap passed.</p>
+          <ul>
+            <li><strong>UNANS-P1:</strong> asked for exact SATCOM license fee amount; evidence only said “reasonable fee”.</li>
+            <li><strong>UNANS-P2:</strong> asked for specific 5G mobile frequency bands in India; evidence contained satellite spectrum bands but no 5G anchor.</li>
+          </ul>
+          <p><strong>Change (conservative, pre-generation).</strong></p>
+          <ul>
+            <li>Exact-value cues (exact amount/fee/price/cost/number, “how much”, “what amount”) require concrete numeric/currency/unit evidence; otherwise abstain.</li>
+            <li>Specific-entity cues (“which specific…”, “specific frequency/band(s)”, “allocated to”) require distinctive anchors (e.g., 5G/LTE/NR/digit+G tokens) in selected evidence; otherwise abstain.</li>
+          </ul>
+          <p><strong>Result.</strong> In the final 35-question Gemini E2E run, UNANS-P1/P2 abstained before Gemini with explicit guard reasons; no false answers remained.</p>
+          <div class="evidence"><strong>Evidence:</strong> <code>GENERATION_AND_CITATION_DIAGNOSIS.md</code>, <code>FINAL_RAG_QUALITY_CLOSEOUT.md</code>, <code>src/rag_app/service.py</code>, <code>tests/test_answerability_guard_regression.py</code>.</div>
+        </div>
+
+        <h2 id="gemini-35q">35-question Gemini E2E validation (before/after)</h2>
+        <p>This was the final measured closeout run recorded in <code>FINAL_RAG_QUALITY_CLOSEOUT.md</code>. It is separate from the small deterministic CI gate and separate from the 50-question draft coverage dataset.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Before (35Q, 2026-12-07T03:59:27Z)</th><th>After (35Q final, 2026-12-07T08:37:25Z)</th></tr></thead>
+            <tbody>
+              <tr><td>Total entries</td><td>35</td><td>35</td></tr>
+              <tr><td>Gemini calls</td><td>29</td><td>26</td></tr>
+              <tr><td>Errors</td><td>0</td><td>0</td></tr>
+              <tr><td>Answerable answered</td><td>27/27</td><td>27/27</td></tr>
+              <tr><td>Unanswerable abstained</td><td>6/8</td><td><strong>8/8</strong></td></tr>
+              <tr><td>False abstentions</td><td>0</td><td>0</td></tr>
+              <tr><td>False answers (unanswerable)</td><td>2 (UNANS-P1, UNANS-P2)</td><td><strong>0</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <p><strong>Note.</strong> The closeout notes that the 35-entry artifact contained duplicate UNANS IDs (pre-existing dataset artifact) — 8 abstention rows total, 5 unique unanswerable IDs; all abstained.</p>
+        </div>
+
+        <h2 id="50q">50-question draft coverage dataset (status)</h2>
+        <p>The repository also contains <code>evaluation/eval_dataset_draft_50.json</code>: 50 questions (45 answerable + 5 unanswerable) with programmatically validated evidence spans, labeled <code>draft_generated_needs_human_review</code>.</p>
+        <div class="callout">
+          <p><strong>Important:</strong> this page does <strong>not</strong> claim 50-question run pass/fail numbers because a documented 50-question results/failure-analysis report was not included in the closeout archive. Before publishing 50Q results, add the actual run artifact (config, per-question outputs, summary, failure taxonomy) and human-review status.</p>
+        </div>
+
+        <h2 id="limits">Known limitations after closeout</h2>
+        <ul>
+          <li><strong>Q10 incomplete generation:</strong> full 3.6.8 procedure was selected, but Gemini answer omitted FCFS and Government-priority sentences.</li>
+          <li><strong>Q12 incomplete generation:</strong> 4.2 part_0/part_1 selected and 3.2 not used, but answer omitted some 4.2 conditions/eligibility/practice elements.</li>
+          <li><strong>Q13 generation completeness:</strong> all four 4.3.x categories were selected, but one run omitted 4.3.2/4.3.4 in the final answer.</li>
+          <li><strong>Citation validation scope:</strong> app validates citation IDs/metadata resolution; it does not fully prove semantic claim support for every sentence.</li>
+          <li><strong>Guard heuristic scope:</strong> specific-fact gap check is conservative/rule-based (fixes observed cases, not a general semantic sufficiency proof).</li>
+          <li><strong>Eval coverage:</strong> deterministic CI gate is small (15Q); 50Q draft set needs human review before promotion to verified gate.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Regression status recorded in closeout:</strong> focused regressions 15 passed (5 selection + 10 guard). Full deterministic suite: <code>447 passed, 1 deselected, 54 warnings</code> (<code>pytest tests -q -k "not real_index"</code>).</p>
+        </div>
+
+        <div class="footer-nav">
+          <a href="observability-security-release.html"><div class="label">Previous</div><div class="title">← Observability, security &amp; release</div></a>
+          <a href="evidence-map.html"><div class="label">Next</div><div class="title">Evidence map →</div></a>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
