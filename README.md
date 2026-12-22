@@ -1,325 +1,237 @@
 # SATCOM NGP RAG Assistant
 
-A citation-grounded Retrieval-Augmented Generation (RAG) application that helps users explore and ask questions about India's Satellite Communication (SATCOM) New Generation Policy (NGP).
+A citation-grounded RAG application for querying India's **SATCOM New Generation Policy (NGP)** PDF.  
+It retrieves policy evidence, generates an answer from that evidence, returns citations, and **abstains** when support is insufficient.
 
-The application retrieves relevant evidence from the policy document, generates answers using Google Gemini, and provides source citations so users can verify the information. When the available evidence is insufficient, the system is designed to abstain rather than invent an answer.
+**Live demo:** https://rag-alpha-seven.vercel.app/  
+**Backend API:** https://satcom-ngp-rag-backend.onrender.com (`/docs`)  
+**Project docs / Q&A:** https://sivasindhuja.github.io/RAG/  
+**Demo video:** Coming soon.
+<!-- Add a screenshot/GIF here for the first screen -->
+<!-- ![SATCOM RAG demo](docs/assets/demo.gif) -->
 
-## Live Application
+---
 
-- **Web application:** https://rag-alpha-seven.vercel.app/
-- **Backend API:** https://satcom-ngp-rag-backend.onrender.com
-- **Interactive API documentation:** https://satcom-ngp-rag-backend.onrender.com/docs
-- **Observability service:** https://satcom-rag-observability.sindhutsundupalli.workers.dev
-- **Demo video:** [Coming soon — add link]
+## Why This Project
 
-*Deployment URLs are provided as project endpoints; deployment parity with the current repository commit has not been independently established.*
+Policy documents are long and difficult to verify manually. For a policy Q&A system, a fluent answer is not enough — the answer must be traceable to source evidence.
 
-## 1. What Is This Project?
+This project focuses on **grounded RAG quality**: retrieval, evidence selection, citation validation, abstention, evaluation, and observability.
 
-Policy documents can be lengthy and difficult to navigate. Finding a specific provision, understanding its context, and verifying an answer manually can take considerable time.
+## What It Does
 
-SATCOM NGP RAG addresses this problem through a document-grounded conversational interface.
+- **Input:** natural-language question about the SATCOM NGP document
+- **Output:**
+  - grounded answer (Gemini or extractive mode)
+  - citations to source chunks/pages
+  - supporting evidence/context
+  - explicit abstention when evidence is insufficient
+- **Scope (intentional):** one corpus only — `data/satcom-ngp.pdf`
 
-Users can ask natural-language questions about the SATCOM NGP policy and receive:
+## My Role
 
-- Answers grounded in the source document.
-- Citations identifying relevant sections and pages.
-- Supporting evidence that can be independently checked.
-- Explicit abstention when sufficient supporting evidence cannot be found.
-- Extractive and Gemini-based answer generation modes.
+I built this project end-to-end:
 
-The system prioritizes evidence traceability and answer reliability over generating an answer to every question.
+- Defined the single-corpus scope and grounded-answer requirements
+- Built the FastAPI backend and RAG pipeline (retrieval, evidence selection, answerability checks, citation validation)
+- Integrated Weaviate retrieval + Gemini generation
+- Designed evaluation datasets/harnesses and regression checks
+- Added observability (traces, latency, retrieval/answer metadata, token/cost fields)
+- Deployed frontend/backend (Vercel/Render) and wrote project documentation
 
-## 2. Corpus
+---
 
-The application currently operates on one fixed source document: the Indian Satellite Communication – New Generation Policy (SATCOM NGP).
-
-The repository contains three main corpus artifacts:
-
-| File | Purpose |
-|---|---|
-| `data/satcom-ngp.pdf` | Original source policy document |
-| `data/SatcomNgpClauseRefExpV1_corpus_manifest.json` | Corpus manifest containing chunk and metadata information |
-| `data/SatcomNgpClauseRefExpV1_relationships.json` | Clause and reference relationship graph used for context-expansion capabilities |
-
-The corpus manifest records 102 chunks, and the relationship artifact contains 903 edges.
-
-The current application is restricted to this policy document. It does not provide general-purpose web search or guarantee answers from sources outside the corpus.
-
-## 3. System Architecture
-
-### Architecture overview
+## Architecture
 
 ```text
-                  USER
-                    |
-                    v
-           React + Vite Frontend
-                  Vercel
-                    |
-                    | HTTP / SSE
-                    v
-             FastAPI Backend
-                  Render
-                    |
-                    v
-           RAG Application Layer
-                    |
-           +--------+---------+
-           |                  |
-           v                  v
-      Weaviate Cloud       Google Gemini
-      Dense Retrieval      Answer Generation
-           |                  |
-           +--------+---------+
-                    |
-                    v
-          Evidence Selection
-          and Answerability
-                Checks
-                    |
-                    v
-          Citation Resolution
-             and Validation
-                    |
-                    v
-           Grounded Response
-                    |
-                    v
-             React Frontend
+User
+  -> React + Vite frontend (Vercel)
+  -> FastAPI backend (Render)
+  -> RAG pipeline
+      1. Retrieve relevant chunks (Weaviate dense retrieval)
+      2. Expand related chunks (parent/child context, optional)
+      3. Select evidence statements
+      4. Check answerability / sufficiency
+      5. Generate answer (Gemini) or return extractive answer
+      6. Validate citations against retrieved evidence
+  -> Grounded response (answer + citations + metadata)
 
-       Observability Pipeline
-       Backend -> Cloudflare Worker -> D1
+Observability: Backend -> Cloudflare Worker -> D1 (local: SQLite)
 ```
 
-### Query processing workflow
-
-1. **Question submission:** The user submits a natural-language question through the web interface.
-2. **Retrieval:** The backend searches the indexed SATCOM NGP corpus using Weaviate.
-3. **Embedding and search:** The configured embedding model is Snowflake Arctic Embed L v2.0. The deployed Weaviate search mode is dense vector retrieval.
-4. **Evidence selection:** Retrieved chunks are evaluated and relevant supporting statements are selected.
-5. **Answerability checks:** The system checks whether the available evidence sufficiently supports an answer. Unsupported questions can trigger explicit abstention.
-6. **Answer generation:** The application supports extractive answers and Gemini-based generation.
-7. **Citation validation:** Citations are resolved and validated against retrieved source evidence.
-8. **Response delivery:** The answer, citations, and relevant response metadata are returned to the frontend.
-
-### Production retrieval configuration
-
-| Setting | Production configuration |
+### Runtime configuration (production)
+| Setting | Value |
 |---|---|
-| Retrieval database | Weaviate Cloud |
-| Collection | `SatcomNgpClauseRefExpV1` |
+| Corpus | `data/satcom-ngp.pdf` (SATCOM NGP only) |
+| Retriever | Weaviate Cloud (`SatcomNgpClauseRefExpV1`) |
 | Embedding model | `Snowflake/snowflake-arctic-embed-l-v2.0` |
 | Weaviate search mode | `dense` |
-| Generation mode | `gemini` |
-| Gemini enabled | `true` |
+| Generation | Gemini (`RAG_GENERATION_MODE=gemini`) |
+| Frontend | Vercel |
+| Backend | Render |
+| Observability | Cloudflare Worker + D1 |
 
-The deployment also sets `RAG_RETRIEVAL_MODE=hybrid`. This is a separate application configuration setting from `WEAVIATE_SEARCH_MODE=dense`; the latter specifies the effective Weaviate search mode.
+---
 
-### Observability
+## Evaluation
 
-The application includes an observability layer that records request traces, timings, retrieval details, answer status, citation-validation information, and user feedback.
+This project uses evaluation as a development loop, not a one-time check.
 
-Production trace storage is configured through Cloudflare D1 and a Cloudflare Worker. Local development defaults to SQLite.
+### Datasets
+- **Verified CI gate (deterministic, small):** `evaluation/ci_golden_dataset.json`  
+  15 questions (12 answerable + 3 unanswerable). Used as a regression gate.
+- **Draft coverage set (larger, evidence-backed):** `evaluation/eval_dataset_draft_50.json`  
+  50 questions (45 answerable + 5 unanswerable) with programmatically validated evidence spans. Marked `draft_generated_needs_human_review`.
+- **Gemini E2E validation run (35 questions):** used to validate real generation behavior after fixes (includes unanswerable/adversarial-style cases).
 
-## 4. Technology Stack
+### CI gate results (deterministic, extractive/dense, Chroma, k=5)
+Baseline: `evaluation/baseline_metrics.json`
 
-| Component | Technology |
-|---|---|
-| Frontend | React 19, Vite, Tailwind CSS |
-| Backend | Python, FastAPI |
-| Retrieval database | Weaviate Cloud |
-| Embedding model | Snowflake Arctic Embed L v2.0 |
-| LLM | Google Gemini |
-| Document processing | PyPDF |
-| Observability storage | Cloudflare D1 |
-| Observability API | Cloudflare Worker |
-| Frontend deployment | Vercel |
-| Backend deployment | Render |
-| Testing | Pytest |
+| Metric | Baseline | Current default | Change |
+|---|---:|---:|---:|
+| Supported answer rate | 0.5833 | 0.7500 | +16.67 pp |
+| Statement support rate | 0.2500 | 0.3784 | +12.84 pp |
+| Citation support rate | 0.4828 | 0.5357 | +5.29 pp |
+| Recall@5 | 0.9236 | 0.9236 | no regression |
+| MRR@5 | 0.8611 | 0.8611 | no regression |
+| Abstention accuracy (unanswerable) | 1.0000 | 1.0000 | no regression |
+| Invalid citations | 0 | 0 | no regression |
 
-## 5. Getting Started
+**Opt-in experiment (`RAG_DEFINITION_INTENT_BOOST=true`, same gate):** supported answer rate 0.8333, statement support 0.4595, citation support 0.5926, with no retrieval/abstention regressions on the gate. Kept **opt-in** because it can regress some non-definition cases.
 
-Follow these steps to download and run the project locally.
+### Gemini E2E validation (35-question run, after fixes)
+From `FINAL_RAG_QUALITY_CLOSEOUT.md` (artifact: `evaluation/results/gemini_e2e_35q_final_20261207T083725Z/`):
+
+| Metric | Before | After |
+|---|---:|---:|
+| Answerable answered | 27/27 | 27/27 |
+| Unanswerable abstained | 6/8 | 8/8 |
+| False answers (unanswerable) | 2 | 0 |
+| Gemini calls | 29 | 26 |
+| Errors | 0 | 0 |
+
+The reduction in Gemini calls happened because the guard abstained before generation on specific-fact-gap cases.
+
+---
+
+## Failure Stories (What Broke, How I Found It, What I Changed)
+
+### 1) Chunking: the 1,000-character limit was an artifact, not a model limit
+- **What broke:** a 1,000-character chunk limit was enforced in chunking/audit/ingest paths and blocked/flagged semantically valid chunks.
+- **How I found it:** traced the limit to chunker constants/defaults, audit rules, and ingestion checks; verified model/docs constraints.
+- **What I learned:** the limit was a repo/config baseline choice (EXP-001 fixed-window baseline), **not** a Weaviate text limit and **not** a Snowflake Arctic Embed L v2.0 hard limit (model supports 8,192-token context).
+- **Change:** moved toward structure-aware chunking with semantic boundaries and treated size as a technical/packing concern rather than an arbitrary hard truth; kept source-text fidelity checks.
+- **Why it matters:** prevented chunking rules from silently damaging evidence coverage.
+
+### 2) Retrieval: “low precision” was partly a metric artifact, but real misses existed
+- **What broke / looked wrong:** Precision@5 looked poor (0.2133) despite high recall.
+- **How I found it:** ran per-question diagnosis on the 15-question benchmark.
+- **What I learned:**
+  - **Metric artifact:** many questions had 1 gold evidence unit and k=5, so max precision is often 0.2 by definition.
+  - **Real misses:** multi-part child-clause questions (Q08/Q13) and neighbor-ranking cases (Q10) missed or ranked key evidence low.
+- **Change:** preserved expansion (parent/child recovery) and used diagnosis to separate metric artifacts from actual retrieval failures.
+- **Why it matters:** avoided “fixing” the wrong problem and focused on actual evidence gaps.
+
+### 3) False abstention: guard used selected statements, not full evidence
+- **What broke:** Q13 (“categories of domestic satellite communication services”) had the needed evidence assembled, but the system abstained.
+- **How I found it:** reproduced the pipeline locally and inspected selected statements + guard scoring.
+- **Root cause:** lexical overlap was computed against **short selected statements** only (0.4286 < 0.5), while full assembled evidence support was 0.7143; key query terms existed in parent/intro context.
+- **Change:** adjusted guard logic to use selected evidence text/context more appropriately (normalization/support handling) instead of over-penalizing short statement phrasing.
+- **Why it matters:** fixed a real “correct evidence, wrong refusal” failure mode.
+
+### 4) Evidence selection picked the wrong clause (or incomplete clause)
+- **What broke:**
+  - **Q04** selected the intro line (“can be broadly classified as”) but missed the actual list items.
+  - **Q12** selected a wrong “definition” clause (3.2, Indian satellites) instead of the asked definition (4.2, international satellite communication services).
+  - **Q10** surfaced related procedure clauses but missed key 3.6.8 procedure details.
+- **How I found it:** traced retrieval -> expansion -> selected statements -> final answer and manually compared against corpus chunks.
+- **Change:** added minimal deterministic selection fixes (list-preservation with intro, subject-aware definition selection, procedure-conflict handling/completeness improvements).
+- **Why it matters:** improved grounding/completeness without adding a heavyweight reranker blindly.
+
+### 5) Unanswerable questions got confident but unsupported answers
+- **What broke:** UNANS-P1 (exact fee amount) and UNANS-P2 (specific 5G mobile bands) passed topical lexical checks and produced unsupported answers.
+- **How I found it:** 35-question Gemini E2E run + manual audit.
+- **Change:** added a conservative pre-generation specific-fact sufficiency guard:
+  - exact-value questions require concrete numeric/currency/unit evidence
+  - specific-entity questions require distinctive anchors (e.g., `5G`/band tokens) in evidence
+- **Result:** both cases abstained before Gemini generation in the final 35-question run.
+
+---
+
+## Observability and Production Notes
+
+The system logs/records operational signals for debugging and monitoring:
+
+- request traces and timings
+- retrieval details and selected evidence metadata
+- answer status / abstention reasons
+- citation validation outcomes
+- token usage (when provider returns it)
+- estimated USD cost (only when pricing is configured; otherwise reported as **unknown**, not zero)
+
+**Storage**
+- Local: SQLite (`OBSERVABILITY_STORE_BACKEND=sqlite`)
+- Production: Cloudflare Worker + D1
+
+**Note:** Add a redacted trace/log screenshot or JSON snippet here for portfolio review.  
+`[ADD REDACTED TRACE EXAMPLE]`
+
+---
+
+## Run Locally
 
 ### Prerequisites
-
 - Python 3.11+
 - Node.js 20+
 - npm
-- Git
-- Access to the configured Weaviate Cloud collection
-- Gemini API key for Gemini-based generation
+- Weaviate collection access
+- Gemini API key (for Gemini mode)
 
-### Step 1: Clone the repository
-
+### 1) Clone
 ```bash
 git clone https://github.com/Sivasindhuja/RAG.git
 cd RAG
 ```
 
-### Step 2: Set up the backend
-
-Create a virtual environment:
-
+### 2) Backend setup
 ```bash
 python -m venv .venv
-```
-
-Activate it.
-
-**Windows:**
-
-```powershell
-.venv\Scripts\activate
-```
-
-**Linux/macOS:**
-
-```bash
-source .venv/bin/activate
-```
-
-Install the production runtime dependencies:
-
-```bash
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.weaviate.runtime.txt
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-This runtime dependency file includes FastAPI, Uvicorn, the Weaviate client, Google Generative AI, and the required supporting packages. It avoids installing the heavier local ChromaDB and sentence-transformer retrieval dependencies.
+Set required values in `.env` (see `.env.example`), including:
+- `RAG_RETRIEVER_BACKEND=weaviate`
+- `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `WEAVIATE_COLLECTION`
+- `WEAVIATE_EMBEDDING_MODEL=Snowflake/snowflake-arctic-embed-l-v2.0`
+- `RAG_GENERATION_MODE=gemini`, `RAG_ALLOW_GEMINI=true`, `GEMINI_API_KEY`
 
-### Step 3: Configure environment variables
-
-Create a `.env` file from the provided template.
-
-**Windows PowerShell:**
-
-```powershell
-Copy-Item .env.example .env
-```
-
-**Linux/macOS:**
-
-```bash
-cp .env.example .env
-```
-
-Configure the required credentials and settings:
-
-```env
-RAG_RETRIEVER_BACKEND=weaviate
-
-WEAVIATE_URL=your_weaviate_cluster_url
-WEAVIATE_API_KEY=your_weaviate_api_key
-WEAVIATE_COLLECTION=SatcomNgpClauseRefExpV1
-WEAVIATE_EMBEDDING_MODEL=Snowflake/snowflake-arctic-embed-l-v2.0
-WEAVIATE_SEARCH_MODE=dense
-
-RAG_GENERATION_MODE=gemini
-RAG_ALLOW_GEMINI=true
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Use your own credentials. Never commit `.env` or expose API keys publicly.
-
-Refer to `.env.example` for additional configuration options.
-
-### Step 4: Start the backend
-
-From the repository root:
-
+### 3) Run backend
 ```bash
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend API:
-
-`http://127.0.0.1:8000`
-
-Interactive API documentation:
-
-`http://127.0.0.1:8000/docs`
-
-### Step 5: Set up the frontend
-
-Open another terminal:
-
+### 4) Run frontend
 ```bash
 cd frontend
 npm ci
-```
-
-The frontend defaults to `http://localhost:8000` for its backend during local development. If your backend runs at a different address, create a `.env.local` file:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-Start the frontend:
-
-```bash
 npm run dev
 ```
 
-Open the application at:
+Open: `http://localhost:5173`
 
-`http://localhost:5173`
+---
 
-**Important:** A fresh installation requires access to the configured Weaviate collection and valid credentials. Gemini generation additionally requires a valid Gemini API key. Local observability uses SQLite by default; its storage backend can be configured using `OBSERVABILITY_STORE_BACKEND` and `OBSERVABILITY_SQLITE_PATH`.
+## Tests and Evaluation Commands
 
-### Production startup
-
-For reference, the production backend uses Uvicorn without the development reload option and binds to the hosting platform's assigned port. Render and Docker startup commands are defined in `render.yaml` and `Dockerfile`.
-
-## 6. Deployment
-
-The application uses separate frontend and backend services.
-
-| Component | Platform | Project endpoint |
-|---|---|---|
-| Frontend | Vercel | https://rag-alpha-seven.vercel.app/ |
-| Backend | Render | https://satcom-ngp-rag-backend.onrender.com |
-| Vector database | Weaviate Cloud | Configured collection |
-| Observability | Cloudflare Worker + D1 | https://satcom-rag-observability.sindhutsundupalli.workers.dev |
-
-The frontend communicates with the backend through its configured API URL. The backend connects to Weaviate for retrieval and Gemini for answer generation.
-
-Deployment configuration is maintained in the repository, including `render.yaml`, `Dockerfile`, `frontend/vercel.json`, and `cloudflare/trace_worker/wrangler.toml`.
-
-## 7. Documentation and Question & Answers
-
-Detailed project documentation, decisions made and a question-and-answer reference is available here.
-
-https://sivasindhuja.github.io/RAG/
-
-
-## 8. Evaluation and Testing
-
-The project includes a deterministic evaluation framework and automated tests to assess retrieval and answer behavior.
-
-Evaluation metrics include:
-
-- Recall@K
-- Precision@K
-- Mean Reciprocal Rank (MRR)
-- Evidence coverage
-- Supported answer rate
-- Citation support rate
-- Abstention accuracy
-
-### Evaluation datasets (explicit)
-
-- **Verified CI gate (small, curated):** `evaluation/ci_golden_dataset.json` — 15 questions (12 answerable + 3 unanswerable). This is the deterministic regression gate used in CI. It is intentionally small and is labeled `draft_not_independently_verified` in metadata; treat it as a smoke/regression signal, not proof of broad generalization.
-- **Draft coverage set (larger, evidence-backed):** `evaluation/eval_dataset_draft_50.json` — 50 questions (45 answerable + 5 unanswerable) generated from the corpus manifest with **programmatically validated evidence spans** against `data/satcom-ngp.pdf`. This set is labeled `draft_generated_needs_human_review` and should be human-reviewed before promotion to a verified quality gate.
-
-Run the deterministic test suite:
-
+### Deterministic tests
 ```bash
 PYTHONPATH=. python -m pytest tests -q -k "not real_index"
 ```
 
-Run the CI evaluation (verified gate, deterministic extractive/dense):
-
+### CI evaluation gate (deterministic extractive/dense)
 ```bash
 RAG_RETRIEVER_BACKEND=chroma RAG_GENERATION_MODE=extractive RAG_RETRIEVAL_MODE=dense \
 PYTHONPATH=. python -m evaluation.ci_eval \
@@ -332,71 +244,51 @@ PYTHONPATH=. python -m evaluation.ci_eval \
   --check-regression
 ```
 
-Run the larger draft coverage eval in batches (useful for Gemini rate limits):
-
+### Draft 50-question evaluation (batch-friendly)
 ```bash
-# extractive/dense smoke or full run
-PYTHONPATH=. python -m evaluation.ci_eval --dataset evaluation/eval_dataset_draft_50.json --out evaluation/results/draft50 --retrieval-modes dense --generation-mode extractive --retriever-backend chroma --k 5
-
-# Gemini in rate-limited batches (example: 10 questions, 2s sleep)
-PYTHONPATH=. python -m evaluation.ci_eval --dataset evaluation/eval_dataset_draft_50.json --out evaluation/results/draft50_gemini_batch1 --retrieval-modes dense --generation-mode gemini --retriever-backend weaviate --k 5 --limit 10 --offset 0 --sleep-ms 2000
+PYTHONPATH=. python -m evaluation.ci_eval \
+  --dataset evaluation/eval_dataset_draft_50.json \
+  --out evaluation/results/draft50 \
+  --retrieval-modes dense \
+  --generation-mode extractive \
+  --retriever-backend chroma \
+  --k 5
 ```
-
-Evaluation results depend on the dataset, configuration, and test conditions. They should not be interpreted as a guarantee of correctness for every possible question.
-
-### Latest iteration (measured, local deterministic CI gate)
-
-Baseline for comparison: `evaluation/baseline_metrics.json` (dense, extractive, k=5, 800/160 fixed-char Chroma index, 15-question CI gate).
-
-Current default run (deterministic, `RAG_RETRIEVER_BACKEND=chroma`, `definition_intent_boost=false`):
-
-| Metric | Baseline file | Current default | Change |
-|---|---:|---:|---:|
-| Supported answer rate | 0.5833 | 0.7500 | +16.67 pp (+28.6% relative) |
-| Statement support rate | 0.2500 | 0.3784 | +12.84 pp |
-| Citation support rate | 0.4828 | 0.5357 | +5.29 pp |
-| Recall@5 | 0.9236 | 0.9236 | no regression |
-| MRR@5 | 0.8611 | 0.8611 | no regression |
-| Abstention accuracy | 1.0000 | 1.0000 | no regression |
-| Invalid citations | 0 | 0 | no regression |
-
-Measured opt-in improvement (same gate, `RAG_DEFINITION_INTENT_BOOST=true`): supported answer rate **0.8333** (+25.0 pp vs baseline, +8.33 pp vs current default), statement support **0.4595**, citation support **0.5926**, no retrieval/abstention regressions.
-
-Changes made in this iteration:
-- Fixed evaluation/config mismatch by making retriever backend explicit in CI/eval (`RAG_RETRIEVER_BACKEND=chroma` / `--retriever-backend`) so deterministic gates evaluate the intended local index.
-- Added a larger evidence-backed draft evaluation dataset (`evaluation/eval_dataset_draft_50.json`, 50 questions, programmatically validated evidence spans) and eval harness batching controls (`--limit`, `--offset`, `--ids`, `--sleep-ms`) for Gemini rate-limit-safe runs.
-- Added cost-metric estimation from token usage when pricing is configured (`RAG_INPUT_COST_PER_1M_TOKENS`, `RAG_OUTPUT_COST_PER_1M_TOKENS`); when pricing/usage is unavailable, cost is reported as unknown (not zero).
-- Wired Langfuse tracing to runtime config (disabled by default unless enabled/configured).
-- Kept definition-intent boost opt-in by default (`RAG_DEFINITION_INTENT_BOOST`) because it improves measured definition questions (e.g., Q12) but can regress some non-definition cases; enable it explicitly for measured runs.
-
-> Note: the 15-question gate is still small. The draft 50-question set improves coverage but requires human review before being used as a verified quality gate.
-
-## 9. Known Limitations
-
-- **Intentional narrow scope:** The application is intentionally restricted to one corpus (`data/satcom-ngp.pdf`, SATCOM NGP). This was a deliberate choice to focus on grounded RAG quality, citations, and evaluation discipline over broad multi-document coverage.
-- **Small verified evaluation set:** The verified CI regression gate currently contains only 15 questions. A larger 50-question draft set exists, but it is template-generated and still needs human review before it can be treated as a verified quality gate.
-- **Answer completeness:** Some complex questions can still produce partial answers (e.g., multi-clause/procedural questions). Retrieval and evidence selection are improved but not perfect.
-- **External service dependency:** Retrieval and generation depend on the availability and configuration of Weaviate Cloud and Google Gemini.
-- **Generation variability:** Gemini-generated responses may vary. Evidence selection and citation validation reduce unsupported claims but do not guarantee perfect answers.
-- **Cost visibility:** Token usage is recorded when the provider returns it. Estimated USD cost is computed only when pricing is configured (`RAG_INPUT_COST_PER_1M_TOKENS` / `RAG_OUTPUT_COST_PER_1M_TOKENS`); otherwise cost is reported as unknown (never silently treated as free).
-- **Cold starts:** Free-tier hosting may introduce delays after periods of inactivity.
-- **Production verification:** Local tests do not independently establish every production security, infrastructure, and operational behavior. Deployed URL parity with a specific commit should be verified during deployment.
-
-## 10. Future Scope
-
-Potential improvements include:
-
-- Expand the corpus to support additional satellite communication policies, regulations, and related documents.
-- Improve retrieval and evidence selection for questions involving multiple clauses or complex conditions.
-- Expand the human-reviewed evaluation dataset and generalization testing.
-- Improve citation navigation and source-document viewing.
-- Enhance answer completeness while preserving evidence-based abstention.
-- Introduce multilingual question support.
-- Improve observability with more complete token-usage and cost reporting.
-- Explore cross-document retrieval and relationship-aware context expansion.
 
 ---
 
-**Project:** SATCOM NGP RAG Assistant  
-**Repository:** https://github.com/Sivasindhuja/RAG  
-**Project status:** Deployed application with ongoing quality and evaluation improvements.
+## Repository Guide
+
+- `src/` — core RAG logic (chunking, pipeline, retrieval/index integration)
+- `backend/` — FastAPI service layer
+- `frontend/` — React/Vite UI
+- `evaluation/` — datasets, eval runners, baselines
+- `tests/` — regression and behavior tests
+- `docs/` — architecture, decisions, deployment, evaluation, observability docs
+- `data/` — corpus and artifacts (manifest/relationships)
+- `cloudflare/` — observability worker
+
+## Limitations
+
+- **Single-corpus scope:** only SATCOM NGP (by design)
+- **Small verified regression gate:** 15-question CI gate is useful for regression, not broad generalization proof
+- **Draft 50-question set needs human review** before promotion to verified quality gate
+- **Generation completeness still imperfect:** some multi-clause answers may omit parts even when evidence is selected (observed in Gemini validation)
+- **Citation validation is structural/metadata-level in places**, not full semantic claim-proof for every sentence
+- **External dependencies:** Weaviate + Gemini availability/config affect runtime
+- **Cost reporting is partial by design:** USD cost is “unknown” unless pricing is configured
+
+## Next Improvements
+
+- Human-review and promote the 50-question dataset into a verified eval gate
+- Add a semantic citation-support check (carefully, with evals)
+- Improve multi-clause generation completeness (without regressing grounding)
+- Add redacted trace examples and a small “failure cases” gallery in docs
+- Expand to additional corpora only after single-corpus quality is stable
+
+---
+
+## Project Status
+
+Deployed and actively improved with an evaluation-first workflow.  
+The core focus is reliable, inspectable RAG behavior over one policy corpus.
