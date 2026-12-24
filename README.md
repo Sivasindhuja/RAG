@@ -173,8 +173,6 @@ The system logs/records operational signals for debugging and monitoring:
 - Local: SQLite (`OBSERVABILITY_STORE_BACKEND=sqlite`)
 - Production: Cloudflare Worker + D1
 
-**Note:** Add a redacted trace/log screenshot or JSON snippet here for portfolio review.  
-`[ADD REDACTED TRACE EXAMPLE]`
 
 ---
 
