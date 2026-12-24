@@ -1,6 +1,6 @@
 # SATCOM NGP RAG Assistant
 
-A citation-grounded RAG application for querying India's **SATCOM New Generation Policy (NGP)** PDF.  
+A citation-grounded RAG application for querying India's **SATCOM Norms Guidelines and  Procedures (NGP)** PDF.  
 It retrieves policy evidence, generates an answer from that evidence, returns citations, and **abstains** when support is insufficient.
 
 **Live demo:** https://rag-alpha-seven.vercel.app/  
